@@ -1,0 +1,1578 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.1">
+  <meiHead>
+    <fileDesc>
+      <titleStmt>
+        <title type="main">SUITE I.</title>
+      </titleStmt>
+      <pubStmt/>
+    </fileDesc>
+    <encodingDesc>
+      <appInfo>
+        <application version="0.1.0">
+          <name>score3ly</name>
+          <ptr target="https://github.com/tomasssalles/score3ly"/>
+        </application>
+      </appInfo>
+    </encodingDesc>
+    <workList>
+      <work xml:id="work">
+        <title type="main">SUITE I.</title>
+        <componentList>
+          <work xml:id="work-piece-1">
+            <title>Prélude.</title>
+          </work>
+        </componentList>
+      </work>
+    </workList>
+    <manifestationList>
+      <manifestation>
+        <titleStmt>
+          <title type="main">SUITE I.</title>
+        </titleStmt>
+        <availability>
+          <useRestrict>B.W. XXVII.(1)</useRestrict>
+        </availability>
+      </manifestation>
+    </manifestationList>
+  </meiHead>
+  <music>
+    <facsimile>
+      <surface xml:id="surface-1" n="1" ulx="0" uly="0" lrx="10000" lry="10000">
+        <zone xml:id="z1t1-1" ulx="970" uly="1240" lrx="4240" lry="1770"/>
+        <zone xml:id="z1t2-2" ulx="4240" uly="1240" lrx="6820" lry="1770"/>
+        <zone xml:id="z1t3-3" ulx="6820" uly="1240" lrx="9420" lry="1770"/>
+        <zone xml:id="z2t1-1" ulx="580" uly="1865" lrx="3140" lry="2430"/>
+        <zone xml:id="z2t2-2" ulx="3140" uly="1865" lrx="5200" lry="2430"/>
+        <zone xml:id="z2t3-3" ulx="5200" uly="1865" lrx="7250" lry="2430"/>
+        <zone xml:id="z2t4-4" ulx="7250" uly="1865" lrx="9420" lry="2430"/>
+        <zone xml:id="z3t1-1" ulx="580" uly="2530" lrx="3070" lry="3040"/>
+        <zone xml:id="z3t2-2" ulx="3070" uly="2530" lrx="5150" lry="3040"/>
+        <zone xml:id="z3t3-3" ulx="5150" uly="2530" lrx="7020" lry="3040"/>
+        <zone xml:id="z3t4-4" ulx="7020" uly="2530" lrx="9420" lry="3040"/>
+        <zone xml:id="z4t1-1" ulx="580" uly="3230" lrx="3170" lry="3660"/>
+        <zone xml:id="z4t2-2" ulx="3170" uly="3230" lrx="5170" lry="3660"/>
+        <zone xml:id="z4t3-3" ulx="5170" uly="3230" lrx="7290" lry="3660"/>
+        <zone xml:id="z4t4-4" ulx="7290" uly="3230" lrx="9420" lry="3660"/>
+        <zone xml:id="z5t1-1" ulx="580" uly="3840" lrx="3260" lry="4400"/>
+        <zone xml:id="z5t2-2" ulx="3260" uly="3840" lrx="5300" lry="4400"/>
+        <zone xml:id="z5t3-3" ulx="5300" uly="3840" lrx="7350" lry="4400"/>
+        <zone xml:id="z5t4-4" ulx="7350" uly="3840" lrx="9420" lry="4400"/>
+        <zone xml:id="z6t1-1" ulx="580" uly="4441" lrx="3140" lry="5120"/>
+        <zone xml:id="z6t2-2" ulx="3140" uly="4441" lrx="5280" lry="5120"/>
+        <zone xml:id="z6t3-3" ulx="5280" uly="4441" lrx="7380" lry="5120"/>
+        <zone xml:id="z6t4-4" ulx="7380" uly="4441" lrx="9420" lry="5120"/>
+        <zone xml:id="z7t1-1" ulx="580" uly="5270" lrx="3900" lry="5830"/>
+        <zone xml:id="z7t2-2" ulx="3900" uly="5270" lrx="6600" lry="5830"/>
+        <zone xml:id="z7t3-3" ulx="6600" uly="5270" lrx="9420" lry="5830"/>
+        <zone xml:id="z8t1-1" ulx="580" uly="6000" lrx="4000" lry="6520"/>
+        <zone xml:id="z8t2-2" ulx="4000" uly="6000" lrx="6760" lry="6520"/>
+        <zone xml:id="z8t3-3" ulx="6760" uly="6000" lrx="9420" lry="6520"/>
+        <zone xml:id="z9t1-1" ulx="580" uly="6650" lrx="3840" lry="7160"/>
+        <zone xml:id="z9t2-2" ulx="3840" uly="6650" lrx="6620" lry="7160"/>
+        <zone xml:id="z9t3-3" ulx="6620" uly="6650" lrx="9420" lry="7160"/>
+        <zone xml:id="z10t1-1" ulx="580" uly="7260" lrx="3830" lry="7770"/>
+        <zone xml:id="z10t2-2" ulx="3830" uly="7260" lrx="6610" lry="7770"/>
+        <zone xml:id="z10t3-3" ulx="6610" uly="7260" lrx="9420" lry="7770"/>
+        <zone xml:id="z11t1-1" ulx="580" uly="7890" lrx="3620" lry="8420"/>
+        <zone xml:id="z11t2-2" ulx="3620" uly="7890" lrx="6460" lry="8420"/>
+        <zone xml:id="z11t3-3" ulx="6460" uly="7890" lrx="9420" lry="8420"/>
+        <zone xml:id="z12t1-1" ulx="580" uly="8500" lrx="3590" lry="9130"/>
+        <zone xml:id="z12t2-2" ulx="3590" uly="8500" lrx="6130" lry="9130"/>
+        <zone xml:id="z12t3-3" ulx="6130" uly="8500" lrx="8750" lry="9130"/>
+        <zone xml:id="z12t4-4" ulx="8750" uly="8500" lrx="9420" lry="9130"/>
+      </surface>
+    </facsimile>
+    <body>
+      <mdiv xml:id="piece-1" n="1" label="Prélude." corresp="#work-piece-1">
+        <score>
+          <scoreDef>
+            <staffGrp>
+              <staffDef xml:id="p1staff1" n="1" lines="5" clef.shape="F" clef.line="4" keysig="1s" meter.count="4" meter.unit="4" meter.sym="common"/>
+            </staffGrp>
+          </scoreDef>
+          <section>
+            <measure xml:id="p1m1" n="1" facs="#z1t1-1">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s1t1v1e1" dur="16" pname="g" oct="2"/>
+                    <note xml:id="s1t1v1e2" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s1t1v1e3" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s1t1v1e4" dur="16" pname="a" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s1t1v1e5" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s1t1v1e6" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s1t1v1e7" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s1t1v1e8" dur="16" pname="d" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s1t1v1e9" dur="16" pname="g" oct="2"/>
+                    <note xml:id="s1t1v1e10" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s1t1v1e11" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s1t1v1e12" dur="16" pname="a" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s1t1v1e13" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s1t1v1e14" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s1t1v1e15" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s1t1v1e16" dur="16" pname="d" oct="3"/>
+                  </beam>
+                </layer>
+              </staff>
+              <tempo tstamp="1" staff="1" place="above">Prelude.</tempo>
+              <slur startid="#s1t1v1e1" endid="#s1t1v1e3"/>
+              <slur startid="#s1t1v1e9" endid="#s1t1v1e11"/>
+            </measure>
+            <measure xml:id="p1m2" n="2" facs="#z1t2-2">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s1t2v1e0" dur="16" pname="g" oct="2"/>
+                    <note xml:id="s1t2v1e1" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s1t2v1e2" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s1t2v1e3" dur="16" pname="b" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s1t2v1e4" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s1t2v1e5" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s1t2v1e6" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s1t2v1e7" dur="16" pname="e" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s1t2v1e8" dur="16" pname="g" oct="2"/>
+                    <note xml:id="s1t2v1e9" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s1t2v1e10" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s1t2v1e11" dur="16" pname="b" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s1t2v1e12" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s1t2v1e13" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s1t2v1e14" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s1t2v1e15" dur="16" pname="e" oct="3"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s1t2v1e0" endid="#s1t2v1e2"/>
+              <slur startid="#s1t2v1e8" endid="#s1t2v1e10"/>
+            </measure>
+            <measure xml:id="p1m3" n="3" facs="#z1t3-3">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s1t3v1e0" dur="16" pname="g" oct="2"/>
+                    <note xml:id="s1t3v1e1" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s1t3v1e2" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s1t3v1e3" dur="16" pname="b" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s1t3v1e4" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s1t3v1e5" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s1t3v1e6" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s1t3v1e7" dur="16" pname="f" oct="3" accid.ges="s"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s1t3v1e8" dur="16" pname="g" oct="2"/>
+                    <note xml:id="s1t3v1e9" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s1t3v1e10" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s1t3v1e11" dur="16" pname="b" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s1t3v1e12" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s1t3v1e13" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s1t3v1e14" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s1t3v1e15" dur="16" pname="f" oct="3" accid.ges="s"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s1t3v1e0" endid="#s1t3v1e2"/>
+              <slur startid="#s1t3v1e8" endid="#s1t3v1e10"/>
+            </measure>
+            <sb/>
+            <measure xml:id="p1m4" n="4" facs="#z2t1-1">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s2t1v1e0" dur="16" pname="g" oct="2"/>
+                    <note xml:id="s2t1v1e1" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s2t1v1e2" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s2t1v1e3" dur="16" pname="a" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s2t1v1e4" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s2t1v1e5" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s2t1v1e6" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s2t1v1e7" dur="16" pname="g" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s2t1v1e8" dur="16" pname="g" oct="2"/>
+                    <note xml:id="s2t1v1e9" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s2t1v1e10" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s2t1v1e11" dur="16" pname="a" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s2t1v1e12" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s2t1v1e13" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s2t1v1e14" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s2t1v1e15" dur="16" pname="f" oct="3" accid.ges="s"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s2t1v1e0" endid="#s2t1v1e2"/>
+              <slur startid="#s2t1v1e8" endid="#s2t1v1e10"/>
+            </measure>
+            <measure xml:id="p1m5" n="5" facs="#z2t2-2">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s2t2v1e0" dur="16" pname="g" oct="2"/>
+                    <note xml:id="s2t2v1e1" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s2t2v1e2" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s2t2v1e3" dur="16" pname="a" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s2t2v1e4" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s2t2v1e5" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s2t2v1e6" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s2t2v1e7" dur="16" pname="g" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s2t2v1e8" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s2t2v1e9" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s2t2v1e10" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s2t2v1e11" dur="16" pname="g" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s2t2v1e12" dur="16" pname="b" oct="2"/>
+                    <note xml:id="s2t2v1e13" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s2t2v1e14" dur="16" pname="c" oct="3">
+                      <accid accid="s"/>
+                    </note>
+                    <note xml:id="s2t2v1e15" dur="16" pname="b" oct="2"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s2t2v1e0" endid="#s2t2v1e2"/>
+            </measure>
+            <measure xml:id="p1m6" n="6" facs="#z2t3-3">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s2t3v1e0" dur="16" pname="c" oct="3">
+                      <accid accid="s"/>
+                    </note>
+                    <note xml:id="s2t3v1e1" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s2t3v1e2" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s2t3v1e3" dur="16" pname="g" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s2t3v1e4" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s2t3v1e5" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s2t3v1e6" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s2t3v1e7" dur="16" pname="g" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s2t3v1e8" dur="16" pname="c" oct="3" accid.ges="s"/>
+                    <note xml:id="s2t3v1e9" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s2t3v1e10" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s2t3v1e11" dur="16" pname="g" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s2t3v1e12" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s2t3v1e13" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s2t3v1e14" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s2t3v1e15" dur="16" pname="g" oct="3"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s2t3v1e0" endid="#s2t3v1e2"/>
+              <slur startid="#s2t3v1e8" endid="#s2t3v1e10"/>
+            </measure>
+            <measure xml:id="p1m7" n="7" facs="#z2t4-4">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s2t4v1e0" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s2t4v1e1" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s2t4v1e2" dur="16" pname="d" oct="4"/>
+                    <note xml:id="s2t4v1e3" dur="16" pname="c" oct="4">
+                      <accid accid="s"/>
+                    </note>
+                  </beam>
+                  <beam>
+                    <note xml:id="s2t4v1e4" dur="16" pname="d" oct="4"/>
+                    <note xml:id="s2t4v1e5" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s2t4v1e6" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s2t4v1e7" dur="16" pname="a" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s2t4v1e8" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s2t4v1e9" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s2t4v1e10" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s2t4v1e11" dur="16" pname="a" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s2t4v1e12" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s2t4v1e13" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s2t4v1e14" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s2t4v1e15" dur="16" pname="d" oct="3"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s2t4v1e0" endid="#s2t4v1e2"/>
+            </measure>
+            <sb/>
+            <measure xml:id="p1m8" n="8" facs="#z3t1-1">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s3t1v1e0" dur="16" pname="e" oct="2"/>
+                    <note xml:id="s3t1v1e1" dur="16" pname="b" oct="2"/>
+                    <note xml:id="s3t1v1e2" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s3t1v1e3" dur="16" pname="f" oct="3" accid.ges="s"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s3t1v1e4" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s3t1v1e5" dur="16" pname="b" oct="2"/>
+                    <note xml:id="s3t1v1e6" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s3t1v1e7" dur="16" pname="b" oct="2"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s3t1v1e8" dur="16" pname="e" oct="2"/>
+                    <note xml:id="s3t1v1e9" dur="16" pname="b" oct="2"/>
+                    <note xml:id="s3t1v1e10" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s3t1v1e11" dur="16" pname="f" oct="3" accid.ges="s"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s3t1v1e12" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s3t1v1e13" dur="16" pname="b" oct="2"/>
+                    <note xml:id="s3t1v1e14" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s3t1v1e15" dur="16" pname="b" oct="2"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s3t1v1e0" endid="#s3t1v1e2"/>
+              <slur startid="#s3t1v1e8" endid="#s3t1v1e10"/>
+            </measure>
+            <measure xml:id="p1m9" n="9" facs="#z3t2-2">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s3t2v1e0" dur="16" pname="e" oct="2"/>
+                    <note xml:id="s3t2v1e1" dur="16" pname="c" oct="3">
+                      <accid accid="s"/>
+                    </note>
+                    <note xml:id="s3t2v1e2" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s3t2v1e3" dur="16" pname="e" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s3t2v1e4" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s3t2v1e5" dur="16" pname="c" oct="3" accid.ges="s"/>
+                    <note xml:id="s3t2v1e6" dur="16" pname="b" oct="2"/>
+                    <note xml:id="s3t2v1e7" dur="16" pname="a" oct="2"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s3t2v1e8" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s3t2v1e9" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s3t2v1e10" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s3t2v1e11" dur="16" pname="d" oct="4"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s3t2v1e12" dur="16" pname="c" oct="4">
+                      <accid accid="s"/>
+                    </note>
+                    <note xml:id="s3t2v1e13" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s3t2v1e14" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s3t2v1e15" dur="16" pname="g" oct="3"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s3t2v1e8" endid="#s3t2v1e10"/>
+            </measure>
+            <measure xml:id="p1m10" n="10" facs="#z3t3-3">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s3t3v1e0" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s3t3v1e1" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s3t3v1e2" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s3t3v1e3" dur="16" pname="d" oct="4"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s3t3v1e4" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s3t3v1e5" dur="16" pname="d" oct="4"/>
+                    <note xml:id="s3t3v1e6" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s3t3v1e7" dur="16" pname="a" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s3t3v1e8" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s3t3v1e9" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s3t3v1e10" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s3t3v1e11" dur="16" pname="a" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s3t3v1e12" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s3t3v1e13" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s3t3v1e14" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s3t3v1e15" dur="16" pname="d" oct="3"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s3t3v1e0" endid="#s3t3v1e2"/>
+              <slur startid="#s3t3v1e8" endid="#s3t3v1e10"/>
+            </measure>
+            <measure xml:id="p1m11" n="11" facs="#z3t4-4">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s3t4v1e0" dur="16" pname="g" oct="3">
+                      <accid accid="s"/>
+                    </note>
+                    <note xml:id="s3t4v1e1" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s3t4v1e2" dur="16" pname="f" oct="3">
+                      <accid accid="n"/>
+                    </note>
+                    <note xml:id="s3t4v1e3" dur="16" pname="e" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s3t4v1e4" dur="16" pname="f" oct="3"/>
+                    <note xml:id="s3t4v1e5" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s3t4v1e6" dur="16" pname="g" oct="3">
+                      <accid accid="s"/>
+                    </note>
+                    <note xml:id="s3t4v1e7" dur="16" pname="d" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s3t4v1e8" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s3t4v1e9" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s3t4v1e10" dur="16" pname="f" oct="3">
+                      <accid accid="n"/>
+                    </note>
+                    <note xml:id="s3t4v1e11" dur="16" pname="e" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s3t4v1e12" dur="16" pname="f" oct="3"/>
+                    <note xml:id="s3t4v1e13" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s3t4v1e14" dur="16" pname="g" oct="3">
+                      <accid accid="s"/>
+                    </note>
+                    <note xml:id="s3t4v1e15" dur="16" pname="d" oct="3"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s3t4v1e1" endid="#s3t4v1e3"/>
+              <slur startid="#s3t4v1e9" endid="#s3t4v1e11"/>
+            </measure>
+            <sb/>
+            <measure xml:id="p1m12" n="12" facs="#z4t1-1">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s4t1v1e0" dur="16" pname="c" oct="3"/>
+                    <note xml:id="s4t1v1e1" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s4t1v1e2" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s4t1v1e3" dur="16" pname="b" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s4t1v1e4" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s4t1v1e5" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s4t1v1e6" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s4t1v1e7" dur="16" pname="d" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s4t1v1e8" dur="16" pname="c" oct="3"/>
+                    <note xml:id="s4t1v1e9" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s4t1v1e10" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s4t1v1e11" dur="16" pname="b" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s4t1v1e12" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s4t1v1e13" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s4t1v1e14" dur="16" pname="f" oct="3">
+                      <accid accid="s"/>
+                    </note>
+                    <note xml:id="s4t1v1e15" dur="16" pname="e" oct="3"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s4t1v1e0" endid="#s4t1v1e2"/>
+              <slur startid="#s4t1v1e8" endid="#s4t1v1e10"/>
+            </measure>
+            <measure xml:id="p1m13" n="13" facs="#z4t2-2">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s4t2v1e0" dur="16" pname="d" oct="3">
+                      <accid accid="s"/>
+                    </note>
+                    <note xml:id="s4t2v1e1" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s4t2v1e2" dur="16" pname="d" oct="3" accid.ges="s"/>
+                    <note xml:id="s4t2v1e3" dur="16" pname="f" oct="3" accid.ges="s"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s4t2v1e4" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s4t2v1e5" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s4t2v1e6" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s4t2v1e7" dur="16" pname="f" oct="3" accid.ges="s"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s4t2v1e8" dur="16" pname="d" oct="3" accid.ges="s"/>
+                    <note xml:id="s4t2v1e9" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s4t2v1e10" dur="16" pname="d" oct="3" accid.ges="s"/>
+                    <note xml:id="s4t2v1e11" dur="16" pname="f" oct="3" accid.ges="s"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s4t2v1e12" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s4t2v1e13" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s4t2v1e14" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s4t2v1e15" dur="16" pname="f" oct="3" accid.ges="s"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s4t2v1e0" endid="#s4t2v1e2"/>
+              <slur startid="#s4t2v1e8" endid="#s4t2v1e10"/>
+            </measure>
+            <measure xml:id="p1m14" n="14" facs="#z4t3-3">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s4t3v1e0" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s4t3v1e1" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s4t3v1e2" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s4t3v1e3" dur="16" pname="g" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s4t3v1e4" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s4t3v1e5" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s4t3v1e6" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s4t3v1e7" dur="16" pname="f" oct="3" accid.ges="s"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s4t3v1e8" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s4t3v1e9" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s4t3v1e10" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s4t3v1e11" dur="16" pname="d" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s4t3v1e12" dur="16" pname="c" oct="3"/>
+                    <note xml:id="s4t3v1e13" dur="16" pname="b" oct="2"/>
+                    <note xml:id="s4t3v1e14" dur="16" pname="a" oct="2"/>
+                    <note xml:id="s4t3v1e15" dur="16" pname="g" oct="2"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s4t3v1e0" endid="#s4t3v1e2"/>
+            </measure>
+            <measure xml:id="p1m15" n="15" facs="#z4t4-4">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s4t4v1e0" dur="16" pname="f" oct="2" accid.ges="s"/>
+                    <note xml:id="s4t4v1e1" dur="16" pname="c" oct="3"/>
+                    <note xml:id="s4t4v1e2" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s4t4v1e3" dur="16" pname="c" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s4t4v1e4" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s4t4v1e5" dur="16" pname="c" oct="3"/>
+                    <note xml:id="s4t4v1e6" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s4t4v1e7" dur="16" pname="c" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s4t4v1e8" dur="16" pname="f" oct="2" accid.ges="s"/>
+                    <note xml:id="s4t4v1e9" dur="16" pname="c" oct="3"/>
+                    <note xml:id="s4t4v1e10" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s4t4v1e11" dur="16" pname="c" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s4t4v1e12" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s4t4v1e13" dur="16" pname="c" oct="3"/>
+                    <note xml:id="s4t4v1e14" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s4t4v1e15" dur="16" pname="c" oct="3"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s4t4v1e0" endid="#s4t4v1e2"/>
+              <slur startid="#s4t4v1e8" endid="#s4t4v1e10"/>
+            </measure>
+            <sb/>
+            <measure xml:id="p1m16" n="16" facs="#z5t1-1">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s5t1v1e0" dur="16" pname="g" oct="2"/>
+                    <note xml:id="s5t1v1e1" dur="16" pname="b" oct="2"/>
+                    <note xml:id="s5t1v1e2" dur="16" pname="f" oct="3">
+                      <accid accid="n"/>
+                    </note>
+                    <note xml:id="s5t1v1e3" dur="16" pname="e" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s5t1v1e4" dur="16" pname="f" oct="3"/>
+                    <note xml:id="s5t1v1e5" dur="16" pname="b" oct="2"/>
+                    <note xml:id="s5t1v1e6" dur="16" pname="f" oct="3"/>
+                    <note xml:id="s5t1v1e7" dur="16" pname="b" oct="2"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s5t1v1e8" dur="16" pname="g" oct="2"/>
+                    <note xml:id="s5t1v1e9" dur="16" pname="b" oct="2"/>
+                    <note xml:id="s5t1v1e10" dur="16" pname="f" oct="3">
+                      <accid accid="n"/>
+                    </note>
+                    <note xml:id="s5t1v1e11" dur="16" pname="e" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s5t1v1e12" dur="16" pname="f" oct="3"/>
+                    <note xml:id="s5t1v1e13" dur="16" pname="b" oct="2"/>
+                    <note xml:id="s5t1v1e14" dur="16" pname="f" oct="3"/>
+                    <note xml:id="s5t1v1e15" dur="16" pname="b" oct="2"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s5t1v1e0" endid="#s5t1v1e2"/>
+              <slur startid="#s5t1v1e8" endid="#s5t1v1e10"/>
+            </measure>
+            <measure xml:id="p1m17" n="17" facs="#z5t2-2">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s5t2v1e0" dur="16" pname="g" oct="2"/>
+                    <note xml:id="s5t2v1e1" dur="16" pname="c" oct="3"/>
+                    <note xml:id="s5t2v1e2" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s5t2v1e3" dur="16" pname="d" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s5t2v1e4" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s5t2v1e5" dur="16" pname="c" oct="3"/>
+                    <note xml:id="s5t2v1e6" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s5t2v1e7" dur="16" pname="c" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s5t2v1e8" dur="16" pname="g" oct="2"/>
+                    <note xml:id="s5t2v1e9" dur="16" pname="c" oct="3"/>
+                    <note xml:id="s5t2v1e10" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s5t2v1e11" dur="16" pname="d" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s5t2v1e12" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s5t2v1e13" dur="16" pname="c" oct="3"/>
+                    <note xml:id="s5t2v1e14" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s5t2v1e15" dur="16" pname="c" oct="3"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s5t2v1e0" endid="#s5t2v1e2"/>
+              <slur startid="#s5t2v1e8" endid="#s5t2v1e10"/>
+            </measure>
+            <measure xml:id="p1m18" n="18" facs="#z5t3-3">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s5t3v1e0" dur="16" pname="g" oct="2"/>
+                    <note xml:id="s5t3v1e1" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s5t3v1e2" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s5t3v1e3" dur="16" pname="b" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s5t3v1e4" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s5t3v1e5" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s5t3v1e6" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s5t3v1e7" dur="16" pname="f" oct="3" accid.ges="s"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s5t3v1e8" dur="16" pname="g" oct="2"/>
+                    <note xml:id="s5t3v1e9" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s5t3v1e10" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s5t3v1e11" dur="16" pname="b" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s5t3v1e12" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s5t3v1e13" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s5t3v1e14" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s5t3v1e15" dur="16" pname="f" oct="3" accid.ges="s"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s5t3v1e0" endid="#s5t3v1e2"/>
+              <slur startid="#s5t3v1e8" endid="#s5t3v1e10"/>
+            </measure>
+            <measure xml:id="p1m19" n="19" facs="#z5t4-4">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s5t4v1e0" dur="16" pname="g" oct="2"/>
+                    <note xml:id="s5t4v1e1" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s5t4v1e2" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s5t4v1e3" dur="16" pname="a" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s5t4v1e4" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s5t4v1e5" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s5t4v1e6" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s5t4v1e7" dur="16" pname="e" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s5t4v1e8" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s5t4v1e9" dur="16" pname="c" oct="3"/>
+                    <note xml:id="s5t4v1e10" dur="16" pname="b" oct="2"/>
+                    <note xml:id="s5t4v1e11" dur="16" pname="a" oct="2"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s5t4v1e12" dur="16" pname="g" oct="2"/>
+                    <note xml:id="s5t4v1e13" dur="16" pname="f" oct="2" accid.ges="s"/>
+                    <note xml:id="s5t4v1e14" dur="16" pname="e" oct="2"/>
+                    <note xml:id="s5t4v1e15" dur="16" pname="d" oct="2"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s5t4v1e0" endid="#s5t4v1e2"/>
+            </measure>
+            <sb/>
+            <measure xml:id="p1m20" n="20" facs="#z6t1-1">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s6t1v1e0" dur="16" pname="c" oct="2">
+                      <accid accid="s"/>
+                    </note>
+                    <note xml:id="s6t1v1e1" dur="16" pname="a" oct="2"/>
+                    <note xml:id="s6t1v1e2" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s6t1v1e3" dur="16" pname="f" oct="3" accid.ges="s"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s6t1v1e4" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s6t1v1e5" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s6t1v1e6" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s6t1v1e7" dur="16" pname="g" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s6t1v1e8" dur="16" pname="c" oct="2" accid.ges="s"/>
+                    <note xml:id="s6t1v1e9" dur="16" pname="a" oct="2"/>
+                    <note xml:id="s6t1v1e10" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s6t1v1e11" dur="16" pname="f" oct="3" accid.ges="s"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s6t1v1e12" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s6t1v1e13" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s6t1v1e14" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s6t1v1e15" dur="16" pname="g" oct="3"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s6t1v1e0" endid="#s6t1v1e2"/>
+              <slur startid="#s6t1v1e8" endid="#s6t1v1e10"/>
+            </measure>
+            <measure xml:id="p1m21" n="21" facs="#z6t2-2">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s6t2v1e0" dur="16" pname="c" oct="2">
+                      <accid accid="n"/>
+                    </note>
+                    <note xml:id="s6t2v1e1" dur="16" pname="a" oct="2"/>
+                    <note xml:id="s6t2v1e2" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s6t2v1e3" dur="16" pname="e" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s6t2v1e4" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s6t2v1e5" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s6t2v1e6" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s6t2v1e7" dur="16" pname="f" oct="3" accid.ges="s"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s6t2v1e8" dur="16" pname="c" oct="2"/>
+                    <note xml:id="s6t2v1e9" dur="16" pname="a" oct="2"/>
+                    <note xml:id="s6t2v1e10" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s6t2v1e11" dur="16" pname="e" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s6t2v1e12" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s6t2v1e13" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s6t2v1e14" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s6t2v1e15" dur="16" pname="f" oct="3" accid.ges="s"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s6t2v1e0" endid="#s6t2v1e2"/>
+              <slur startid="#s6t2v1e8" endid="#s6t2v1e10"/>
+            </measure>
+            <measure xml:id="p1m22" n="22" facs="#z6t3-3">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s6t3v1e0" dur="16" pname="c" oct="2"/>
+                    <note xml:id="s6t3v1e1" dur="16" pname="a" oct="2"/>
+                    <note xml:id="s6t3v1e2" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s6t3v1e3" dur="16" pname="f" oct="3" accid.ges="s"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s6t3v1e4" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s6t3v1e5" dur="16" pname="c" oct="4">
+                      <accid accid="s"/>
+                    </note>
+                    <note xml:id="s6t3v1e6" dur="8" pname="d" oct="4"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s6t3v1e7" dur="16" pname="d" oct="4"/>
+                    <note xml:id="s6t3v1e8" dur="16" pname="a" oct="2"/>
+                    <note xml:id="s6t3v1e9" dur="16" pname="b" oct="2"/>
+                    <note xml:id="s6t3v1e10" dur="16" pname="c" oct="3">
+                      <accid accid="n"/>
+                    </note>
+                  </beam>
+                  <beam>
+                    <note xml:id="s6t3v1e11" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s6t3v1e12" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s6t3v1e13" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s6t3v1e14" dur="16" pname="g" oct="3"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s6t3v1e0" endid="#s6t3v1e2"/>
+              <slur startid="#s6t3v1e4" endid="#s6t3v1e6"/>
+              <tie startid="#s6t3v1e6" endid="#s6t3v1e7"/>
+              <fermata startid="#s6t3v1e6" staff="1"/>
+            </measure>
+            <measure xml:id="p1m23" n="23" facs="#z6t4-4">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s6t4v1e0" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s6t4v1e1" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s6t4v1e2" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s6t4v1e3" dur="16" pname="e" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s6t4v1e4" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s6t4v1e5" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s6t4v1e6" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s6t4v1e7" dur="16" pname="b" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s6t4v1e8" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s6t4v1e9" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s6t4v1e10" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s6t4v1e11" dur="16" pname="g" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s6t4v1e12" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s6t4v1e13" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s6t4v1e14" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s6t4v1e15" dur="16" pname="d" oct="4"/>
+                  </beam>
+                </layer>
+              </staff>
+            </measure>
+            <sb/>
+            <measure xml:id="p1m24" n="24" facs="#z7t1-1">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s7t1v1e0" dur="16" pname="e" oct="4">
+                      <accid accid="f"/>
+                    </note>
+                    <note xml:id="s7t1v1e1" dur="16" pname="d" oct="4"/>
+                    <note xml:id="s7t1v1e2" dur="16" pname="c" oct="4">
+                      <accid accid="s"/>
+                    </note>
+                    <note xml:id="s7t1v1e3" dur="16" pname="d" oct="4"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s7t1v1e4" dur="16" pname="d" oct="4"/>
+                    <note xml:id="s7t1v1e5" dur="16" pname="c" oct="4">
+                      <accid accid="n"/>
+                    </note>
+                    <note xml:id="s7t1v1e6" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s7t1v1e7" dur="16" pname="c" oct="4"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s7t1v1e8" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s7t1v1e9" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s7t1v1e10" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s7t1v1e11" dur="16" pname="e" oct="3">
+                      <accid accid="n"/>
+                    </note>
+                  </beam>
+                  <beam>
+                    <note xml:id="s7t1v1e12" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s7t1v1e13" dur="16" pname="a" oct="2"/>
+                    <note xml:id="s7t1v1e14" dur="16" pname="b" oct="2"/>
+                    <note xml:id="s7t1v1e15" dur="16" pname="c" oct="3"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s7t1v1e0" endid="#s7t1v1e3"/>
+              <slur startid="#s7t1v1e4" endid="#s7t1v1e7"/>
+            </measure>
+            <measure xml:id="p1m25" n="25" facs="#z7t2-2">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s7t2v1e0" dur="16" pname="d" oct="2"/>
+                    <note xml:id="s7t2v1e1" dur="16" pname="a" oct="2"/>
+                    <note xml:id="s7t2v1e2" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s7t2v1e3" dur="16" pname="f" oct="3" accid.ges="s"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s7t2v1e4" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s7t2v1e5" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s7t2v1e6" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s7t2v1e7" dur="16" pname="a" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s7t2v1e8" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s7t2v1e9" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s7t2v1e10" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s7t2v1e11" dur="16" pname="c" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s7t2v1e12" dur="16" pname="b" oct="2"/>
+                    <note xml:id="s7t2v1e13" dur="16" pname="g" oct="2"/>
+                    <note xml:id="s7t2v1e14" dur="16" pname="a" oct="2"/>
+                    <note xml:id="s7t2v1e15" dur="16" pname="b" oct="2"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s7t2v1e0" endid="#s7t2v1e2"/>
+              <slur startid="#s7t2v1e8" endid="#s7t2v1e10"/>
+            </measure>
+            <measure xml:id="p1m26" n="26" facs="#z7t3-3">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s7t3v1e0" dur="16" pname="d" oct="2"/>
+                    <note xml:id="s7t3v1e1" dur="16" pname="g" oct="2"/>
+                    <note xml:id="s7t3v1e2" dur="16" pname="b" oct="2"/>
+                    <note xml:id="s7t3v1e3" dur="16" pname="d" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s7t3v1e4" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s7t3v1e5" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s7t3v1e6" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s7t3v1e7" dur="16" pname="g" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s7t3v1e8" dur="16" pname="c" oct="4">
+                      <accid accid="s"/>
+                    </note>
+                    <note xml:id="s7t3v1e9" dur="16" pname="b" oct="3">
+                      <accid accid="f"/>
+                    </note>
+                    <note xml:id="s7t3v1e10" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s7t3v1e11" dur="16" pname="b" oct="3" accid.ges="f"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s7t3v1e12" dur="16" pname="b" oct="3" accid.ges="f"/>
+                    <note xml:id="s7t3v1e13" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s7t3v1e14" dur="16" pname="g" oct="3">
+                      <accid accid="s"/>
+                    </note>
+                    <note xml:id="s7t3v1e15" dur="16" pname="a" oct="3"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s7t3v1e0" endid="#s7t3v1e2"/>
+              <slur startid="#s7t3v1e8" endid="#s7t3v1e11"/>
+              <slur startid="#s7t3v1e12" endid="#s7t3v1e15"/>
+            </measure>
+            <sb/>
+            <measure xml:id="p1m27" n="27" facs="#z8t1-1">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s8t1v1e0" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s8t1v1e1" dur="16" pname="g" oct="3">
+                      <accid accid="n"/>
+                    </note>
+                    <note xml:id="s8t1v1e2" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s8t1v1e3" dur="16" pname="g" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s8t1v1e4" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s8t1v1e5" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s8t1v1e6" dur="16" pname="c" oct="3">
+                      <accid accid="s"/>
+                    </note>
+                    <note xml:id="s8t1v1e7" dur="16" pname="b" oct="2"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s8t1v1e8" dur="16" pname="a" oct="2"/>
+                    <note xml:id="s8t1v1e9" dur="16" pname="c" oct="3" accid.ges="s"/>
+                    <note xml:id="s8t1v1e10" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s8t1v1e11" dur="16" pname="g" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s8t1v1e12" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s8t1v1e13" dur="16" pname="c" oct="4">
+                      <accid accid="s"/>
+                    </note>
+                    <note xml:id="s8t1v1e14" dur="16" pname="d" oct="4"/>
+                    <note xml:id="s8t1v1e15" dur="16" pname="c" oct="4" accid.ges="s"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s8t1v1e0" endid="#s8t1v1e2"/>
+              <slur startid="#s8t1v1e8" endid="#s8t1v1e10"/>
+            </measure>
+            <measure xml:id="p1m28" n="28" facs="#z8t2-2">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s8t2v1e0" dur="16" pname="d" oct="4"/>
+                    <note xml:id="s8t2v1e1" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s8t2v1e2" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s8t2v1e3" dur="16" pname="e" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s8t2v1e4" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s8t2v1e5" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s8t2v1e6" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s8t2v1e7" dur="16" pname="f" oct="3" accid.ges="s"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s8t2v1e8" dur="16" pname="a" oct="2"/>
+                    <note xml:id="s8t2v1e9" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s8t2v1e10" dur="16" pname="c" oct="3">
+                      <accid accid="s"/>
+                    </note>
+                    <note xml:id="s8t2v1e11" dur="16" pname="b" oct="2"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s8t2v1e12" dur="16" pname="a" oct="2"/>
+                    <note xml:id="s8t2v1e13" dur="16" pname="g" oct="2"/>
+                    <note xml:id="s8t2v1e14" dur="16" pname="f" oct="2" accid.ges="s"/>
+                    <note xml:id="s8t2v1e15" dur="16" pname="e" oct="2"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s8t2v1e0" endid="#s8t2v1e2"/>
+            </measure>
+            <measure xml:id="p1m29" n="29" facs="#z8t3-3">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s8t3v1e0" dur="8" pname="d" oct="2"/>
+                    <note xml:id="s8t3v1e1" dur="16" pname="c" oct="4">
+                      <accid accid="n"/>
+                    </note>
+                    <note xml:id="s8t3v1e2" dur="16" pname="b" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s8t3v1e3" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s8t3v1e4" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s8t3v1e5" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s8t3v1e6" dur="16" pname="e" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s8t3v1e7" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s8t3v1e8" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s8t3v1e9" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s8t3v1e10" dur="16" pname="a" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s8t3v1e11" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s8t3v1e12" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s8t3v1e13" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s8t3v1e14" dur="16" pname="d" oct="3"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s8t3v1e1" endid="#s8t3v1e6"/>
+              <slur startid="#s8t3v1e8" endid="#s8t3v1e14"/>
+            </measure>
+            <sb/>
+            <measure xml:id="p1m30" n="30" facs="#z9t1-1">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s9t1v1e0" dur="16" pname="c" oct="3"/>
+                    <note xml:id="s9t1v1e1" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s9t1v1e2" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s9t1v1e3" dur="16" pname="g" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s9t1v1e4" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s9t1v1e5" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s9t1v1e6" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s9t1v1e7" dur="16" pname="c" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s9t1v1e8" dur="16" pname="b" oct="2"/>
+                    <note xml:id="s9t1v1e9" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s9t1v1e10" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s9t1v1e11" dur="16" pname="f" oct="3" accid.ges="s"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s9t1v1e12" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s9t1v1e13" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s9t1v1e14" dur="16" pname="c" oct="3"/>
+                    <note xml:id="s9t1v1e15" dur="16" pname="b" oct="2"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s9t1v1e1" endid="#s9t1v1e7"/>
+              <slur startid="#s9t1v1e9" endid="#s9t1v1e15"/>
+            </measure>
+            <measure xml:id="p1m31" n="31" facs="#z9t2-2">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s9t2v1e0" dur="16" pname="a" oct="2"/>
+                    <note xml:id="s9t2v1e1" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s9t2v1e2" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s9t2v1e3" dur="16" pname="e" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s9t2v1e4" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s9t2v1e5" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s9t2v1e6" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s9t2v1e7" dur="16" pname="a" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s9t2v1e8" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s9t2v1e9" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s9t2v1e10" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s9t2v1e11" dur="16" pname="a" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s9t2v1e12" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s9t2v1e13" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s9t2v1e14" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s9t2v1e15" dur="16" pname="a" oct="3"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s9t2v1e1" endid="#s9t2v1e3"/>
+            </measure>
+            <measure xml:id="p1m32" n="32" facs="#z9t3-3">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s9t3v1e0" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s9t3v1e1" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s9t3v1e2" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s9t3v1e3" dur="16" pname="a" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s9t3v1e4" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s9t3v1e5" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s9t3v1e6" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s9t3v1e7" dur="16" pname="a" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s9t3v1e8" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s9t3v1e9" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s9t3v1e10" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s9t3v1e11" dur="16" pname="a" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s9t3v1e12" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s9t3v1e13" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s9t3v1e14" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s9t3v1e15" dur="16" pname="a" oct="3"/>
+                  </beam>
+                </layer>
+              </staff>
+            </measure>
+            <sb/>
+            <measure xml:id="p1m33" n="33" facs="#z10t1-1">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s10t1v1e0" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s10t1v1e1" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s10t1v1e2" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s10t1v1e3" dur="16" pname="a" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s10t1v1e4" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s10t1v1e5" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s10t1v1e6" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s10t1v1e7" dur="16" pname="a" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s10t1v1e9" dur="16" stem.dir="down" pname="g" oct="3"/>
+                    <space xml:id="s10t1v1e10" dur="16"/>
+                    <note xml:id="s10t1v1e11" dur="16" stem.dir="down" pname="a" oct="3"/>
+                  </beam>
+                  <space xml:id="s10t1v1e12" dur="16"/>
+                  <beam>
+                    <note xml:id="s10t1v1e13" dur="16" stem.dir="down" pname="b" oct="3"/>
+                    <space xml:id="s10t1v1e14" dur="16"/>
+                    <note xml:id="s10t1v1e15" dur="16" stem.dir="down" pname="d" oct="3"/>
+                  </beam>
+                  <space xml:id="s10t1v1e16" dur="16"/>
+                </layer>
+                <layer n="2" label="upper bariolage voice (stems up)">
+                  <space xml:id="s10t1v2e0" dur="4"/>
+                  <space xml:id="s10t1v2e1" dur="4"/>
+                  <space xml:id="s10t1v2e3" dur="16"/>
+                  <beam>
+                    <note xml:id="s10t1v2e4" dur="16" stem.dir="up" pname="a" oct="3"/>
+                    <space xml:id="s10t1v2e5" dur="16"/>
+                    <note xml:id="s10t1v2e6" dur="16" stem.dir="up" pname="a" oct="3"/>
+                  </beam>
+                  <space xml:id="s10t1v2e7" dur="16"/>
+                  <beam>
+                    <note xml:id="s10t1v2e8" dur="16" stem.dir="up" pname="a" oct="3"/>
+                    <space xml:id="s10t1v2e9" dur="16"/>
+                    <note xml:id="s10t1v2e10" dur="16" stem.dir="up" pname="a" oct="3"/>
+                  </beam>
+                </layer>
+              </staff>
+            </measure>
+            <measure xml:id="p1m34" n="34" facs="#z10t2-2">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s10t2v1e1" dur="16" stem.dir="down" pname="a" oct="3"/>
+                    <space xml:id="s10t2v1e2" dur="16"/>
+                    <note xml:id="s10t2v1e3" dur="16" stem.dir="down" pname="b" oct="3"/>
+                  </beam>
+                  <space xml:id="s10t2v1e4" dur="16"/>
+                  <beam>
+                    <note xml:id="s10t2v1e5" dur="16" stem.dir="down" pname="c" oct="4"/>
+                    <space xml:id="s10t2v1e6" dur="16"/>
+                    <note xml:id="s10t2v1e7" dur="16" stem.dir="down" pname="d" oct="3"/>
+                  </beam>
+                  <space xml:id="s10t2v1e8" dur="16"/>
+                  <beam>
+                    <note xml:id="s10t2v1e9" dur="16" stem.dir="down" pname="b" oct="3"/>
+                    <space xml:id="s10t2v1e10" dur="16"/>
+                    <note xml:id="s10t2v1e11" dur="16" stem.dir="down" pname="c" oct="4"/>
+                  </beam>
+                  <space xml:id="s10t2v1e12" dur="16"/>
+                  <beam>
+                    <note xml:id="s10t2v1e13" dur="16" stem.dir="down" pname="d" oct="4"/>
+                    <space xml:id="s10t2v1e14" dur="16"/>
+                    <note xml:id="s10t2v1e15" dur="16" stem.dir="down" pname="b" oct="3"/>
+                  </beam>
+                  <space xml:id="s10t2v1e16" dur="16"/>
+                </layer>
+                <layer n="2" label="upper bariolage voice (stems up)">
+                  <space xml:id="s10t2v2e1" dur="16"/>
+                  <beam>
+                    <note xml:id="s10t2v2e2" dur="16" stem.dir="up" pname="a" oct="3"/>
+                    <space xml:id="s10t2v2e3" dur="16"/>
+                    <note xml:id="s10t2v2e4" dur="16" stem.dir="up" pname="a" oct="3"/>
+                  </beam>
+                  <space xml:id="s10t2v2e5" dur="16"/>
+                  <beam>
+                    <note xml:id="s10t2v2e6" dur="16" stem.dir="up" pname="a" oct="3"/>
+                    <space xml:id="s10t2v2e7" dur="16"/>
+                    <note xml:id="s10t2v2e8" dur="16" stem.dir="up" pname="a" oct="3"/>
+                  </beam>
+                  <space xml:id="s10t2v2e9" dur="16"/>
+                  <beam>
+                    <note xml:id="s10t2v2e10" dur="16" stem.dir="up" pname="a" oct="3"/>
+                    <space xml:id="s10t2v2e11" dur="16"/>
+                    <note xml:id="s10t2v2e12" dur="16" stem.dir="up" pname="a" oct="3"/>
+                  </beam>
+                  <space xml:id="s10t2v2e13" dur="16"/>
+                  <beam>
+                    <note xml:id="s10t2v2e14" dur="16" stem.dir="up" pname="a" oct="3"/>
+                    <space xml:id="s10t2v2e15" dur="16"/>
+                    <note xml:id="s10t2v2e16" dur="16" stem.dir="up" pname="a" oct="3"/>
+                  </beam>
+                </layer>
+              </staff>
+            </measure>
+            <measure xml:id="p1m35" n="35" facs="#z10t3-3">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s10t3v1e1" dur="16" stem.dir="down" pname="c" oct="4"/>
+                    <space xml:id="s10t3v1e2" dur="16"/>
+                    <note xml:id="s10t3v1e3" dur="16" stem.dir="down" pname="b" oct="3"/>
+                  </beam>
+                  <space xml:id="s10t3v1e4" dur="16"/>
+                  <beam>
+                    <note xml:id="s10t3v1e5" dur="16" stem.dir="down" pname="c" oct="4"/>
+                    <space xml:id="s10t3v1e6" dur="16"/>
+                    <note xml:id="s10t3v1e7" dur="16" stem.dir="down" pname="a" oct="3"/>
+                  </beam>
+                  <space xml:id="s10t3v1e8" dur="16"/>
+                  <beam>
+                    <note xml:id="s10t3v1e9" dur="16" stem.dir="down" pname="b" oct="3"/>
+                    <space xml:id="s10t3v1e10" dur="16"/>
+                    <note xml:id="s10t3v1e11" dur="16" stem.dir="down" pname="a" oct="3"/>
+                  </beam>
+                  <space xml:id="s10t3v1e12" dur="16"/>
+                  <beam>
+                    <note xml:id="s10t3v1e13" dur="16" stem.dir="down" pname="b" oct="3"/>
+                    <space xml:id="s10t3v1e14" dur="16"/>
+                    <note xml:id="s10t3v1e15" dur="16" stem.dir="down" pname="g" oct="3"/>
+                  </beam>
+                  <space xml:id="s10t3v1e16" dur="16"/>
+                </layer>
+                <layer n="2" label="upper bariolage voice (stems up)">
+                  <space xml:id="s10t3v2e1" dur="16"/>
+                  <beam>
+                    <note xml:id="s10t3v2e2" dur="16" stem.dir="up" pname="a" oct="3"/>
+                    <space xml:id="s10t3v2e3" dur="16"/>
+                    <note xml:id="s10t3v2e4" dur="16" stem.dir="up" pname="a" oct="3"/>
+                  </beam>
+                  <space xml:id="s10t3v2e5" dur="16"/>
+                  <beam>
+                    <note xml:id="s10t3v2e6" dur="16" stem.dir="up" pname="a" oct="3"/>
+                    <space xml:id="s10t3v2e7" dur="16"/>
+                    <note xml:id="s10t3v2e8" dur="16" stem.dir="up" pname="a" oct="3"/>
+                  </beam>
+                  <space xml:id="s10t3v2e9" dur="16"/>
+                  <beam>
+                    <note xml:id="s10t3v2e10" dur="16" stem.dir="up" pname="a" oct="3"/>
+                    <space xml:id="s10t3v2e11" dur="16"/>
+                    <note xml:id="s10t3v2e12" dur="16" stem.dir="up" pname="a" oct="3"/>
+                  </beam>
+                  <space xml:id="s10t3v2e13" dur="16"/>
+                  <beam>
+                    <note xml:id="s10t3v2e14" dur="16" stem.dir="up" pname="a" oct="3"/>
+                    <space xml:id="s10t3v2e15" dur="16"/>
+                    <note xml:id="s10t3v2e16" dur="16" stem.dir="up" pname="a" oct="3"/>
+                  </beam>
+                </layer>
+              </staff>
+            </measure>
+            <sb/>
+            <measure xml:id="p1m36" n="36" facs="#z11t1-1">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s11t1v1e1" dur="16" stem.dir="down" pname="a" oct="3"/>
+                    <space xml:id="s11t1v1e2" dur="16"/>
+                    <note xml:id="s11t1v1e3" dur="16" stem.dir="down" pname="g" oct="3"/>
+                  </beam>
+                  <space xml:id="s11t1v1e4" dur="16"/>
+                  <beam>
+                    <note xml:id="s11t1v1e5" dur="16" stem.dir="down" pname="a" oct="3"/>
+                    <space xml:id="s11t1v1e6" dur="16"/>
+                    <note xml:id="s11t1v1e7" dur="16" stem.dir="down" pname="f" oct="3" accid.ges="s"/>
+                  </beam>
+                  <space xml:id="s11t1v1e8" dur="16"/>
+                  <beam>
+                    <note xml:id="s11t1v1e10" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s11t1v1e11" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s11t1v1e12" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s11t1v1e13" dur="16" pname="a" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s11t1v1e14" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s11t1v1e15" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s11t1v1e16" dur="16" pname="e" oct="3"/>
+                    <note xml:id="s11t1v1e17" dur="16" pname="a" oct="3"/>
+                  </beam>
+                </layer>
+                <layer n="2" label="upper bariolage voice (stems up)">
+                  <space xml:id="s11t1v2e1" dur="16"/>
+                  <beam>
+                    <note xml:id="s11t1v2e2" dur="16" stem.dir="up" pname="a" oct="3"/>
+                    <space xml:id="s11t1v2e3" dur="16"/>
+                    <note xml:id="s11t1v2e4" dur="16" stem.dir="up" pname="a" oct="3"/>
+                  </beam>
+                  <space xml:id="s11t1v2e5" dur="16"/>
+                  <beam>
+                    <note xml:id="s11t1v2e6" dur="16" stem.dir="up" pname="a" oct="3"/>
+                    <space xml:id="s11t1v2e7" dur="16"/>
+                    <note xml:id="s11t1v2e8" dur="16" stem.dir="up" pname="a" oct="3"/>
+                  </beam>
+                  <space xml:id="s11t1v2e9" dur="4"/>
+                  <space xml:id="s11t1v2e10" dur="4"/>
+                </layer>
+              </staff>
+            </measure>
+            <measure xml:id="p1m37" n="37" facs="#z11t2-2">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s11t2v1e0" dur="16" pname="f" oct="3" accid.ges="s"/>
+                    <note xml:id="s11t2v1e1" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s11t2v1e2" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s11t2v1e3" dur="16" pname="e" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s11t2v1e4" dur="16" pname="f" oct="3">
+                      <accid accid="n"/>
+                    </note>
+                    <note xml:id="s11t2v1e5" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s11t2v1e6" dur="16" pname="f" oct="3">
+                      <accid accid="s"/>
+                    </note>
+                    <note xml:id="s11t2v1e7" dur="16" pname="d" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s11t2v1e8" dur="16" pname="g" oct="3"/>
+                    <note xml:id="s11t2v1e9" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s11t2v1e10" dur="16" pname="g" oct="3">
+                      <accid accid="s"/>
+                    </note>
+                    <note xml:id="s11t2v1e11" dur="16" pname="d" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s11t2v1e12" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s11t2v1e13" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s11t2v1e14" dur="16" pname="b" oct="3">
+                      <accid accid="f"/>
+                    </note>
+                    <note xml:id="s11t2v1e15" dur="16" pname="d" oct="3"/>
+                  </beam>
+                </layer>
+              </staff>
+            </measure>
+            <measure xml:id="p1m38" n="38" facs="#z11t3-3">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s11t3v1e0" dur="16" pname="b" oct="3">
+                      <accid accid="n"/>
+                    </note>
+                    <note xml:id="s11t3v1e1" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s11t3v1e2" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s11t3v1e3" dur="16" pname="d" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s11t3v1e4" dur="16" pname="c" oct="4">
+                      <accid accid="s"/>
+                    </note>
+                    <note xml:id="s11t3v1e5" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s11t3v1e6" dur="16" pname="d" oct="4"/>
+                    <note xml:id="s11t3v1e7" dur="16" pname="d" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s11t3v1e8" dur="16" pname="e" oct="4">
+                      <accid accid="f"/>
+                    </note>
+                    <note xml:id="s11t3v1e9" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s11t3v1e10" dur="16" pname="e" oct="4">
+                      <accid accid="n"/>
+                    </note>
+                    <note xml:id="s11t3v1e11" dur="16" pname="d" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s11t3v1e12" dur="16" pname="f" oct="4">
+                      <accid accid="n"/>
+                    </note>
+                    <note xml:id="s11t3v1e13" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s11t3v1e14" dur="16" pname="f" oct="4">
+                      <accid accid="s"/>
+                    </note>
+                    <note xml:id="s11t3v1e15" dur="16" pname="d" oct="3"/>
+                  </beam>
+                </layer>
+              </staff>
+            </measure>
+            <sb/>
+            <measure xml:id="p1m39" n="39" facs="#z12t1-1">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s12t1v1e0" dur="16" pname="g" oct="4"/>
+                    <note xml:id="s12t1v1e1" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s12t1v1e2" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s12t1v1e3" dur="16" pname="b" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s12t1v1e4" dur="16" pname="g" oct="4"/>
+                    <note xml:id="s12t1v1e5" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s12t1v1e6" dur="16" pname="g" oct="4"/>
+                    <note xml:id="s12t1v1e7" dur="16" pname="b" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s12t1v1e8" dur="16" pname="g" oct="4"/>
+                    <note xml:id="s12t1v1e9" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s12t1v1e10" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s12t1v1e11" dur="16" pname="b" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s12t1v1e12" dur="16" pname="g" oct="4"/>
+                    <note xml:id="s12t1v1e13" dur="16" pname="b" oct="3"/>
+                    <note xml:id="s12t1v1e14" dur="16" pname="g" oct="4"/>
+                    <note xml:id="s12t1v1e15" dur="16" pname="b" oct="3"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s12t1v1e0" endid="#s12t1v1e2"/>
+              <slur startid="#s12t1v1e8" endid="#s12t1v1e10"/>
+            </measure>
+            <measure xml:id="p1m40" n="40" facs="#z12t2-2">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s12t2v1e0" dur="16" pname="g" oct="4"/>
+                    <note xml:id="s12t2v1e1" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s12t2v1e2" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s12t2v1e3" dur="16" pname="a" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s12t2v1e4" dur="16" pname="g" oct="4"/>
+                    <note xml:id="s12t2v1e5" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s12t2v1e6" dur="16" pname="g" oct="4"/>
+                    <note xml:id="s12t2v1e7" dur="16" pname="a" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s12t2v1e8" dur="16" pname="g" oct="4"/>
+                    <note xml:id="s12t2v1e9" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s12t2v1e10" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s12t2v1e11" dur="16" pname="a" oct="3"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s12t2v1e12" dur="16" pname="g" oct="4"/>
+                    <note xml:id="s12t2v1e13" dur="16" pname="a" oct="3"/>
+                    <note xml:id="s12t2v1e14" dur="16" pname="g" oct="4"/>
+                    <note xml:id="s12t2v1e15" dur="16" pname="a" oct="3"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s12t2v1e0" endid="#s12t2v1e2"/>
+              <slur startid="#s12t2v1e8" endid="#s12t2v1e10"/>
+            </measure>
+            <measure xml:id="p1m41" n="41" facs="#z12t3-3">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <beam>
+                    <note xml:id="s12t3v1e0" dur="16" pname="f" oct="4" accid.ges="s"/>
+                    <note xml:id="s12t3v1e1" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s12t3v1e2" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s12t3v1e3" dur="16" pname="c" oct="4"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s12t3v1e4" dur="16" pname="f" oct="4" accid.ges="s"/>
+                    <note xml:id="s12t3v1e5" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s12t3v1e6" dur="16" pname="f" oct="4" accid.ges="s"/>
+                    <note xml:id="s12t3v1e7" dur="16" pname="c" oct="4"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s12t3v1e8" dur="16" pname="f" oct="4" accid.ges="s"/>
+                    <note xml:id="s12t3v1e9" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s12t3v1e10" dur="16" pname="d" oct="3"/>
+                    <note xml:id="s12t3v1e11" dur="16" pname="c" oct="4"/>
+                  </beam>
+                  <beam>
+                    <note xml:id="s12t3v1e12" dur="16" pname="f" oct="4" accid.ges="s"/>
+                    <note xml:id="s12t3v1e13" dur="16" pname="c" oct="4"/>
+                    <note xml:id="s12t3v1e14" dur="16" pname="f" oct="4" accid.ges="s"/>
+                    <note xml:id="s12t3v1e15" dur="16" pname="c" oct="4"/>
+                  </beam>
+                </layer>
+              </staff>
+              <slur startid="#s12t3v1e0" endid="#s12t3v1e2"/>
+              <slur startid="#s12t3v1e8" endid="#s12t3v1e10"/>
+            </measure>
+            <measure xml:id="p1m42" n="42" right="end" facs="#z12t4-4">
+              <staff n="1">
+                <layer n="1" label="solo cello line">
+                  <chord xml:id="s12t4v1e0" dur="1">
+                    <note xml:id="s12t4v1e0h0" pname="g" oct="2"/>
+                    <note xml:id="s12t4v1e0h1" pname="b" oct="3"/>
+                    <note xml:id="s12t4v1e0h2" pname="g" oct="4"/>
+                  </chord>
+                </layer>
+              </staff>
+              <fermata startid="#s12t4v1e0" staff="1"/>
+            </measure>
+          </section>
+        </score>
+      </mdiv>
+    </body>
+  </music>
+</mei>
