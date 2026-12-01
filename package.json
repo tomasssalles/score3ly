@@ -40,7 +40,7 @@
     "workerd@1.20261127.1": true
   },
   "devDependencies": {
-    "playwright": "^1.56.1",
+    "playwright": "^1.65.1",
     "typescript": "^7.0.2"
   },
   "overrides": {
