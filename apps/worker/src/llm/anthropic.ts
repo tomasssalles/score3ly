@@ -23,9 +23,12 @@ const EFFORTS: Record<Effort, NonNullable<MessageCreateParamsBase["output_config
 // call fails: no fallback to another model.
 export class ClaudeProvider implements LlmProvider {
   readonly #client: Anthropic | AnthropicBedrock;
+  readonly #bodyExtra: Record<string, unknown>;
 
-  constructor(client: Anthropic | AnthropicBedrock) {
+  // `bodyExtra`: fields added to every request's body, past the SDK's types (Bedrock's API version).
+  constructor(client: Anthropic | AnthropicBedrock, bodyExtra: Record<string, unknown> = {}) {
     this.#client = client;
+    this.#bodyExtra = bodyExtra;
   }
 
   async send(request: LlmRequest, signal?: AbortSignal, onProgress?: (progress: LlmProgress) => void): Promise<LlmResponse> {
@@ -33,7 +36,7 @@ export class ClaudeProvider implements LlmProvider {
     // A throw from the caller's callback (a bug) stops the stream and fails the call as `unknown` (http.ts).
     let callbackFailure: LlmError | null = null;
     try {
-      const stream = this.#client.messages.stream(toParams(request), { signal });
+      const stream = this.#client.messages.stream({ ...toParams(request), ...this.#bodyExtra }, { signal });
       if (onProgress) {
         const report = progressReporter(onProgress);
         // The deltas' characters, thinking apart (summaries, where shown), and the output tokens where `message_delta`
@@ -99,8 +102,13 @@ export function bedrockClaudeProvider(options: {
     apiKey !== undefined
       ? new AnthropicBedrock({ ...common, apiKey })
       : new AnthropicBedrock({ ...common, awsAccessKey: accessKeyId!, awsSecretKey: secretAccessKey! });
-  return new ClaudeProvider(client);
+  return new ClaudeProvider(client, { anthropic_version: BEDROCK_API_VERSION });
 }
+
+// The API version sent to Bedrock, in the body. The client (1.x) would send its own, 2026-10-21, which Bedrock serves only
+// for Claude 4.7 and later; earlier models (Haiku 4.5, Sonnet 4.6) keep this one (Anthropic's page "API versions"). The
+// client leaves a version already in the body as it is.
+export const BEDROCK_API_VERSION = "bedrock-2023-05-31";
 
 export function toParams(request: LlmRequest): MessageCreateParamsBase {
   const outputConfig: MessageCreateParamsBase["output_config"] = {};

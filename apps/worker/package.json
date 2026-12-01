@@ -15,9 +15,9 @@
     "model-list": "node scripts/generate-model-list.ts"
   },
   "dependencies": {
-    "@anthropic-ai/bedrock-sdk": "^0.34.4",
-    "@anthropic-ai/sdk": "^0.132.1",
-    "@google/genai": "^2.28.0",
+    "@anthropic-ai/bedrock-sdk": "^1.1.4",
+    "@anthropic-ai/sdk": "^1.15.0",
+    "@google/genai": "^3.6.1",
     "@score3ly/core": "*",
     "hono": "^4.13.23"
   },

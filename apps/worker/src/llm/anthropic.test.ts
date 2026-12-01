@@ -72,7 +72,7 @@ test("a request is sent as the Messages API expects, with the image first and no
   await provider.send(request);
   const [{ url, headers, body }] = captured;
   assert.match(url, /\/v1\/messages/);
-  assert.equal(headers.get("x-api-key"), "test-key");
+  assert.equal(headers.get("authorization"), "Bearer test-key");
   assert.equal(headers.get("anthropic-beta"), null);
   assert.equal(body.model, "claude-opus-5-5");
   assert.equal(body.system, "You read music.");
