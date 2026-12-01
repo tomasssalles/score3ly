@@ -5,6 +5,7 @@
 // call paid again. Realistic inputs: a scan's page and a vector page, straightened and not, a page with several
 // systems and bar lines, its system and stretch crops with margins at the few-image and the many-image limits, issues
 // on them, models of two families. Only a change that means to change keys (the paid release) may update them.
+// Verovio 6.4.1 (2026-12-01) changed the PDF's recipe (its version is in it), and so `all`: nothing else.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -214,7 +215,7 @@ async function snapshot(all: Record<string, unknown>): Promise<Record<string, st
 // apply_review name no deskew (layout's still does); so every image's key but the PDF's, and those stages' recipes.
 const EXPECTED: Record<string, string> = {
   count: "344",
-  all: "3d9eefc9149c77aa",
+  all: "dbe84ed10da4bf0a",
   page: "52b15936c73e16fe",
   straight: "3a31d31207f2e3b6",
   modelPage: "ec520c48ebdcd42e",
@@ -223,7 +224,7 @@ const EXPECTED: Record<string, string> = {
   layoutPage: "4dc76d3c648810a6",
   extract: "f7b04ad8c5e48ab6",
   review: "381264cae6a37887",
-  pdf: "9d2f2676e202e5e5", // batch 31: the page options in the PDF's recipe (D13)
+  pdf: "797a35933fa872a9", // batch 31: the page options in the PDF's recipe (D13)
 };
 
 test("the images' recipes are what they were", async () => {

@@ -9,7 +9,7 @@ import { oneAtATime, workerClient } from "./workerClient.ts";
 import type { Box } from "@score3ly/core";
 
 // Verovio's version, in the cache key: a new version renders anew. A test keeps it equal to the installed one.
-export const VEROVIO_VERSION = "6.3.0";
+export const VEROVIO_VERSION = "6.4.1";
 
 // Our rendering code's version, in the cache key too: 2 since each rendering starts from Verovio's default options
 // (verovioRender.ts); before, an engraving made after a system kept the system's options, and was cached so.

@@ -1,5 +1,5 @@
 {
-  "recipeKey": "fb0e92ed42dd21333d12796fb534ca972c09074f0cfee2eb701dbfebe0981436",
+  "recipeKey": "d417113eb619bba3ede9e2d78863d2ecb881d7da74ba9f1d39d22015690decb1",
   "recipe": {
     "mei": "0c7d0d14048ebc694e569139572c69ca6e2de14b69b8d37b08a015850eabf4b6",
     "config": {
@@ -13,7 +13,7 @@
       "footer": "none",
       "svgViewBox": true
     },
-    "verovio": "6.3.0",
+    "verovio": "6.4.1",
     "rendering": 2,
     "pdf": 1
   }

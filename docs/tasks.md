@@ -186,7 +186,7 @@ A first version is in `docs/manual-tests.md` (2026-11-01): nine stories, each a 
 ### Fix the replay tests on GitHub's ubuntu-latest
 `#next` `#bug`
 
-The workflow "Typecheck and test" failed on main (2026-11-16) at `npx playwright install --with-deps chromium`: `ubuntu-latest` is now Ubuntu 26.04, which Playwright 1.56.1 doesn't support ("Playwright does not support chromium on ubuntu26.04-x64"). Options: pin the runner (`runs-on: ubuntu-24.04`) until Playwright supports it, or update Playwright to a version that does (`.github/workflows/tests.yml`).
+The workflow "Typecheck and test" failed on main (2026-11-16) at `npx playwright install --with-deps chromium`: `ubuntu-latest` is now Ubuntu 26.04, which Playwright 1.56.1 doesn't support ("Playwright does not support chromium on ubuntu26.04-x64"). Playwright was updated to 1.65.1 (2026-12-01), whose downloads list Chromium for `ubuntu26.04-x64`; the workflow can't be run from a working branch (it runs on main, and a session can't start it by hand). Left to do: check that the workflow passes on the next push to main, and delete this task then; if it still fails, pin the runner (`runs-on: ubuntu-24.04`, `.github/workflows/tests.yml`).
 
 ### Select a field's text when it is clicked
 `#next` `#style`

@@ -37,10 +37,10 @@ test("the PDF has no date, its offsets kept: the same recipe gives the same byte
 });
 
 // Taken before the code review's batch 28 moved the key out of runEngrave.ts: the same recipe, the same key. Batch 31
-// changed both (the page options in the PDF's recipe, D13).
+// changed both (the page options in the PDF's recipe, D13); Verovio 6.4.1 both again (its version is in the recipe).
 test("engrave's stage key: the step, its version and the PDF's recipe", async () => {
-  assert.equal(await engraveStageKey(pdfRecipe("ab".repeat(32), { pageSize: "a4" })), "a8529c69dadfc07a05eb92d65c970987d68269be2fd95ade640b807aabce7cd9");
-  assert.equal(await engraveStageKey(pdfRecipe("ab".repeat(32), { pageSize: "letter" })), "93905efcf0b8fac59dd194efabb12bc7c8029b1d352bd5d286593572756752ce");
+  assert.equal(await engraveStageKey(pdfRecipe("ab".repeat(32), { pageSize: "a4" })), "3810b2eca774dc8eb65e3ae094d17aa17ccb52b35e264174ef62f8bbd36c2768");
+  assert.equal(await engraveStageKey(pdfRecipe("ab".repeat(32), { pageSize: "letter" })), "dc4c567cb12d412fab89a502d5213f6585f9f6ba26b693d8dcd93929458a4f79");
 });
 
 // Code review, D26: `meiMetadata` was tested on nothing; here on what `fix_metadata`'s form stores.

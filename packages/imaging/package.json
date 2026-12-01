@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@score3ly/core": "*",
-    "pdfjs-dist": "^6.4.299"
+    "pdfjs-dist": "^6.5.438"
   },
   "devDependencies": {
     "@napi-rs/canvas": "^1.2.1",

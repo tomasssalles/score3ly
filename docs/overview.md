@@ -156,7 +156,7 @@ flowchart LR
 | Object storage | Cloudflare R2, bucket created in the same jurisdiction | 10 GB free, no egress fees, native Worker binding. The jurisdiction can only be set at creation. |
 | Auth | Cloudflare Access in front of the whole app | No auth code in the app. |
 | Device storage | OPFS (Origin Private File System) | Supported by Firefox, Chrome and Safari. Fast binary access from Web Workers. |
-| PDF handling | pdf.js, version pinned | Renders vector PDFs and decodes CCITT, JBIG2 and JPEG 2000 images in JS/WASM, deterministically. |
+| PDF handling | pdf.js, its version part of every page image's recipe (§8) | Renders vector PDFs and decodes CCITT, JBIG2 and JPEG 2000 images in JS/WASM, deterministically. |
 | JPEG decoding | pdf.js's own JavaScript decoder, not the browser's (pdf.js would use the browser's `ImageDecoder` where there is one; it is switched off, §8.1) | Browser JPEG decoders may differ by about ±1 gray level. A decoder in our bundle gives identical pixels everywhere. |
 | Vision LLMs | The user's choice, per stage (§7.2). Recommended: Claude Opus 5.5 for everything. | In the manual run (§13) Opus did best at everything, layout included. Providers are swappable behind the `LlmProvider` port. |
 | Structured LLM output | Provider-native schema-constrained output, validated against the same JSON Schema and by each stage's checks | Machine-checkable outputs. No free-form parsing. |
@@ -166,6 +166,9 @@ flowchart LR
 | Local development | `wrangler dev` (local D1/R2 emulation) + Vite dev server, run as two processes. Vite proxies `/api` to Wrangler. No Cloudflare Vite plugin. | One code path from day 1. Keeps the app and the Worker as separate packages with a clear boundary. |
 | Deployment | One Worker with static assets: `apps/worker`'s Wrangler config serves `apps/web`'s build output. `wrangler deploy` uploads both. | One origin: no CORS, one Access policy, app and API always deployed at the same version. |
 | Tests | Node's test runner (`node --test`) | Pure-TS core runs in Node for unit, golden-image and replay tests; no test framework to install. |
+
+### Dependencies held back
+Every dependency is at its newest version that works with the code (CLAUDE.md); one held back at an older version is listed here, one line each: the version held, why, and what would lift it. **None** (checked 2026-12-01, when every dependency was brought up to date). Not held back, but pinned to an exact version: Electron (`docs/desktop.md`, "`build.ts`"). Left as their own dependencies ask, with npm's deprecation warnings at install: `inflight`, `glob@7`, `rimraf@2` and `boolean` (electron-builder 26.18.0's packages, which pin their own exactly), `node-domexception` (`@google/genai` 3.6.1, through `google-auth-library` 10, whose next major would be needed; and Wrangler's `cloudflare` SDK). None of them is in what users run: electron-builder only packages, the Worker takes only types from `@google/genai`.
 
 ### Repository layout
 
@@ -197,7 +200,7 @@ docs/        The documentation: this overview, and the files it lists under "The
 
 The Worker's entry module (`apps/worker/src/index.ts`) may only export handlers: the Workers runtime refuses to start otherwise, and the tests (which import the module directly) don't notice. Helpers live in their own modules (e.g. `names.ts`).
 
-**What every visit downloads is kept small** (2026-11-13): the big libraries and the rarely opened screens are loaded when first needed (dynamic `import()`, `lazy()`): pdf.js when a PDF is first shown (`loadPdfjs` in `apps/web/src/pdf.ts`), Verovio, libxml2 and pdf.js's own worker in their Web Workers, CodeMirror, `jspdf` and `html2canvas`, the Statistics page. `@score3ly/imaging` is `"sideEffects": false`, so the constants the main thread takes from it don't bring pdf.js along. Vite's size warning (500 kB per file) looks only at the app's own chunks, never at the workers, and checks each file apart: `index` is 452 kB, but with `steps`, which `index.html` preloads, a first visit downloads 659 kB of code (205 kB gzipped), accepted.
+**What every visit downloads is kept small** (2026-11-13): the big libraries and the rarely opened screens are loaded when first needed (dynamic `import()`, `lazy()`): pdf.js when a PDF is first shown (`loadPdfjs` in `apps/web/src/pdf.ts`), Verovio, libxml2 and pdf.js's own worker in their Web Workers, CodeMirror, `jspdf` and `html2canvas`, the Statistics page. `@score3ly/imaging` is `"sideEffects": false`, so the constants the main thread takes from it don't bring pdf.js along. Vite's size warning (500 kB per file) looks only at the app's own chunks, never at the workers, and checks each file apart: `index` is 692 kB (219 kB gzipped; measured 2026-12-01, when `steps` was no longer a chunk of its own), what a first visit downloads of code, accepted.
 
 **The Web Workers** (page images, renderings, the MEI checks) talk to the page through one small protocol, `apps/web/src/workerClient.ts` (`workerClient` and `serve`): a worker says when it listens, each request gets one answer, typed by a map of the worker's calls, and a worker that fails (it couldn't load, an error escaped it, a WebAssembly module in it aborted) is terminated, fails what waits for it, and is replaced at the next request.
 
