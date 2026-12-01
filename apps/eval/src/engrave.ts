@@ -20,6 +20,7 @@ import { VerovioToolkit } from "verovio/esm";
 import { METRONOME_FONT } from "../../web/src/metronomeFont.ts";
 import { DEFAULT_ENGRAVE_CONFIG, pageOptions } from "../../web/src/engravePage.ts";
 import { warningLines } from "./lilypond.ts";
+import { hidePlaceholders } from "./verovioSvg.ts";
 import { type Candidate, TESTSET_DIR, planEngraving } from "./testset.ts";
 
 const run = promisify(execFile);
@@ -90,7 +91,7 @@ async function engraveMei(candidate: Candidate, workDir: string): Promise<string
   });
   for (let page = 1; page <= toolkit.getPageCount(); page++) {
     pdf.addPage();
-    SVGtoPDF(pdf, toolkit.renderToSVG(page), 0, 0, { ...A4_POINTS, warningCallback: (w) => warnings.add(w) });
+    SVGtoPDF(pdf, hidePlaceholders(toolkit.renderToSVG(page)), 0, 0, { ...A4_POINTS, warningCallback: (w) => warnings.add(w) });
   }
   pdf.end();
   await written;
