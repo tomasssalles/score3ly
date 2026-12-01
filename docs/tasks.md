@@ -292,7 +292,7 @@ Proposed by the project owner (2026-10-29). A toggle on each project, set by the
 ### Deploy the code review's fixes
 `#next` `#owner`
 
-Deploy the branch with the code review's fixes (`review/`, batches 1–39) to the deployed instance, by `npm run deploy -w apps/worker` or the workflow "Deploy" from the branch. What the deploy carries besides the code:
+Deploy the branch with the code review's fixes (`review/`, batches 1–39) to the deployed instance, by `npm run deploy` from the repository's root (it builds the web app first; `npm run deploy -w apps/worker` alone deploys the Worker with whatever `apps/web/dist` holds, an old web app: happened 2026-12-01) or the workflow "Deploy" from `dev`. What the deploy carries besides the code:
 - **Migrations 0005 to 0009**, applied by the deploy itself: run ids (0005), the importing mark and `import_ids` (0006), `projects.page_count` (0007), the content indexes (0008), `llm_calls.served_from` and the triggers that refuse calls without a place (0009).
 - **The R2 binding renamed** from `PDFS` to `STORE` (dec. 4): the deploy uploads the binding with the code, nothing to change in the dashboard; the bucket and its contents stay as they are.
 - **The paid release** (batches 33–34): every request key changed, so re-running a stage pays its calls again once; done stages stay done.
