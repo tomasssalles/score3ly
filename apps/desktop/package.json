@@ -14,9 +14,9 @@
     "package:rpm": "npm run build && electron-builder --linux rpm"
   },
   "dependencies": {
-    "@hono/node-server": "^2.1.5",
+    "@hono/node-server": "^2.1.11",
     "@score3ly/core": "*",
-    "hono": "^4.13.12"
+    "hono": "^4.13.23"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
