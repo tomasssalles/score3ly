@@ -9,6 +9,7 @@
 ## Code and tests
 - Write code and tests the way that is most comfortable for you, the way you know best. There is no TDD requirement.
 - A bug found by chance in existing code is first reproduced in a test; then fixed, and the test checked to pass.
+- Dependencies are kept at their newest version that works with our code. When updating one (to fix a problem or otherwise), take the newest version, not the oldest that would do. A package held back at an older version has its reason written in `docs/overview.md` (§3, "Dependencies held back").
 - `package-lock.json` is written by npm 12.2.2. Other versions flip its `peer` and `dev` flags, so run anything that writes it (`npm install`, `uninstall`, `update`) as `npx npm@12.2.2 …` when the local npm is another version.
 
 ## Screenshots
