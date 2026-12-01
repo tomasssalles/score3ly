@@ -24,6 +24,7 @@ import {
 import type { Box, LayoutSystem } from "@score3ly/core";
 import { PDFJS_DATA } from "@score3ly/core/pdf";
 import { serve } from "./workerClient.ts";
+import { NoFilterFactory, OffscreenCanvasFactory } from "./pdfjsFactories.ts";
 
 pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
@@ -44,44 +45,6 @@ export type PageImageCalls = {
   fingerprint: { request: ArrayBuffer; response: Fingerprint };
   derive: { request: { png: ArrayBuffer } & DeriveOptions; response: MadeImage };
 };
-
-// pdf.js takes its canvases from the DOM unless told otherwise. A Web Worker has none: OffscreenCanvas instead.
-class OffscreenCanvasFactory {
-  create(width: number, height: number) {
-    const canvas = new OffscreenCanvas(width, height);
-    return { canvas, context: canvas.getContext("2d", { willReadFrequently: true }) };
-  }
-  reset(pair: { canvas: OffscreenCanvas }, width: number, height: number) {
-    pair.canvas.width = width;
-    pair.canvas.height = height;
-  }
-  destroy(pair: { canvas: OffscreenCanvas | null; context: unknown }) {
-    if (pair.canvas) pair.canvas.width = pair.canvas.height = 0;
-    pair.canvas = null;
-    pair.context = null;
-  }
-}
-
-// pdf.js's SVG filters (transfer functions, high contrast) need the DOM. Without them a page that uses a transfer
-// function is drawn without it, as in Node.
-class NoFilterFactory {
-  addFilter() {
-    return "none";
-  }
-  addHCMFilter() {
-    return "none";
-  }
-  addAlphaFilter() {
-    return "none";
-  }
-  addLuminosityFilter() {
-    return "none";
-  }
-  addHighlightHCMFilter() {
-    return "none";
-  }
-  destroy() {}
-}
 
 // What openPdf needs in a worker: the folders pdf.js loads data from (PDFJS_DATA, packages/core), as absolute URLs
 // fetched by pdf.js's own worker, and no DOM. Glyphs are drawn as paths rather than with the browser's fonts, as in
