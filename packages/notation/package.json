@@ -16,7 +16,7 @@
     "@score3ly/core": "*"
   },
   "devDependencies": {
-    "@types/node": "^26.6.4",
+    "@types/node": "^26.6.11",
     "typescript": "^7.0.2",
     "xmllint-wasm": "^5.3.0"
   }

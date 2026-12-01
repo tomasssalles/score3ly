@@ -23,8 +23,8 @@
   },
   "devDependencies": {
     "@score3ly/prompts": "*",
-    "@types/node": "^26.6.4",
+    "@types/node": "^26.6.11",
     "typescript": "^7.0.2",
-    "wrangler": "^4.153.0"
+    "wrangler": "^4.169.1"
   }
 }

@@ -14,7 +14,7 @@
     "@score3ly/notation": "*"
   },
   "devDependencies": {
-    "@types/node": "^26.6.4",
+    "@types/node": "^26.6.11",
     "typescript": "^7.0.2"
   }
 }
