@@ -15,7 +15,7 @@
 // 5. the result compared with the fixture's snapshots in fixtures/replay/<name>/: `requests/`, every request the
 //    replay was asked (the prompts, the schemas, the images by their recipe keys), and `outputs/`, every output of the
 //    pipeline (its stored content, or its recipe). A change made on purpose is accepted with `--update`, and the diff
-//    of the snapshots shows what it did.
+//    of the snapshots shows what it did. A patched fixture's PATCHES.md, in the same folder, is kept.
 // The replay answers each call with the answer recorded at its place (stage, item, round), so the prompts can change
 // without making the recordings stale; a place without a recording fails its stage.
 //
@@ -107,9 +107,12 @@ function pipelineTurns(data: Export): { order: string[]; stepOf: (stageId: strin
   return { order, stepOf, turnOf: new Map(order.map((id, i) => [id, numbers[i]])) };
 }
 
+// The snapshot's folders in a fixture's folder; anything else there (a patched fixture's PATCHES.md) is left alone.
+const SNAPSHOT_DIRS = ["requests", "outputs"];
+
 function storedSnapshot(dir: string): Snapshot {
   const files: Snapshot = new Map();
-  for (const sub of ["requests", "outputs"]) {
+  for (const sub of SNAPSHOT_DIRS) {
     if (!existsSync(join(dir, sub))) continue;
     for (const name of readdirSync(join(dir, sub))) files.set(`${sub}/${name}`, readFileSync(join(dir, sub, name), "utf8"));
   }
@@ -238,7 +241,7 @@ async function replay(name: string): Promise<string[]> {
     const now = await snapshotOf(servers, data, replayConfig.id);
     const dir = join(FIXTURES, name);
     if (UPDATE) {
-      rmSync(dir, { recursive: true, force: true });
+      for (const sub of SNAPSHOT_DIRS) rmSync(join(dir, sub), { recursive: true, force: true });
       for (const [path, text] of now) {
         mkdirSync(join(dir, path, ".."), { recursive: true });
         writeFileSync(join(dir, path), text);
