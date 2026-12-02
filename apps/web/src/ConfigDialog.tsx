@@ -3,6 +3,7 @@ import { useState } from "react";
 import { FieldPicker } from "./fieldList";
 import type { ConfigContext, ConfigValues, StepConfig } from "./steps";
 import { Dialog, useDialog } from "./ui/Dialog";
+import { selectOnFocus } from "./ui/selectOnFocus";
 
 // A stage's config (docs/project-view.md, "Change config"): the form its step declares (steps.ts). An LLM stage's form
 // has its model config, with "Apply to the remaining stages planned in this pipeline" grouped under it: ticked, the LLM
@@ -94,6 +95,7 @@ export function ConfigDialog({
               <input
                 type={field.kind}
                 inputMode={field.kind === "number" ? "decimal" : undefined}
+                {...(field.kind === "number" ? selectOnFocus : {})}
                 autoComplete="off"
                 spellCheck={false}
                 placeholder={field.placeholder}

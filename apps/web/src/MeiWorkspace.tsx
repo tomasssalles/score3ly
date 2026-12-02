@@ -9,6 +9,7 @@ import { DEVICE_KEYS, useRemembered } from "./deviceStorage";
 import { FieldPicker } from "./fieldList";
 import { ChevronDownIcon, ChevronUpIcon, MusicIcon, SearchIcon, TopIcon } from "./ui/icons";
 import { elementsAt, findMeasure, indexMei, lineOfId, search, type MeiIndex } from "./meiView";
+import { selectOnFocus } from "./ui/selectOnFocus";
 
 // CodeMirror comes with the view, not with the app.
 const MeiCode = lazy(() => import("./MeiCode").then((m) => ({ default: m.MeiCode })));
@@ -289,6 +290,7 @@ function GoTo({ index, goTo, onProblem }: { index: MeiIndex; goTo: (line: number
         <input
           className="mei-number-input"
           inputMode="numeric"
+          {...selectOnFocus}
           aria-label="Measure number"
           value={number}
           onChange={(e) => setNumber(e.target.value.replace(/\D/g, ""))}

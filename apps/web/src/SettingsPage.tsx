@@ -18,6 +18,7 @@ import { Picker } from "./ui/Picker";
 import { MODE_LABELS, MODES } from "./pipeline";
 import type { TabOf } from "./route";
 import { CHOICES, setThemeChoice, themeChoice } from "./themes";
+import { selectOnFocus } from "./ui/selectOnFocus";
 
 // The page's tabs, each with its own URL ("#/settings/configs"; docs/project-view.md, "The menu and its pages"):
 // switching tabs replaces the URL, as on the Statistics page, so back leaves the page.
@@ -381,7 +382,7 @@ function NumberField({
   return (
     <div className={`settings-amount ${className}`.trim()}>
       {!unit.after && unitText}
-      <input className="field-input" inputMode="decimal" value={text} aria-label={label} onChange={(e) => setText(e.target.value)} onBlur={commit} onKeyDown={onKeyDown} />
+      <input className="field-input" inputMode="decimal" {...selectOnFocus} value={text} aria-label={label} onChange={(e) => setText(e.target.value)} onBlur={commit} onKeyDown={onKeyDown} />
       {unit.after && unitText}
       {problem && <p className="settings-error error-text">{problem}</p>}
     </div>
