@@ -57,3 +57,19 @@ Get the new code and repeat the steps above: the new version installs over the o
 It holds the database (`score3ly.sqlite`), the files (`files/`) and the secrets file (`secrets.env`). **Don't change
 these files by hand:** projects that already ran can stop matching what is stored. Uninstalling the app leaves the
 folder; delete it yourself for a clean slate (quit the app first, and keep `secrets.env` if you want your keys).
+
+## Running it from the code, without installing
+
+`npm run desktop` (in the repository's folder) builds the app and starts it in Electron, without packaging it. It uses
+the same data folder as the installed app.
+
+On Linux, Electron then needs some system libraries that an installed `.deb` or `.rpm` would have brought along. If it
+stops with "error while loading shared libraries: lib….so", install the usual ones Chromium needs. On Debian and
+Ubuntu:
+
+```sh
+sudo apt install libnspr4 libnss3 libatk-bridge2.0-0t64 libgtk-3-0t64 libgbm1 libasound2t64 libxss1
+```
+
+(Before Ubuntu 24.04 and Debian 13, drop the `t64` from the names.) On Fedora and the like:
+`sudo dnf install nspr nss at-spi2-atk gtk3 mesa-libgbm alsa-lib libXScrnSaver`.
