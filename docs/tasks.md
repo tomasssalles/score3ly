@@ -70,6 +70,7 @@ The tasks below, in the file's order.
 - [Verify the prompt and schema of `extract`](#verify-the-prompt-and-schema-of-extract)
 - [Verify the prompt and schema of `review`](#verify-the-prompt-and-schema-of-review)
 - [Verify the prompt and schema of `apply_review`](#verify-the-prompt-and-schema-of-apply_review)
+- [Give each `apply_review` call only what it uses](#give-each-apply_review-call-only-what-it-uses)
 - [Confirm the decisions made while building `extract`, the MEI builder and `engrave`](#confirm-the-decisions-made-while-building-extract-the-mei-builder-and-engrave)
 - [`review`'s crops without boxes too](#reviews-crops-without-boxes-too)
 - [Compare `review` with and without renderings as model input](#compare-review-with-and-without-renderings-as-model-input)
@@ -435,6 +436,15 @@ Today the request key and the stage key include the model config's provider (§5
 `#owner` `#next-release`
 
 `packages/prompts/src/applyReview.ts`: the text, which issues a call gets and when a system gets a call, the typed patch stretch by stretch, the reasons asked for changes outside the issues' boxes, and the schema, before the first real run (`docs/stages/music.md`, `apply_review`).
+
+### Give each `apply_review` call only what it uses
+`#decision` `#experiment`
+
+**The problem** (the project owner, found before the code review): after a human review was edited, `apply_review` sent again the calls of systems where nothing had changed, and paid for them; one of them failed because the account's balance was too low. The cause is the design, not a bug: every call's prompt (`apps/web/src/runApplyReview.ts`, `packages/prompts/src/applyReview.ts`) starts with the whole score as it was when the stage started, **all** the issues with their choices, and the log of the stage's earlier calls, then the call's own window; this shares a prefix for the provider's prompt cache (`docs/stages/music.md`, `apply_review`). An edited human review starts from the old one's answers, so the systems whose answers weren't touched still need applying and get calls again; but each request differs from the recorded one (the issues hold the changed answer; the log too after the changed system), so none is served from the record. §5.2 accepts that for requests that contain the whole score, which fits `review`; `apply_review` only carries out decisions on its window, and has the whole score only for the cache.
+
+**The suggestion** (discussed 2026-12-02): a call gets only what it uses: its window as it is now (which already holds the earlier calls' changes, so no log and no whole score), the systems right before and after it, the links on them, the issues to apply and the other issues on those systems, and the warnings on them. A call for a system where nothing changed is then the same request as before and is served from the record at no cost; a call near a changed system still differs, as it should. What is lost: the context of the whole score (probably not needed by a stage that follows orders, with code's links and the neighbouring systems), and the shared prompt cache (each call is much smaller, so a run is probably cheaper overall on a long score; not measured). The work: the prompt (a new version), the request in `runApplyReview.ts`, `docs/stages/music.md`, and the replay fixture's request snapshots.
+
+**An experiment first:** the new version must apply the answers just as well as the old one. Run both on the same scores and reviews with a real model, and compare what they apply, revert and change beyond the boxes (`docs/evaluation.md`), and what each run costs.
 
 ### Confirm the decisions made while building `extract`, the MEI builder and `engrave`
 `#owner`
