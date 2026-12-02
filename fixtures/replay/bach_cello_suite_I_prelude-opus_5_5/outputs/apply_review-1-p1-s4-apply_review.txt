@@ -1,0 +1,30 @@
+{
+  "applied": [
+    6
+  ],
+  "changed": [
+    {
+      "stretch": 4,
+      "system": 4
+    }
+  ],
+  "choices": [],
+  "stretches": [],
+  "system": 4,
+  "systems": [],
+  "voices": [
+    {
+      "description": null,
+      "music": "f,16[\\=1( c16 d16\\=1) c16] d16[ c16 d16 c16] f,16[\\=1( c16 d16\\=1) c16] d16[ c16 d16 c16]",
+      "reason": null,
+      "staff": 1,
+      "stretch": 4,
+      "system": 4,
+      "voice": 1
+    }
+  ],
+  "warnings": [],
+  "window": [
+    4
+  ]
+}

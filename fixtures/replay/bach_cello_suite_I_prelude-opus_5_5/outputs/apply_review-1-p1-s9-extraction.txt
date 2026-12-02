@@ -1,0 +1,158 @@
+{
+  "answer": {
+    "groups": [],
+    "issues": [
+      {
+        "answers": [
+          {
+            "key": "a",
+            "text": "An E, slightly lower than the F that follows two notes later"
+          },
+          {
+            "key": "b",
+            "text": "An F, the same as the group before"
+          }
+        ],
+        "applied": "a",
+        "boxes": [
+          {
+            "box": {
+              "bottom": 0.8,
+              "left": 0.5,
+              "right": 0.62,
+              "top": 0.2
+            },
+            "image": "stretch 2"
+          }
+        ],
+        "class": "reading",
+        "lilypond": null,
+        "location": "The first note of the third group of four",
+        "question": "Is this lowest note an E or an F?"
+      }
+    ],
+    "lastMeasureContinues": false,
+    "startRepeat": false,
+    "staves": [
+      {
+        "clef": "bass",
+        "description": null,
+        "key": "1s",
+        "label": null,
+        "staff": 1,
+        "time": null
+      }
+    ],
+    "stretches": [
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 1,
+        "voices": [
+          {
+            "description": null,
+            "music": "c16[ b16\\=1( a16 g16] f16[ e16 d16 c16\\=1)] b,16[ a16\\=1( g16 f16] e16[ d16 c16 b,16\\=1)]",
+            "staff": 1,
+            "voice": 1
+          }
+        ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 2,
+        "voices": [
+          {
+            "description": null,
+            "music": "a,16[ g16\\=1( f16 e16\\=1)] f16[ a16 d16 a16] e16[ a16 f16 a16] g16[ a16 e16 a16]",
+            "staff": 1,
+            "voice": 1
+          }
+        ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 3,
+        "voices": [
+          {
+            "description": null,
+            "music": "f16[ a16 d16 a16] g16[ a16 e16 a16] f16[ a16 d16 a16] g16[ a16 e16 a16]",
+            "staff": 1,
+            "voice": 1
+          }
+        ]
+      }
+    ]
+  },
+  "issues": [
+    {
+      "answers": [
+        {
+          "key": "a",
+          "text": "An E, slightly lower than the F that follows two notes later"
+        },
+        {
+          "key": "b",
+          "text": "An F, the same as the group before"
+        }
+      ],
+      "applications": [
+        {
+          "by": "extract",
+          "key": "a"
+        }
+      ],
+      "applied": "a",
+      "boxes": [
+        {
+          "box": {
+            "bottom": 0.71039,
+            "left": 0.5115000000000001,
+            "right": 0.5812200000000001,
+            "top": 0.67061
+          },
+          "page": 1
+        }
+      ],
+      "choices": [
+        {
+          "by": "extract",
+          "key": "a",
+          "reason": null
+        },
+        {
+          "by": "review",
+          "kept": true,
+          "key": "a",
+          "reason": null
+        }
+      ],
+      "class": "reading",
+      "id": 11,
+      "lilypond": null,
+      "location": "The first note of the third group of four",
+      "question": "Is this lowest note an E or an F?",
+      "resolved": false,
+      "source": "extract"
+    }
+  ],
+  "page": 1,
+  "system": 9,
+  "warnings": []
+}

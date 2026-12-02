@@ -1,0 +1,160 @@
+{
+  "answer": {
+    "groups": [],
+    "issues": [
+      {
+        "answers": [
+          {
+            "key": "a",
+            "text": "G, D, F sharp, E"
+          },
+          {
+            "key": "b",
+            "text": "G, F sharp, E, C sharp"
+          },
+          {
+            "key": "c",
+            "text": "Other pitches"
+          }
+        ],
+        "applied": "a",
+        "boxes": [
+          {
+            "box": {
+              "bottom": 0.85,
+              "left": 0.1,
+              "right": 0.68,
+              "top": 0.15
+            },
+            "image": "stretch 1"
+          }
+        ],
+        "class": "reading",
+        "lilypond": null,
+        "location": "The lower notes of each group of four",
+        "question": "Which pitches are the lower (third) notes of the four groups in this measure?"
+      }
+    ],
+    "lastMeasureContinues": false,
+    "startRepeat": false,
+    "staves": [
+      {
+        "clef": "bass",
+        "description": null,
+        "key": "1s",
+        "label": null,
+        "staff": 1,
+        "time": null
+      }
+    ],
+    "stretches": [
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 1,
+        "voices": [
+          {
+            "description": null,
+            "music": "a16[ b16 g16 b16] a16[ b16 d16 b16] g16[ a16 f16 a16] g16[ a16 e16 a16]",
+            "staff": 1,
+            "voice": 1
+          }
+        ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 2,
+        "voices": [
+          {
+            "description": null,
+            "music": "f16[ a16 d16 e16] \\natural f16[ d16 \\sharp f16 d16] g16[ d16 \\sharp g16 d16] a16[ d16 \\flat b16 d16]",
+            "staff": 1,
+            "voice": 1
+          }
+        ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 3,
+        "voices": [
+          {
+            "description": null,
+            "music": "\\natural b16[ d16 c'16 d16] \\sharp c'16[ d16 d'16 d16] \\flat e'16[ d16 \\natural e'16 d16] \\natural f'16[ d16 \\sharp f'16 d16]",
+            "staff": 1,
+            "voice": 1
+          }
+        ]
+      }
+    ]
+  },
+  "issues": [
+    {
+      "answers": [
+        {
+          "key": "a",
+          "text": "G, D, F sharp, E"
+        },
+        {
+          "key": "b",
+          "text": "G, F sharp, E, C sharp"
+        },
+        {
+          "key": "c",
+          "text": "Other pitches"
+        }
+      ],
+      "applications": [
+        {
+          "by": "extract",
+          "key": "a"
+        }
+      ],
+      "applied": "a",
+      "boxes": [
+        {
+          "box": {
+            "bottom": 0.839615,
+            "left": 0.0936,
+            "right": 0.35808,
+            "top": 0.791385
+          },
+          "page": 1
+        }
+      ],
+      "choices": [
+        {
+          "by": "extract",
+          "key": "a",
+          "reason": null
+        }
+      ],
+      "class": "reading",
+      "id": 15,
+      "lilypond": null,
+      "location": "The lower notes of each group of four",
+      "question": "Which pitches are the lower (third) notes of the four groups in this measure?",
+      "resolved": false,
+      "source": "extract"
+    }
+  ],
+  "page": 1,
+  "system": 11,
+  "warnings": []
+}

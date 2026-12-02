@@ -1,0 +1,176 @@
+{
+  "answer": {
+    "groups": [],
+    "issues": [
+      {
+        "answers": [
+          {
+            "key": "a",
+            "text": "Yes: slur A to D, tie D to D, fermata on the first D"
+          },
+          {
+            "key": "b",
+            "text": "The fermata belongs to the second D"
+          }
+        ],
+        "applied": "a",
+        "boxes": [
+          {
+            "box": {
+              "bottom": 0.45,
+              "left": 0.38,
+              "right": 0.56,
+              "top": 0.1
+            },
+            "image": "stretch 3"
+          }
+        ],
+        "class": "reading",
+        "lilypond": null,
+        "location": "The arcs over the high D's",
+        "question": "Is the second small arc a tie from the eighth-note D to the following sixteenth-note D, with the fermata over the eighth-note D?"
+      }
+    ],
+    "lastMeasureContinues": false,
+    "startRepeat": false,
+    "staves": [
+      {
+        "clef": "bass",
+        "description": null,
+        "key": "1s",
+        "label": null,
+        "staff": 1,
+        "time": null
+      }
+    ],
+    "stretches": [
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 1,
+        "voices": [
+          {
+            "description": null,
+            "music": "\\sharp c,16[\\=1( a,16 e16\\=1) g16] g16[ e16 f16 g16] c,16[\\=1( a,16 e16\\=1) g16] g16[ e16 f16 g16]",
+            "staff": 1,
+            "voice": 1
+          }
+        ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 2,
+        "voices": [
+          {
+            "description": null,
+            "music": "\\natural c,16[\\=1( a,16 d16\\=1) e16] f16[ d16 e16 f16] c,16[\\=1( a,16 d16\\=1) e16] f16[ d16 e16 f16]",
+            "staff": 1,
+            "voice": 1
+          }
+        ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 3,
+        "voices": [
+          {
+            "description": null,
+            "music": "c,16[\\=1( a,16 d16\\=1) f16] a16[\\=1( \\sharp c'16 d'8\\=1)\\=2(\\fermata] d'16[\\=2) a,16 b,16 \\natural c16] d16[ e16 f16 g16]",
+            "staff": 1,
+            "voice": 1
+          }
+        ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 4,
+        "voices": [
+          {
+            "description": null,
+            "music": "a16[ f16 d16 e16] f16[ g16 a16 b16] c'16[ a16 f16 g16] a16[ b16 c'16 d'16]",
+            "staff": 1,
+            "voice": 1
+          }
+        ]
+      }
+    ]
+  },
+  "issues": [
+    {
+      "answers": [
+        {
+          "key": "a",
+          "text": "Yes: slur A to D, tie D to D, fermata on the first D"
+        },
+        {
+          "key": "b",
+          "text": "The fermata belongs to the second D"
+        }
+      ],
+      "applications": [
+        {
+          "by": "extract",
+          "key": "a"
+        }
+      ],
+      "applied": "a",
+      "boxes": [
+        {
+          "box": {
+            "bottom": 0.47362519999999997,
+            "left": 0.58022,
+            "right": 0.65564,
+            "top": 0.4427216
+          },
+          "page": 1
+        }
+      ],
+      "choices": [
+        {
+          "by": "extract",
+          "key": "a",
+          "reason": null
+        },
+        {
+          "by": "review",
+          "kept": true,
+          "key": "a",
+          "reason": null
+        }
+      ],
+      "class": "reading",
+      "id": 9,
+      "lilypond": null,
+      "location": "The arcs over the high D's",
+      "question": "Is the second small arc a tie from the eighth-note D to the following sixteenth-note D, with the fermata over the eighth-note D?",
+      "resolved": false,
+      "source": "extract"
+    }
+  ],
+  "page": 1,
+  "system": 6,
+  "warnings": []
+}

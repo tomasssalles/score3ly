@@ -1,0 +1,44 @@
+{
+  "applied": [
+    12,
+    13
+  ],
+  "changed": [
+    {
+      "stretch": 2,
+      "system": 10
+    },
+    {
+      "stretch": 3,
+      "system": 10
+    }
+  ],
+  "choices": [],
+  "stretches": [],
+  "system": 10,
+  "systems": [],
+  "voices": [
+    {
+      "description": null,
+      "music": "a16[ a16 b16 a16] c'16[ a16 d16 a16] b16[ a16 c'16 a16] d'16[ a16 b16 a16]",
+      "reason": null,
+      "staff": 1,
+      "stretch": 2,
+      "system": 10,
+      "voice": 1
+    },
+    {
+      "description": null,
+      "music": "c'16[ a16 b16 a16] c'16[ a16 a16 a16] b16[ a16 a16 a16] b16[ a16 d16 a16]",
+      "reason": null,
+      "staff": 1,
+      "stretch": 3,
+      "system": 10,
+      "voice": 1
+    }
+  ],
+  "warnings": [],
+  "window": [
+    10
+  ]
+}

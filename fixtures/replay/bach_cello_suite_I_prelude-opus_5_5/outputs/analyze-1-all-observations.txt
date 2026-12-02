@@ -1,0 +1,243 @@
+{
+  "pages": [
+    {
+      "changes": [
+        {
+          "confidence": "high",
+          "id": "p1-13",
+          "kind": "clef",
+          "place": {
+            "at": "start",
+            "number": 0,
+            "system": 1
+          },
+          "staff": {
+            "number": 1,
+            "of": 1
+          },
+          "text": "bass clef"
+        },
+        {
+          "confidence": "high",
+          "id": "p1-14",
+          "kind": "key",
+          "place": {
+            "at": "start",
+            "number": 0,
+            "system": 1
+          },
+          "staff": null,
+          "text": "G major"
+        },
+        {
+          "confidence": "high",
+          "id": "p1-15",
+          "kind": "time",
+          "place": {
+            "at": "start",
+            "number": 0,
+            "system": 1
+          },
+          "staff": null,
+          "text": "4/4 (C)"
+        }
+      ],
+      "directions": [],
+      "endings": [],
+      "notes": [
+        {
+          "confidence": "high",
+          "id": "p1-17",
+          "text": "Solo unaccompanied line, continuous sixteenth-note arpeggiated figuration throughout, single voice with some stemmed pedal-point writing"
+        },
+        {
+          "confidence": "high",
+          "id": "p1-18",
+          "text": "Fermata over the high note (D) in the middle of system 6, stretch 3, after a rising arpeggio"
+        },
+        {
+          "confidence": "medium",
+          "id": "p1-19",
+          "text": "Final bar (system 12, stretch 4): chord with fermata, low G whole note with upper notes (B, G) above"
+        },
+        {
+          "confidence": "medium",
+          "id": "p1-20",
+          "text": "Bariolage over repeated D from system 9 to 12; chromatic ascent of the upper notes in system 11, stretches 2-3"
+        }
+      ],
+      "ottavas": [],
+      "page": 1,
+      "specialBarLines": [
+        {
+          "confidence": "high",
+          "id": "p1-16",
+          "kind": "final",
+          "place": {
+            "at": "end",
+            "number": 0,
+            "system": 12
+          }
+        }
+      ],
+      "systems": [
+        {
+          "confidence": "high",
+          "id": "p1-1",
+          "instruments": [
+            "cello"
+          ],
+          "staves": 1,
+          "system": 1
+        },
+        {
+          "confidence": "high",
+          "id": "p1-2",
+          "instruments": [
+            "cello"
+          ],
+          "staves": 1,
+          "system": 2
+        },
+        {
+          "confidence": "high",
+          "id": "p1-3",
+          "instruments": [
+            "cello"
+          ],
+          "staves": 1,
+          "system": 3
+        },
+        {
+          "confidence": "high",
+          "id": "p1-4",
+          "instruments": [
+            "cello"
+          ],
+          "staves": 1,
+          "system": 4
+        },
+        {
+          "confidence": "high",
+          "id": "p1-5",
+          "instruments": [
+            "cello"
+          ],
+          "staves": 1,
+          "system": 5
+        },
+        {
+          "confidence": "high",
+          "id": "p1-6",
+          "instruments": [
+            "cello"
+          ],
+          "staves": 1,
+          "system": 6
+        },
+        {
+          "confidence": "high",
+          "id": "p1-7",
+          "instruments": [
+            "cello"
+          ],
+          "staves": 1,
+          "system": 7
+        },
+        {
+          "confidence": "high",
+          "id": "p1-8",
+          "instruments": [
+            "cello"
+          ],
+          "staves": 1,
+          "system": 8
+        },
+        {
+          "confidence": "high",
+          "id": "p1-9",
+          "instruments": [
+            "cello"
+          ],
+          "staves": 1,
+          "system": 9
+        },
+        {
+          "confidence": "high",
+          "id": "p1-10",
+          "instruments": [
+            "cello"
+          ],
+          "staves": 1,
+          "system": 10
+        },
+        {
+          "confidence": "high",
+          "id": "p1-11",
+          "instruments": [
+            "cello"
+          ],
+          "staves": 1,
+          "system": 11
+        },
+        {
+          "confidence": "high",
+          "id": "p1-12",
+          "instruments": [
+            "cello"
+          ],
+          "staves": 1,
+          "system": 12
+        }
+      ]
+    }
+  ],
+  "score": {
+    "form": [
+      {
+        "confidence": "high",
+        "id": "s3",
+        "text": "One page: the Prélude, a single through-composed movement in G major, 4/4, ending with a final bar line in system 12"
+      }
+    ],
+    "instrumentation": [
+      {
+        "confidence": "medium",
+        "id": "s1",
+        "text": "Single bass-clef staff throughout, an unaccompanied solo string instrument, probably cello"
+      }
+    ],
+    "notesForTranscription": [],
+    "recurringMaterial": [
+      {
+        "confidence": "medium",
+        "description": "Opening arpeggio figure on low G (slurred G-D-B then B-A-B-A pattern) returns",
+        "id": "s4",
+        "places": [
+          {
+            "at": "stretch",
+            "number": 1,
+            "system": 1
+          },
+          {
+            "at": "stretch",
+            "number": 1,
+            "system": 2
+          },
+          {
+            "at": "stretch",
+            "number": 3,
+            "system": 5
+          }
+        ]
+      }
+    ],
+    "style": [
+      {
+        "confidence": "high",
+        "id": "s2",
+        "text": "Baroque solo suite movement: continuous sixteenth-note broken-chord figuration with slurs over the first notes of groups"
+      }
+    ]
+  }
+}

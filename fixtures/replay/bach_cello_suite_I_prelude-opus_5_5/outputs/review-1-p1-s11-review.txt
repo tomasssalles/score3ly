@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "choice": {
+        "issue": 15,
+        "key": "d",
+        "newAnswer": {
+          "key": "d",
+          "text": "G, F sharp, F sharp, E"
+        },
+        "reason": "The third note of the second group sits on the fourth line, at the same height as the third note of the third group and the F's of m. 37, not down on the middle line where the D's are. The lower notes descend G, F sharp, F sharp, E."
+      }
+    }
+  ],
+  "system": 11
+}

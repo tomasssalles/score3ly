@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "choice": {
+        "issue": 6,
+        "key": "d",
+        "newAnswer": {
+          "key": "d",
+          "text": "C and D: F sharp, then C, D, C, D, C, D, C"
+        },
+        "reason": "The two alternating noteheads are less than a staff space apart, so they are a second apart, not a third: C in the second space from the bottom and D on the middle line, above the low F sharp below the staff."
+      }
+    }
+  ],
+  "system": 4
+}

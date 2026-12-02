@@ -1,0 +1,27 @@
+{
+  "entries": [
+    {
+      "choice": {
+        "issue": 12,
+        "key": "c",
+        "newAnswer": {
+          "key": "c",
+          "text": "A D on the middle line"
+        },
+        "reason": "The low note sits at the same height as the low D's in m. 33 (first and fourth groups), on the middle line, well above where an A below the staff would be."
+      }
+    },
+    {
+      "choice": {
+        "issue": 13,
+        "key": "d",
+        "newAnswer": {
+          "key": "d",
+          "text": "A D on the middle line"
+        },
+        "reason": "The notehead sits at the same height as the low D's of the bariolage in mm. 33–34, on the middle line."
+      }
+    }
+  ],
+  "system": 10
+}

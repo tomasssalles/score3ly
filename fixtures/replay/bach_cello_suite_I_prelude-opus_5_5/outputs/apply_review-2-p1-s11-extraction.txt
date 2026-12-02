@@ -1,0 +1,219 @@
+{
+  "answer": {
+    "groups": [],
+    "issues": [
+      {
+        "answers": [
+          {
+            "key": "a",
+            "text": "G, D, F sharp, E"
+          },
+          {
+            "key": "b",
+            "text": "G, F sharp, E, C sharp"
+          },
+          {
+            "key": "c",
+            "text": "Other pitches"
+          }
+        ],
+        "applied": "a",
+        "boxes": [
+          {
+            "box": {
+              "bottom": 0.85,
+              "left": 0.1,
+              "right": 0.68,
+              "top": 0.15
+            },
+            "image": "stretch 1"
+          }
+        ],
+        "class": "reading",
+        "lilypond": null,
+        "location": "The lower notes of each group of four",
+        "question": "Which pitches are the lower (third) notes of the four groups in this measure?"
+      }
+    ],
+    "lastMeasureContinues": false,
+    "startRepeat": false,
+    "staves": [
+      {
+        "clef": "bass",
+        "description": null,
+        "key": "1s",
+        "label": null,
+        "staff": 1,
+        "time": null
+      }
+    ],
+    "stretches": [
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 1,
+        "voices": [
+          {
+            "description": null,
+            "music": "\\stemDown a16[ s16 g16] s16 a16[ s16 f16] s16 \\stemNeutral g16[ a16 f16 a16] g16[ a16 e16 a16]",
+            "staff": 1,
+            "voice": 1
+          },
+          {
+            "description": null,
+            "music": "\\stemUp s16 a16[ s16 a16] s16 a16[ s16 a16] s4 s4",
+            "staff": 1,
+            "voice": 2
+          }
+        ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 2,
+        "voices": [
+          {
+            "description": null,
+            "music": "f16[ a16 d16 e16] \\natural f16[ d16 \\sharp f16 d16] g16[ d16 \\sharp g16 d16] a16[ d16 \\flat b16 d16]",
+            "staff": 1,
+            "voice": 1
+          }
+        ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 3,
+        "voices": [
+          {
+            "description": null,
+            "music": "\\natural b16[ d16 c'16 d16] \\sharp c'16[ d16 d'16 d16] \\flat e'16[ d16 \\natural e'16 d16] \\natural f'16[ d16 \\sharp f'16 d16]",
+            "staff": 1,
+            "voice": 1
+          }
+        ]
+      }
+    ]
+  },
+  "issues": [
+    {
+      "answers": [
+        {
+          "key": "a",
+          "text": "G, D, F sharp, E"
+        },
+        {
+          "key": "b",
+          "text": "G, F sharp, E, C sharp"
+        },
+        {
+          "key": "c",
+          "text": "Other pitches"
+        },
+        {
+          "key": "d",
+          "text": "G, F sharp, F sharp, E"
+        }
+      ],
+      "applications": [
+        {
+          "by": "extract",
+          "key": "a"
+        },
+        {
+          "by": "apply_review",
+          "key": "d"
+        }
+      ],
+      "applied": "d",
+      "boxes": [
+        {
+          "box": {
+            "bottom": 0.839615,
+            "left": 0.0936,
+            "right": 0.35808,
+            "top": 0.791385
+          },
+          "page": 1
+        }
+      ],
+      "choices": [
+        {
+          "by": "extract",
+          "key": "a",
+          "reason": null
+        },
+        {
+          "by": "review",
+          "key": "d",
+          "reason": "The third note of the second group sits on the fourth line, at the same height as the third note of the third group and the F's of m. 37, not down on the middle line where the D's are. The lower notes descend G, F sharp, F sharp, E."
+        }
+      ],
+      "class": "reading",
+      "id": 15,
+      "lilypond": null,
+      "location": "The lower notes of each group of four",
+      "question": "Which pitches are the lower (third) notes of the four groups in this measure?",
+      "resolved": false,
+      "source": "extract"
+    },
+    {
+      "answers": [
+        {
+          "key": "a",
+          "text": "This is two voices with separate stemming, and the top notes are A's."
+        }
+      ],
+      "applications": [
+        {
+          "by": "apply_review",
+          "key": "a"
+        }
+      ],
+      "applied": "a",
+      "boxes": [
+        {
+          "box": {
+            "bottom": 0.830691072,
+            "left": 0.100658,
+            "right": 0.23298552,
+            "top": 0.787550026
+          },
+          "page": 1
+        }
+      ],
+      "choices": [
+        {
+          "by": "human_review",
+          "key": "a",
+          "reason": null
+        }
+      ],
+      "class": "reading",
+      "id": 21,
+      "lilypond": null,
+      "location": null,
+      "question": "",
+      "resolved": true,
+      "source": "user"
+    }
+  ],
+  "page": 1,
+  "system": 11,
+  "warnings": []
+}

@@ -1,0 +1,376 @@
+{
+  "answer": {
+    "groups": [],
+    "issues": [
+      {
+        "answers": [
+          {
+            "key": "a",
+            "text": "An A below the staff (open A string)"
+          },
+          {
+            "key": "b",
+            "text": "An E in the staff"
+          }
+        ],
+        "applied": "a",
+        "boxes": [
+          {
+            "box": {
+              "bottom": 0.9,
+              "left": 0.38,
+              "right": 0.5,
+              "top": 0.25
+            },
+            "image": "stretch 2"
+          }
+        ],
+        "class": "reading",
+        "lilypond": null,
+        "location": "The third note of the second group, with the long downward stem",
+        "question": "Which pitch is the low note in this group?"
+      },
+      {
+        "answers": [
+          {
+            "key": "a",
+            "text": "A C"
+          },
+          {
+            "key": "b",
+            "text": "A G"
+          },
+          {
+            "key": "c",
+            "text": "An E"
+          }
+        ],
+        "applied": "a",
+        "boxes": [
+          {
+            "box": {
+              "bottom": 0.8,
+              "left": 0.78,
+              "right": 0.92,
+              "top": 0.3
+            },
+            "image": "stretch 3"
+          }
+        ],
+        "class": "reading",
+        "lilypond": null,
+        "location": "The third note of the last group",
+        "question": "Which pitch is the lower note in the last group?"
+      },
+      {
+        "answers": [
+          {
+            "key": "a",
+            "text": "As a single voice of sixteenths, ignoring the double stemming"
+          },
+          {
+            "key": "b",
+            "text": "As two voices"
+          }
+        ],
+        "applied": "a",
+        "boxes": [
+          {
+            "box": {
+              "bottom": 0.9,
+              "left": 0.07,
+              "right": 0.99,
+              "top": 0.05
+            },
+            "image": "system"
+          }
+        ],
+        "class": "format",
+        "lilypond": [],
+        "location": null,
+        "question": "The groups are notated with two stem directions (shared notes stemmed both up and down, bariolage). How should this be encoded?"
+      }
+    ],
+    "lastMeasureContinues": false,
+    "startRepeat": false,
+    "staves": [
+      {
+        "clef": "bass",
+        "description": null,
+        "key": "1s",
+        "label": null,
+        "staff": 1,
+        "time": null
+      }
+    ],
+    "stretches": [
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 1,
+        "voices": [
+          {
+            "description": null,
+            "music": "f16[ a16 d16 a16] e16[ a16 f16 a16] \\stemDown g16[ s16 a16] s16 b16[ s16 d16] s16",
+            "staff": 1,
+            "voice": 1
+          },
+          {
+            "description": "upper bariolage voice (stems up)",
+            "music": "s4 s4 \\stemUp s16 a16[ s16 a16] s16 a16[ s16 a16]",
+            "staff": 1,
+            "voice": 2
+          }
+        ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 2,
+        "voices": [
+          {
+            "description": null,
+            "music": "\\stemDown a16[ s16 b16] s16 c'16[ s16 d16] s16 b16[ s16 c'16] s16 d'16[ s16 b16] s16",
+            "staff": 1,
+            "voice": 1
+          },
+          {
+            "description": null,
+            "music": "\\stemUp s16 a16[ s16 a16] s16 a16[ s16 a16] s16 a16[ s16 a16] s16 a16[ s16 a16]",
+            "staff": 1,
+            "voice": 2
+          }
+        ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 3,
+        "voices": [
+          {
+            "description": null,
+            "music": "\\stemDown c'16[ s16 b16] s16 c'16[ s16 a16] s16 b16[ s16 a16] s16 b16[ s16 g16] s16",
+            "staff": 1,
+            "voice": 1
+          },
+          {
+            "description": null,
+            "music": "\\stemUp s16 a16[ s16 a16] s16 a16[ s16 a16] s16 a16[ s16 a16] s16 a16[ s16 a16]",
+            "staff": 1,
+            "voice": 2
+          }
+        ]
+      }
+    ]
+  },
+  "issues": [
+    {
+      "answers": [
+        {
+          "key": "a",
+          "text": "An A below the staff (open A string)"
+        },
+        {
+          "key": "b",
+          "text": "An E in the staff"
+        },
+        {
+          "key": "c",
+          "text": "A D on the middle line"
+        }
+      ],
+      "applications": [
+        {
+          "by": "extract",
+          "key": "a"
+        },
+        {
+          "by": "apply_review",
+          "key": "c"
+        }
+      ],
+      "applied": "c",
+      "boxes": [
+        {
+          "box": {
+            "bottom": 0.7780199999999999,
+            "left": 0.44128,
+            "right": 0.511,
+            "top": 0.734925
+          },
+          "page": 1
+        }
+      ],
+      "choices": [
+        {
+          "by": "extract",
+          "key": "a",
+          "reason": null
+        },
+        {
+          "by": "review",
+          "key": "c",
+          "reason": "The low note sits at the same height as the low D's in m. 33 (first and fourth groups), on the middle line, well above where an A below the staff would be."
+        }
+      ],
+      "class": "reading",
+      "id": 12,
+      "lilypond": null,
+      "location": "The third note of the second group, with the long downward stem",
+      "question": "Which pitch is the low note in this group?",
+      "resolved": false,
+      "source": "extract"
+    },
+    {
+      "answers": [
+        {
+          "key": "a",
+          "text": "A C"
+        },
+        {
+          "key": "b",
+          "text": "A G"
+        },
+        {
+          "key": "c",
+          "text": "An E"
+        },
+        {
+          "key": "d",
+          "text": "A D on the middle line"
+        }
+      ],
+      "applications": [
+        {
+          "by": "extract",
+          "key": "a"
+        },
+        {
+          "by": "apply_review",
+          "key": "d"
+        },
+        {
+          "by": "apply_review",
+          "key": "b"
+        }
+      ],
+      "applied": "b",
+      "boxes": [
+        {
+          "box": {
+            "bottom": 0.77139,
+            "left": 0.8573999999999999,
+            "right": 0.9176,
+            "top": 0.73824
+          },
+          "page": 1
+        }
+      ],
+      "choices": [
+        {
+          "by": "extract",
+          "key": "a",
+          "reason": null
+        },
+        {
+          "by": "review",
+          "key": "d",
+          "reason": "The notehead sits at the same height as the low D's of the bariolage in mm. 33–34, on the middle line."
+        },
+        {
+          "by": "human_review",
+          "key": "b",
+          "reason": null
+        }
+      ],
+      "class": "reading",
+      "id": 13,
+      "lilypond": null,
+      "location": "The third note of the last group",
+      "question": "Which pitch is the lower note in the last group?",
+      "resolved": true,
+      "source": "extract"
+    },
+    {
+      "answers": [
+        {
+          "key": "a",
+          "text": "As a single voice of sixteenths, ignoring the double stemming"
+        },
+        {
+          "key": "b",
+          "text": "As two voices"
+        },
+        {
+          "key": "c",
+          "text": "In the groups of 4 notes where there are up-stems and down-stems mixed, there are 2 voices. The first voice (stems down) contains the first and the third note, while the second voice (stems up) contains the second and the fourth note."
+        }
+      ],
+      "applications": [
+        {
+          "by": "extract",
+          "key": "a"
+        },
+        {
+          "by": "apply_review",
+          "key": "c"
+        }
+      ],
+      "applied": "c",
+      "boxes": [
+        {
+          "box": {
+            "bottom": 0.7780199999999999,
+            "left": 0.11128,
+            "right": 0.9429599999999999,
+            "top": 0.721665
+          },
+          "page": 1
+        }
+      ],
+      "choices": [
+        {
+          "by": "extract",
+          "key": "a",
+          "reason": null
+        },
+        {
+          "by": "review",
+          "kept": true,
+          "key": "a",
+          "reason": null
+        },
+        {
+          "by": "human_review",
+          "key": "c",
+          "reason": null
+        }
+      ],
+      "class": "format",
+      "id": 14,
+      "lilypond": [],
+      "location": null,
+      "question": "The groups are notated with two stem directions (shared notes stemmed both up and down, bariolage). How should this be encoded?",
+      "resolved": true,
+      "source": "extract"
+    }
+  ],
+  "page": 1,
+  "system": 10,
+  "warnings": []
+}

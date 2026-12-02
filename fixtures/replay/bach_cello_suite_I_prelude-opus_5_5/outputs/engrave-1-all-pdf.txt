@@ -1,0 +1,20 @@
+{
+  "recipeKey": "82848ea79cf0df7a10a2b22b4ca8cfacdc59148bfb145b35f488f61a1f2cc7e8",
+  "recipe": {
+    "mei": "de02f9c875a56bd21db0f140f415d095f32a3f5531a98fd96c113cb4563764b2",
+    "config": {
+      "pageSize": "a4"
+    },
+    "options": {
+      "breaks": "auto",
+      "pageWidth": 2100,
+      "pageHeight": 2970,
+      "scale": 40,
+      "footer": "none",
+      "svgViewBox": true
+    },
+    "verovio": "6.4.1",
+    "rendering": 2,
+    "pdf": 1
+  }
+}

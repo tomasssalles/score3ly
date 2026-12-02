@@ -1,0 +1,11 @@
+{
+  "recipeKey": "991e978012f86ff7ba94989ff07bdf29c68a8274ac65586bbc37df82b3a3d616",
+  "recipe": {
+    "step": "rasterize",
+    "version": 1,
+    "pdf": "b053b75910c503cc208bf0d133ff37460b9f1afe7073b50ce8d40b666574545a",
+    "page": 1,
+    "dpi": 300,
+    "pdfjs": "6.4.299"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "entries": [
+    {
+      "newIssue": {
+        "answers": [
+          {
+            "key": "a",
+            "text": "D, on the middle line"
+          },
+          {
+            "key": "b",
+            "text": "F (F sharp by the key), on the fourth line"
+          }
+        ],
+        "applied": "a",
+        "boxes": [
+          {
+            "box": {
+              "bottom": 0.41564,
+              "left": 0.53473,
+              "right": 0.66609,
+              "top": 0.39744
+            },
+            "page": 1
+          }
+        ],
+        "choices": [
+          {
+            "by": "review",
+            "key": "b",
+            "reason": "These noteheads sit at the same height as the F's in the second and fourth groups of the same measure, on the fourth line. The bar then repeats the figure of m. 3 (G, F sharp, C, B)."
+          }
+        ],
+        "class": "reading",
+        "id": 16,
+        "lilypond": null,
+        "location": "The second note of the first and of the third group of four in m. 18, right after the low G",
+        "question": "Are the second notes of the groups that start on the low G in m. 18 an F or a D?",
+        "resolved": false,
+        "source": "review"
+      }
+    }
+  ],
+  "system": 5
+}

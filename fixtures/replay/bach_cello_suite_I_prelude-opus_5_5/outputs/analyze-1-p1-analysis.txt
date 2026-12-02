@@ -1,0 +1,218 @@
+{
+  "metadata": {
+    "catalogueNumbers": [],
+    "compositionDates": [],
+    "dates": [],
+    "dedications": [],
+    "instrumentation": [],
+    "notices": [],
+    "people": [],
+    "pieces": [
+      {
+        "confidence": "high",
+        "system": 1,
+        "title": "Prélude."
+      }
+    ],
+    "places": [],
+    "plateNumbers": [
+      {
+        "confidence": "medium",
+        "text": "B.W. XXVII.(1)"
+      }
+    ],
+    "publishers": [],
+    "titles": [
+      {
+        "confidence": "high",
+        "text": "SUITE I.",
+        "type": "main"
+      }
+    ]
+  },
+  "observations": {
+    "changes": [
+      {
+        "confidence": "high",
+        "kind": "clef",
+        "place": {
+          "at": "start",
+          "number": 0,
+          "system": 1
+        },
+        "staff": {
+          "number": 1,
+          "of": 1
+        },
+        "text": "bass clef"
+      },
+      {
+        "confidence": "high",
+        "kind": "key",
+        "place": {
+          "at": "start",
+          "number": 0,
+          "system": 1
+        },
+        "staff": null,
+        "text": "G major"
+      },
+      {
+        "confidence": "high",
+        "kind": "time",
+        "place": {
+          "at": "start",
+          "number": 0,
+          "system": 1
+        },
+        "staff": null,
+        "text": "4/4 (C)"
+      }
+    ],
+    "directions": [],
+    "endings": [],
+    "notes": [
+      {
+        "confidence": "high",
+        "text": "Solo unaccompanied line, continuous sixteenth-note arpeggiated figuration throughout, single voice with some stemmed pedal-point writing"
+      },
+      {
+        "confidence": "high",
+        "text": "Fermata over the high note in the middle of the bar"
+      },
+      {
+        "confidence": "medium",
+        "text": "Final bar: chord (G, B, D with G below) as half/whole notes with fermata"
+      },
+      {
+        "confidence": "medium",
+        "text": "Pedal-point bariolage on open D from system 10 to 12, chromatic ascent in system 11"
+      }
+    ],
+    "ottavas": [],
+    "specialBarLines": [
+      {
+        "confidence": "high",
+        "kind": "final",
+        "place": {
+          "at": "end",
+          "number": 0,
+          "system": 12
+        }
+      }
+    ],
+    "systems": [
+      {
+        "confidence": "high",
+        "instruments": [
+          "cello"
+        ],
+        "staves": 1,
+        "system": 1
+      },
+      {
+        "confidence": "high",
+        "instruments": [
+          "cello"
+        ],
+        "staves": 1,
+        "system": 2
+      },
+      {
+        "confidence": "high",
+        "instruments": [
+          "cello"
+        ],
+        "staves": 1,
+        "system": 3
+      },
+      {
+        "confidence": "high",
+        "instruments": [
+          "cello"
+        ],
+        "staves": 1,
+        "system": 4
+      },
+      {
+        "confidence": "high",
+        "instruments": [
+          "cello"
+        ],
+        "staves": 1,
+        "system": 5
+      },
+      {
+        "confidence": "high",
+        "instruments": [
+          "cello"
+        ],
+        "staves": 1,
+        "system": 6
+      },
+      {
+        "confidence": "high",
+        "instruments": [
+          "cello"
+        ],
+        "staves": 1,
+        "system": 7
+      },
+      {
+        "confidence": "high",
+        "instruments": [
+          "cello"
+        ],
+        "staves": 1,
+        "system": 8
+      },
+      {
+        "confidence": "high",
+        "instruments": [
+          "cello"
+        ],
+        "staves": 1,
+        "system": 9
+      },
+      {
+        "confidence": "high",
+        "instruments": [
+          "cello"
+        ],
+        "staves": 1,
+        "system": 10
+      },
+      {
+        "confidence": "high",
+        "instruments": [
+          "cello"
+        ],
+        "staves": 1,
+        "system": 11
+      },
+      {
+        "confidence": "high",
+        "instruments": [
+          "cello"
+        ],
+        "staves": 1,
+        "system": 12
+      }
+    ]
+  },
+  "page": 1,
+  "systems": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ]
+}

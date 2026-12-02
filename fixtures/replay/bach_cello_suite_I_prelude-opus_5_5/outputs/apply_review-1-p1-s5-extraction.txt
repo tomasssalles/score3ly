@@ -1,0 +1,298 @@
+{
+  "answer": {
+    "groups": [],
+    "issues": [
+      {
+        "answers": [
+          {
+            "key": "a",
+            "text": "A speck: it sits beside the notehead, not above or below it"
+          },
+          {
+            "key": "b",
+            "text": "A staccato dot"
+          }
+        ],
+        "applied": "a",
+        "boxes": [
+          {
+            "box": {
+              "bottom": 0.62,
+              "left": 0.74,
+              "right": 0.8,
+              "top": 0.45
+            },
+            "image": "stretch 4"
+          }
+        ],
+        "class": "reading",
+        "lilypond": null,
+        "location": "The dot right of the third note in the third beamed group",
+        "question": "Is the small dot next to this note a staccato or a printing speck?"
+      },
+      {
+        "answers": [
+          {
+            "key": "a",
+            "text": "F, on the fourth line, higher than the second note of the first group"
+          },
+          {
+            "key": "b",
+            "text": "D, on the middle line"
+          }
+        ],
+        "applied": "a",
+        "boxes": [
+          {
+            "box": {
+              "bottom": 0.6,
+              "left": 0.38,
+              "right": 0.5,
+              "top": 0.3
+            },
+            "image": "stretch 3"
+          }
+        ],
+        "class": "reading",
+        "lilypond": null,
+        "location": "The second and fourth notes of the second beamed group",
+        "question": "Are these notes F or D?"
+      }
+    ],
+    "lastMeasureContinues": false,
+    "startRepeat": false,
+    "staves": [
+      {
+        "clef": "bass",
+        "description": null,
+        "key": "1s",
+        "label": null,
+        "staff": 1,
+        "time": null
+      }
+    ],
+    "stretches": [
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 1,
+        "voices": [
+          {
+            "description": null,
+            "music": "g,16[\\=1( b,16 \\natural f16\\=1) e16] f16[ b,16 f16 b,16] g,16[\\=1( b,16 \\natural f16\\=1) e16] f16[ b,16 f16 b,16]",
+            "staff": 1,
+            "voice": 1
+          }
+        ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 2,
+        "voices": [
+          {
+            "description": null,
+            "music": "g,16[\\=1( c16 e16\\=1) d16] e16[ c16 e16 c16] g,16[\\=1( c16 e16\\=1) d16] e16[ c16 e16 c16]",
+            "staff": 1,
+            "voice": 1
+          }
+        ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 3,
+        "voices": [
+          {
+            "description": null,
+            "music": "g,16[\\=1( f16 c'16\\=1) b16] c'16[ f16 c'16 f16] g,16[\\=1( f16 c'16\\=1) b16] c'16[ f16 c'16 f16]",
+            "staff": 1,
+            "voice": 1
+          }
+        ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 4,
+        "voices": [
+          {
+            "description": null,
+            "music": "g,16[\\=1( d16 b16\\=1) a16] b16[ g16 f16 e16] d16[ c16 b,16 a,16] g,16[ f,16 e,16 d,16]",
+            "staff": 1,
+            "voice": 1
+          }
+        ]
+      }
+    ]
+  },
+  "issues": [
+    {
+      "answers": [
+        {
+          "key": "a",
+          "text": "A speck: it sits beside the notehead, not above or below it"
+        },
+        {
+          "key": "b",
+          "text": "A staccato dot"
+        }
+      ],
+      "applications": [
+        {
+          "by": "extract",
+          "key": "a"
+        }
+      ],
+      "applied": "a",
+      "boxes": [
+        {
+          "box": {
+            "bottom": 0.420736,
+            "left": 0.86893,
+            "right": 0.8880999999999999,
+            "top": 0.40836
+          },
+          "page": 1
+        }
+      ],
+      "choices": [
+        {
+          "by": "extract",
+          "key": "a",
+          "reason": null
+        },
+        {
+          "by": "review",
+          "kept": true,
+          "key": "a",
+          "reason": null
+        }
+      ],
+      "class": "reading",
+      "id": 7,
+      "lilypond": null,
+      "location": "The dot right of the third note in the third beamed group",
+      "question": "Is the small dot next to this note a staccato or a printing speck?",
+      "resolved": false,
+      "source": "extract"
+    },
+    {
+      "answers": [
+        {
+          "key": "a",
+          "text": "F, on the fourth line, higher than the second note of the first group"
+        },
+        {
+          "key": "b",
+          "text": "D, on the middle line"
+        }
+      ],
+      "applications": [
+        {
+          "by": "extract",
+          "key": "a"
+        }
+      ],
+      "applied": "a",
+      "boxes": [
+        {
+          "box": {
+            "bottom": 0.41928,
+            "left": 0.58399,
+            "right": 0.63325,
+            "top": 0.39744
+          },
+          "page": 1
+        }
+      ],
+      "choices": [
+        {
+          "by": "extract",
+          "key": "a",
+          "reason": null
+        },
+        {
+          "by": "review",
+          "kept": true,
+          "key": "a",
+          "reason": null
+        }
+      ],
+      "class": "reading",
+      "id": 8,
+      "lilypond": null,
+      "location": "The second and fourth notes of the second beamed group",
+      "question": "Are these notes F or D?",
+      "resolved": false,
+      "source": "extract"
+    },
+    {
+      "answers": [
+        {
+          "key": "a",
+          "text": "D, on the middle line"
+        },
+        {
+          "key": "b",
+          "text": "F (F sharp by the key), on the fourth line"
+        }
+      ],
+      "applications": [
+        {
+          "by": "apply_review",
+          "key": "b"
+        }
+      ],
+      "applied": "b",
+      "boxes": [
+        {
+          "box": {
+            "bottom": 0.41564,
+            "left": 0.53473,
+            "right": 0.66609,
+            "top": 0.39744
+          },
+          "page": 1
+        }
+      ],
+      "choices": [
+        {
+          "by": "review",
+          "key": "b",
+          "reason": "These noteheads sit at the same height as the F's in the second and fourth groups of the same measure, on the fourth line. The bar then repeats the figure of m. 3 (G, F sharp, C, B)."
+        }
+      ],
+      "class": "reading",
+      "id": 16,
+      "lilypond": null,
+      "location": "The second note of the first and of the third group of four in m. 18, right after the low G",
+      "question": "Are the second notes of the groups that start on the low G in m. 18 an F or a D?",
+      "resolved": false,
+      "source": "review"
+    }
+  ],
+  "page": 1,
+  "system": 5,
+  "warnings": []
+}

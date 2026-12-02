@@ -1,0 +1,179 @@
+{
+  "answer": {
+    "groups": [],
+    "issues": [
+      {
+        "answers": [
+          {
+            "key": "a",
+            "text": "A D, on the middle line"
+          },
+          {
+            "key": "b",
+            "text": "An F sharp, one line higher"
+          }
+        ],
+        "applied": "a",
+        "boxes": [
+          {
+            "box": {
+              "bottom": 0.7,
+              "left": 0.33,
+              "right": 0.5,
+              "top": 0.3
+            },
+            "image": "stretch 4"
+          }
+        ],
+        "class": "reading",
+        "lilypond": null,
+        "location": "The first note of the measure",
+        "question": "Is the first note of this measure a D or an F sharp?"
+      }
+    ],
+    "lastMeasureContinues": false,
+    "startRepeat": false,
+    "staves": [
+      {
+        "clef": "bass",
+        "description": null,
+        "key": "1s",
+        "label": null,
+        "staff": 1,
+        "time": null
+      }
+    ],
+    "stretches": [
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": 4,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 1,
+        "voices": [
+          {
+            "description": null,
+            "music": "g,16[\\=1( g16 b16\\=1) a16] b16[ g16 b16 g16] g,16[\\=1( g16 b16\\=1) a16] b16[ g16 b16 g16]",
+            "staff": 1,
+            "voice": 1
+          }
+        ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": 5,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 2,
+        "voices": [
+          {
+            "description": null,
+            "music": "g,16[\\=1( e16 b16\\=1) a16] b16[ g16 f16 g16] e16[ g16 f16 g16] b,16[ d16 \\sharp c16 b,16]",
+            "staff": 1,
+            "voice": 1
+          }
+        ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": 6,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 3,
+        "voices": [
+          {
+            "description": null,
+            "music": "\\sharp c16[\\=1( g16 a16\\=1) g16] a16[ g16 a16 g16] c16[\\=1( g16 a16\\=1) g16] a16[ g16 a16 g16]",
+            "staff": 1,
+            "voice": 1
+          }
+        ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": 7,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 4,
+        "voices": [
+          {
+            "description": null,
+            "music": "f16[\\=1( a16 d'16\\=1) \\sharp c'16] d'16[ a16 g16 a16] f16[ a16 g16 a16] d16[ f16 e16 f16]",
+            "staff": 1,
+            "voice": 1
+          }
+        ]
+      }
+    ]
+  },
+  "issues": [
+    {
+      "answers": [
+        {
+          "key": "a",
+          "text": "A D, on the middle line"
+        },
+        {
+          "key": "b",
+          "text": "An F sharp, one line higher"
+        }
+      ],
+      "applications": [
+        {
+          "by": "extract",
+          "key": "a"
+        },
+        {
+          "by": "apply_review",
+          "key": "b"
+        }
+      ],
+      "applied": "b",
+      "boxes": [
+        {
+          "box": {
+            "bottom": 0.2294496,
+            "left": 0.7312350000000001,
+            "right": 0.78725,
+            "top": 0.2000904
+          },
+          "page": 1
+        }
+      ],
+      "choices": [
+        {
+          "by": "extract",
+          "key": "a",
+          "reason": null
+        },
+        {
+          "by": "review",
+          "key": "b",
+          "reason": "The notehead sits on the fourth line, at the same height as the first note of the third group (F) in the same measure, clearly above the middle line; F sharp, A, D, C sharp, D outlines D major."
+        }
+      ],
+      "class": "reading",
+      "id": 5,
+      "lilypond": null,
+      "location": "The first note of the measure",
+      "question": "Is the first note of this measure a D or an F sharp?",
+      "resolved": false,
+      "source": "extract"
+    }
+  ],
+  "page": 1,
+  "system": 2,
+  "warnings": []
+}

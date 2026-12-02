@@ -1,0 +1,96 @@
+{
+  "answer": {
+    "groups": [],
+    "issues": [],
+    "lastMeasureContinues": false,
+    "startRepeat": false,
+    "staves": [
+      {
+        "clef": "bass",
+        "description": null,
+        "key": "1s",
+        "label": null,
+        "staff": 1,
+        "time": null
+      }
+    ],
+    "stretches": [
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 1,
+        "voices": [
+          {
+            "description": null,
+            "music": "e,16[\\=1( b,16 g16\\=1) f16] g16[ b,16 g16 b,16] e,16[\\=1( b,16 g16\\=1) f16] g16[ b,16 g16 b,16]",
+            "staff": 1,
+            "voice": 1
+          }
+        ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 2,
+        "voices": [
+          {
+            "description": null,
+            "music": "e,16[ \\sharp c16 d16 e16] d16[ c16 b,16 a,16] g16[\\=1( f16 e16\\=1) d'16] \\sharp c'16[ b16 a16 g16]",
+            "staff": 1,
+            "voice": 1
+          }
+        ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 3,
+        "voices": [
+          {
+            "description": null,
+            "music": "f16[\\=1( e16 d16\\=1) d'16] a16[ d'16 f16 a16] d16[\\=1( e16 f16\\=1) a16] g16[ f16 e16 d16]",
+            "staff": 1,
+            "voice": 1
+          }
+        ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 4,
+        "voices": [
+          {
+            "description": null,
+            "music": "\\sharp g16[ d16\\=1( \\natural f16 e16\\=1)] f16[ d16 \\sharp g16 d16] b16[ d16\\=1( \\natural f16 e16\\=1)] f16[ d16 \\sharp g16 d16]",
+            "staff": 1,
+            "voice": 1
+          }
+        ]
+      }
+    ]
+  },
+  "issues": [],
+  "page": 1,
+  "system": 3,
+  "warnings": []
+}

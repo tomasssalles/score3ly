@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "choice": {
+        "issue": 5,
+        "key": "b",
+        "newAnswer": null,
+        "reason": "The notehead sits on the fourth line, at the same height as the first note of the third group (F) in the same measure, clearly above the middle line; F sharp, A, D, C sharp, D outlines D major."
+      }
+    }
+  ],
+  "system": 2
+}

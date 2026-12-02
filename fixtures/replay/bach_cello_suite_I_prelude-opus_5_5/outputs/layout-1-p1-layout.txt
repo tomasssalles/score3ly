@@ -1,0 +1,159 @@
+{
+  "angle": -0.027,
+  "flagged": false,
+  "note": "Single-staff cello prelude, 12 systems; first system indented.",
+  "rounds": 3,
+  "severelySkewed": false,
+  "systems": [
+    {
+      "barLines": [
+        0.424,
+        0.682
+      ],
+      "box": {
+        "bottom": 0.177,
+        "left": 0.097,
+        "right": 0.942,
+        "top": 0.124
+      }
+    },
+    {
+      "barLines": [
+        0.314,
+        0.52,
+        0.725
+      ],
+      "box": {
+        "bottom": 0.243,
+        "left": 0.058,
+        "right": 0.942,
+        "top": 0.196
+      }
+    },
+    {
+      "barLines": [
+        0.307,
+        0.515,
+        0.702
+      ],
+      "box": {
+        "bottom": 0.304,
+        "left": 0.058,
+        "right": 0.942,
+        "top": 0.253
+      }
+    },
+    {
+      "barLines": [
+        0.317,
+        0.517,
+        0.729
+      ],
+      "box": {
+        "bottom": 0.366,
+        "left": 0.058,
+        "right": 0.942,
+        "top": 0.323
+      }
+    },
+    {
+      "barLines": [
+        0.326,
+        0.53,
+        0.735
+      ],
+      "box": {
+        "bottom": 0.44,
+        "left": 0.058,
+        "right": 0.942,
+        "top": 0.384
+      }
+    },
+    {
+      "barLines": [
+        0.314,
+        0.528,
+        0.738
+      ],
+      "box": {
+        "bottom": 0.512,
+        "left": 0.058,
+        "right": 0.942,
+        "top": 0.457
+      }
+    },
+    {
+      "barLines": [
+        0.39,
+        0.66
+      ],
+      "box": {
+        "bottom": 0.583,
+        "left": 0.058,
+        "right": 0.942,
+        "top": 0.527
+      }
+    },
+    {
+      "barLines": [
+        0.4,
+        0.676
+      ],
+      "box": {
+        "bottom": 0.652,
+        "left": 0.058,
+        "right": 0.942,
+        "top": 0.6
+      }
+    },
+    {
+      "barLines": [
+        0.384,
+        0.662
+      ],
+      "box": {
+        "bottom": 0.716,
+        "left": 0.058,
+        "right": 0.942,
+        "top": 0.665
+      }
+    },
+    {
+      "barLines": [
+        0.383,
+        0.661
+      ],
+      "box": {
+        "bottom": 0.777,
+        "left": 0.058,
+        "right": 0.942,
+        "top": 0.726
+      }
+    },
+    {
+      "barLines": [
+        0.362,
+        0.646
+      ],
+      "box": {
+        "bottom": 0.842,
+        "left": 0.058,
+        "right": 0.942,
+        "top": 0.789
+      }
+    },
+    {
+      "barLines": [
+        0.359,
+        0.613,
+        0.875
+      ],
+      "box": {
+        "bottom": 0.913,
+        "left": 0.058,
+        "right": 0.942,
+        "top": 0.85
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "applied": [
+    21
+  ],
+  "changed": [
+    {
+      "stretch": 1,
+      "system": 11
+    }
+  ],
+  "choices": [],
+  "stretches": [],
+  "system": 11,
+  "systems": [],
+  "voices": [
+    {
+      "description": null,
+      "music": "\\stemDown a16[ s16 g16] s16 a16[ s16 f16] s16 \\stemNeutral g16[ a16 f16 a16] g16[ a16 e16 a16]",
+      "reason": null,
+      "staff": 1,
+      "stretch": 1,
+      "system": 11,
+      "voice": 1
+    },
+    {
+      "description": null,
+      "music": "\\stemUp s16 a16[ s16 a16] s16 a16[ s16 a16] s4 s4",
+      "reason": null,
+      "staff": 1,
+      "stretch": 1,
+      "system": 11,
+      "voice": 2
+    }
+  ],
+  "warnings": [],
+  "window": [
+    11
+  ]
+}

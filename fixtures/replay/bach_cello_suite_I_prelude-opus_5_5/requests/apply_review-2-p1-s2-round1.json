@@ -1,0 +1,408 @@
+{
+  "jsonSchema": {
+    "additionalProperties": false,
+    "properties": {
+      "choices": {
+        "description": "The issues you can't apply as given, reverted. Only when it truly can't be done; every other issue to apply counts as applied.",
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "issue": {
+              "description": "The issue's id.",
+              "type": "integer"
+            },
+            "key": {
+              "description": "The issue's applied answer (what the transcription has now); for an issue whose applied is null, the answer that says what the transcription has, or \"\" when none does.",
+              "type": "string"
+            },
+            "newAnswer": {
+              "description": "\"\", or, where key is \"\", a short text that says what the transcription has, about the page.",
+              "type": "string"
+            },
+            "reason": {
+              "description": "What makes the chosen answer impossible to apply, for a musician who reads it in the app. Disagreeing is never a reason.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "issue",
+            "key",
+            "newAnswer",
+            "reason"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "stretches": {
+        "description": "The other fields of the stretches that change, all of them replaced (their voices stay).",
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "changes": {
+              "description": "Key and time signatures printed at the stretch's start, per staff; an empty list where there are none. Never clef changes: those are \\clef in the music.",
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "key": {
+                    "description": "The new key signature (\"2f\"), or \"\" where it doesn't change.",
+                    "type": "string"
+                  },
+                  "staff": {
+                    "description": "The staff's number.",
+                    "type": "integer"
+                  },
+                  "time": {
+                    "description": "The new time signature (\"3/4\"), or \"\" where it doesn't change.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "staff",
+                  "key",
+                  "time"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "class": {
+              "description": "Whether the stretch starts a measure, and of which kind (\"new-…\"), is part of the same measure as the stretch before it (\"continues\", even on the previous system), or of none (\"none\").",
+              "enum": [
+                "new-normal",
+                "new-incomplete",
+                "new-unmeasured",
+                "continues",
+                "none"
+              ],
+              "type": "string"
+            },
+            "ending": {
+              "description": "The \"1.\" / \"2.\" bracket over the stretch: where it starts and ends, or \"none\".",
+              "enum": [
+                "none",
+                "start",
+                "middle",
+                "end",
+                "whole"
+              ],
+              "type": "string"
+            },
+            "endingLabel": {
+              "description": "The ending's label as printed where it is visible over this stretch (\"1.\"), else \"\".",
+              "type": "string"
+            },
+            "measureNumber": {
+              "description": "The number it gives the measure (12), or -1.",
+              "type": "integer"
+            },
+            "printedNumber": {
+              "description": "A measure number printed at the stretch, as printed (\"12\"), else \"\".",
+              "type": "string"
+            },
+            "reason": {
+              "description": "\"\" for a change under the boxes of the issues it applies; for a change outside them, why it is needed.",
+              "type": "string"
+            },
+            "rightBarLine": {
+              "description": "The bar line at the stretch's right; \"none\" for the last stretch when the system ends without one.",
+              "enum": [
+                "single",
+                "double",
+                "final",
+                "startRepeat",
+                "endRepeat",
+                "bothRepeats",
+                "dashed",
+                "none"
+              ],
+              "type": "string"
+            },
+            "stretch": {
+              "description": "The stretch's number in its system.",
+              "type": "integer"
+            },
+            "system": {
+              "description": "The system's number.",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "system",
+            "stretch",
+            "class",
+            "printedNumber",
+            "measureNumber",
+            "changes",
+            "ending",
+            "endingLabel",
+            "rightBarLine",
+            "reason"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "systems": {
+        "description": "The fields of the systems that change, all of them replaced (their stretches stay).",
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "groups": {
+              "description": "The braces and brackets that join staves.",
+              "items": {
+                "additionalProperties": false,
+                "description": "A brace or bracket that joins staves, as printed.",
+                "properties": {
+                  "label": {
+                    "description": "Its label as printed (\"Piano I\"), or \"\".",
+                    "type": "string"
+                  },
+                  "staves": {
+                    "description": "The numbers of the staves it joins.",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  },
+                  "symbol": {
+                    "description": "The symbol, as printed.",
+                    "enum": [
+                      "brace",
+                      "bracket",
+                      "bracketsq",
+                      "line"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "staves",
+                  "symbol",
+                  "label"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "lastMeasureContinues": {
+              "description": "Whether the system's last measure continues on the next system.",
+              "type": "boolean"
+            },
+            "reason": {
+              "description": "\"\" for a change under the boxes of the issues it applies; for a change outside them, why it is needed.",
+              "type": "string"
+            },
+            "startRepeat": {
+              "description": "Whether the system begins with a start-repeat bar line (not the line that joins the staves at the left edge).",
+              "type": "boolean"
+            },
+            "staves": {
+              "description": "The system's staves, top to bottom.",
+              "items": {
+                "additionalProperties": false,
+                "description": "A staff of the system, with its clef, key and time as printed at the system's start.",
+                "properties": {
+                  "clef": {
+                    "description": "The clef printed at the system's start, by LilyPond's name.",
+                    "type": "string"
+                  },
+                  "description": {
+                    "description": "For a staff new in the piece: a short description (\"piano right hand\", \"violin I\"), never \"\". \"\" for a staff from the list.",
+                    "type": "string"
+                  },
+                  "key": {
+                    "description": "The key signature printed at the system's start: \"0\", \"1s\" … \"7s\", \"1f\" … \"7f\".",
+                    "type": "string"
+                  },
+                  "label": {
+                    "description": "The instrument name printed at its left, as printed, or \"\".",
+                    "type": "string"
+                  },
+                  "staff": {
+                    "description": "Its number in the piece: from the list where the staff continues (also after systems without it), a new number for a new staff.",
+                    "type": "integer"
+                  },
+                  "time": {
+                    "description": "The time signature printed at the system's start, as printed (\"3/4\", \"C\"), or \"\" when none is printed there.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "staff",
+                  "description",
+                  "label",
+                  "clef",
+                  "key",
+                  "time"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "system": {
+              "description": "The system's number.",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "system",
+            "startRepeat",
+            "staves",
+            "groups",
+            "lastMeasureContinues",
+            "reason"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "voices": {
+        "description": "The voices of stretches that change, each replaced whole; a voice not in the stretch yet is added.",
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "description": {
+              "description": "For a voice new in the piece, where it first appears: a short description (\"melody\", \"inner alto line\", \"left-hand bass\"), never \"\". \"\" for a voice from the list.",
+              "type": "string"
+            },
+            "music": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The voice's music in the stretch, replaced whole: one string, as in \"The music of a voice\". Null removes the voice from the stretch."
+            },
+            "reason": {
+              "description": "\"\" for a change under the boxes of the issues it applies; for a change outside them, why it is needed.",
+              "type": "string"
+            },
+            "staff": {
+              "description": "The staff the voice starts on in the stretch.",
+              "type": "integer"
+            },
+            "stretch": {
+              "description": "The stretch's number in its system.",
+              "type": "integer"
+            },
+            "system": {
+              "description": "The system's number.",
+              "type": "integer"
+            },
+            "voice": {
+              "description": "The voice's id in the piece: from the list where it continues, a new number otherwise.",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "system",
+            "stretch",
+            "voice",
+            "staff",
+            "description",
+            "music",
+            "reason"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "voices",
+      "stretches",
+      "systems",
+      "choices"
+    ],
+    "type": "object"
+  },
+  "maxOutputTokens": 32000,
+  "messages": [
+    {
+      "content": [
+        {
+          "text": "The score:\n{\"pieces\":[{\"staves\":[{\"staff\":1,\"description\":\"cello\"}],\"voices\":[{\"voice\":1,\"description\":\"solo cello line\"}],\"systems\":[{\"system\":1,\"page\":1,\"startRepeat\":false,\"staves\":[{\"staff\":1,\"label\":\"\",\"clef\":\"bass\",\"key\":\"1s\",\"time\":\"C\"}],\"groups\":[],\"stretches\":[{\"stretch\":1,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"\\\\tempo \\\"Prelude.\\\" g,16[\\\\=1( d16 b16\\\\=1) a16] b16[ d16 b16 d16] g,16[\\\\=1( d16 b16\\\\=1) a16] b16[ d16 b16 d16]\"}],\"rightBarLine\":\"single\",\"measure\":1},{\"stretch\":2,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":2,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"g,16[\\\\=1( e16 c'16\\\\=1) b16] c'16[ e16 c'16 e16] g,16[\\\\=1( e16 c'16\\\\=1) b16] c'16[ e16 c'16 e16]\"}],\"rightBarLine\":\"single\",\"measure\":2},{\"stretch\":3,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":3,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"g,16[\\\\=1( f16 c'16\\\\=1) b16] c'16[ f16 c'16 f16] g,16[\\\\=1( f16 c'16\\\\=1) b16] c'16[ f16 c'16 f16]\"}],\"rightBarLine\":\"single\",\"measure\":3}],\"lastMeasureContinues\":false},{\"system\":2,\"page\":1,\"startRepeat\":false,\"staves\":[{\"staff\":1,\"label\":\"\",\"clef\":\"bass\",\"key\":\"1s\",\"time\":\"\"}],\"groups\":[],\"stretches\":[{\"stretch\":1,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":4,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"g,16[\\\\=1( g16 b16\\\\=1) a16] b16[ g16 b16 g16] g,16[\\\\=1( g16 b16\\\\=1) a16] b16[ g16 b16 g16]\"}],\"rightBarLine\":\"single\",\"measure\":4},{\"stretch\":2,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":5,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"g,16[\\\\=1( e16 b16\\\\=1) a16] b16[ g16 f16 g16] e16[ g16 f16 g16] b,16[ d16 \\\\sharp c16 b,16]\"}],\"rightBarLine\":\"single\",\"measure\":5},{\"stretch\":3,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":6,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"\\\\sharp c16[\\\\=1( g16 a16\\\\=1) g16] a16[ g16 a16 g16] c16[\\\\=1( g16 a16\\\\=1) g16] a16[ g16 a16 g16]\"}],\"rightBarLine\":\"single\",\"measure\":6},{\"stretch\":4,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":7,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"f16[\\\\=1( a16 d'16\\\\=1) \\\\sharp c'16] d'16[ a16 g16 a16] f16[ a16 g16 a16] d16[ f16 e16 f16]\"}],\"rightBarLine\":\"single\",\"measure\":7}],\"lastMeasureContinues\":false},{\"system\":3,\"page\":1,\"startRepeat\":false,\"staves\":[{\"staff\":1,\"label\":\"\",\"clef\":\"bass\",\"key\":\"1s\",\"time\":\"\"}],\"groups\":[],\"stretches\":[{\"stretch\":1,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"e,16[\\\\=1( b,16 g16\\\\=1) f16] g16[ b,16 g16 b,16] e,16[\\\\=1( b,16 g16\\\\=1) f16] g16[ b,16 g16 b,16]\"}],\"rightBarLine\":\"single\",\"measure\":8},{\"stretch\":2,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"e,16[ \\\\sharp c16 d16 e16] d16[ c16 b,16 a,16] g16[\\\\=1( f16 e16\\\\=1) d'16] \\\\sharp c'16[ b16 a16 g16]\"}],\"rightBarLine\":\"single\",\"measure\":9},{\"stretch\":3,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"f16[\\\\=1( e16 d16\\\\=1) d'16] a16[ d'16 f16 a16] d16[\\\\=1( e16 f16\\\\=1) a16] g16[ f16 e16 d16]\"}],\"rightBarLine\":\"single\",\"measure\":10},{\"stretch\":4,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"\\\\sharp g16[ d16\\\\=1( \\\\natural f16 e16\\\\=1)] f16[ d16 \\\\sharp g16 d16] b16[ d16\\\\=1( \\\\natural f16 e16\\\\=1)] f16[ d16 \\\\sharp g16 d16]\"}],\"rightBarLine\":\"single\",\"measure\":11}],\"lastMeasureContinues\":false},{\"system\":4,\"page\":1,\"startRepeat\":false,\"staves\":[{\"staff\":1,\"label\":\"\",\"clef\":\"bass\",\"key\":\"1s\",\"time\":\"\"}],\"groups\":[],\"stretches\":[{\"stretch\":1,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"c16[\\\\=1( e16 a16\\\\=1) b16] c'16[ a16 e16 d16] c16[\\\\=1( e16 a16\\\\=1) b16] c'16[ a16 \\\\sharp f16 e16]\"}],\"rightBarLine\":\"single\",\"measure\":12},{\"stretch\":2,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"\\\\sharp d16[\\\\=1( f16 d16\\\\=1) f16] a16[ f16 a16 f16] d16[\\\\=1( f16 d16\\\\=1) f16] a16[ f16 a16 f16]\"}],\"rightBarLine\":\"single\",\"measure\":13},{\"stretch\":3,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"g16[\\\\=1( f16 e16\\\\=1) g16] f16[ g16 a16 f16] g16[ f16 e16 d16] c16[ b,16 a,16 g,16]\"}],\"rightBarLine\":\"single\",\"measure\":14},{\"stretch\":4,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"f,16[\\\\=1( c16 d16\\\\=1) c16] d16[ c16 d16 c16] f,16[\\\\=1( c16 d16\\\\=1) c16] d16[ c16 d16 c16]\"}],\"rightBarLine\":\"single\",\"measure\":15}],\"lastMeasureContinues\":false},{\"system\":5,\"page\":1,\"startRepeat\":false,\"staves\":[{\"staff\":1,\"label\":\"\",\"clef\":\"bass\",\"key\":\"1s\",\"time\":\"\"}],\"groups\":[],\"stretches\":[{\"stretch\":1,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"g,16[\\\\=1( b,16 \\\\natural f16\\\\=1) e16] f16[ b,16 f16 b,16] g,16[\\\\=1( b,16 \\\\natural f16\\\\=1) e16] f16[ b,16 f16 b,16]\"}],\"rightBarLine\":\"single\",\"measure\":16},{\"stretch\":2,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"g,16[\\\\=1( c16 e16\\\\=1) d16] e16[ c16 e16 c16] g,16[\\\\=1( c16 e16\\\\=1) d16] e16[ c16 e16 c16]\"}],\"rightBarLine\":\"single\",\"measure\":17},{\"stretch\":3,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"g,16[\\\\=1( f16 c'16\\\\=1) b16] c'16[ f16 c'16 f16] g,16[\\\\=1( f16 c'16\\\\=1) b16] c'16[ f16 c'16 f16]\"}],\"rightBarLine\":\"single\",\"measure\":18},{\"stretch\":4,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"g,16[\\\\=1( d16 b16\\\\=1) a16] b16[ g16 f16 e16] d16[ c16 b,16 a,16] g,16[ f,16 e,16 d,16]\"}],\"rightBarLine\":\"single\",\"measure\":19}],\"lastMeasureContinues\":false},{\"system\":6,\"page\":1,\"startRepeat\":false,\"staves\":[{\"staff\":1,\"label\":\"\",\"clef\":\"bass\",\"key\":\"1s\",\"time\":\"\"}],\"groups\":[],\"stretches\":[{\"stretch\":1,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"\\\\sharp c,16[\\\\=1( a,16 e16\\\\=1) g16] g16[ e16 f16 g16] c,16[\\\\=1( a,16 e16\\\\=1) g16] g16[ e16 f16 g16]\"}],\"rightBarLine\":\"single\",\"measure\":20},{\"stretch\":2,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"\\\\natural c,16[\\\\=1( a,16 d16\\\\=1) e16] f16[ d16 e16 f16] c,16[\\\\=1( a,16 d16\\\\=1) e16] f16[ d16 e16 f16]\"}],\"rightBarLine\":\"single\",\"measure\":21},{\"stretch\":3,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"c,16[\\\\=1( a,16 d16\\\\=1) f16] a16[\\\\=1( \\\\sharp c'16 d'8\\\\=1)\\\\=2(\\\\fermata] d'16[\\\\=2) a,16 b,16 \\\\natural c16] d16[ e16 f16 g16]\"}],\"rightBarLine\":\"single\",\"measure\":22},{\"stretch\":4,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"a16[ f16 d16 e16] f16[ g16 a16 b16] c'16[ a16 f16 g16] a16[ b16 c'16 d'16]\"}],\"rightBarLine\":\"single\",\"measure\":23}],\"lastMeasureContinues\":false},{\"system\":7,\"page\":1,\"startRepeat\":false,\"staves\":[{\"staff\":1,\"label\":\"\",\"clef\":\"bass\",\"key\":\"1s\",\"time\":\"\"}],\"groups\":[],\"stretches\":[{\"stretch\":1,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"\\\\flat e'16[\\\\=1( d'16 \\\\sharp c'16 d'16]\\\\=1) d'16[\\\\=1( \\\\natural c'16 b16 c'16]\\\\=1) c'16[ a16 f16 \\\\natural c16] d16[ f,16 g,16 a,16]\"}],\"rightBarLine\":\"single\",\"measure\":24},{\"stretch\":2,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"d,16[\\\\=1( a,16 d16\\\\=1) f16] a16[ b16 c'16 a16] b16[\\\\=1( g16 d16\\\\=1) c16] b,16[ g,16 a,16 b,16]\"}],\"rightBarLine\":\"single\",\"measure\":25},{\"stretch\":3,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"d,16[\\\\=1( g,16 b,16\\\\=1) d16] g16[ a16 b16 g16] \\\\sharp c'16[\\\\=1( \\\\flat b16 a16 b16]\\\\=1) b16[\\\\=1( a16 \\\\sharp g16 a16]\\\\=1)\"}],\"rightBarLine\":\"single\",\"measure\":26}],\"lastMeasureContinues\":false},{\"system\":8,\"page\":1,\"startRepeat\":false,\"staves\":[{\"staff\":1,\"label\":\"\",\"clef\":\"bass\",\"key\":\"1s\",\"time\":\"\"}],\"groups\":[],\"stretches\":[{\"stretch\":1,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"a16\\\\=1( [ \\\\natural g16 f16\\\\=1) g16] g16[ e16 \\\\sharp c16 b,16] a,16\\\\=1( [ c16 e16\\\\=1) g16] a16[ \\\\sharp c'16 d'16 c'16]\"}],\"rightBarLine\":\"single\",\"measure\":27},{\"stretch\":2,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"d'16\\\\=1( [ a16 f16\\\\=1) e16] f16[ a16 d16 f16] a,16[ d16 \\\\sharp c16 b,16] a,16[ g,16 f,16 e,16]\"}],\"rightBarLine\":\"single\",\"measure\":28},{\"stretch\":3,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"d,8[ \\\\natural c'16\\\\=1( b16] a16[ g16 f16 e16\\\\=1)] d16[ c'16\\\\=1( b16 a16] g16[ f16 e16 d16\\\\=1)]\"}],\"rightBarLine\":\"single\",\"measure\":29}],\"lastMeasureContinues\":false},{\"system\":9,\"page\":1,\"startRepeat\":false,\"staves\":[{\"staff\":1,\"label\":\"\",\"clef\":\"bass\",\"key\":\"1s\",\"time\":\"\"}],\"groups\":[],\"stretches\":[{\"stretch\":1,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"c16[ b16\\\\=1( a16 g16] f16[ e16 d16 c16\\\\=1)] b,16[ a16\\\\=1( g16 f16] e16[ d16 c16 b,16\\\\=1)]\"}],\"rightBarLine\":\"single\",\"measure\":30},{\"stretch\":2,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"a,16[ g16\\\\=1( f16 e16\\\\=1)] f16[ a16 d16 a16] e16[ a16 f16 a16] g16[ a16 e16 a16]\"}],\"rightBarLine\":\"single\",\"measure\":31},{\"stretch\":3,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"f16[ a16 d16 a16] g16[ a16 e16 a16] f16[ a16 d16 a16] g16[ a16 e16 a16]\"}],\"rightBarLine\":\"single\",\"measure\":32}],\"lastMeasureContinues\":false},{\"system\":10,\"page\":1,\"startRepeat\":false,\"staves\":[{\"staff\":1,\"label\":\"\",\"clef\":\"bass\",\"key\":\"1s\",\"time\":\"\"}],\"groups\":[],\"stretches\":[{\"stretch\":1,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"f16[ a16 d16 a16] e16[ a16 f16 a16] g16[ a16 a16 a16] b16[ a16 d16 a16]\"}],\"rightBarLine\":\"single\",\"measure\":33},{\"stretch\":2,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"a16[ a16 b16 a16] c'16[ a16 d16 a16] b16[ a16 c'16 a16] d'16[ a16 b16 a16]\"}],\"rightBarLine\":\"single\",\"measure\":34},{\"stretch\":3,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"c'16[ a16 b16 a16] c'16[ a16 a16 a16] b16[ a16 a16 a16] b16[ a16 d16 a16]\"}],\"rightBarLine\":\"single\",\"measure\":35}],\"lastMeasureContinues\":false},{\"system\":11,\"page\":1,\"startRepeat\":false,\"staves\":[{\"staff\":1,\"label\":\"\",\"clef\":\"bass\",\"key\":\"1s\",\"time\":\"\"}],\"groups\":[],\"stretches\":[{\"stretch\":1,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"a16[ b16 g16 b16] a16[ b16 f16 b16] g16[ a16 f16 a16] g16[ a16 e16 a16]\"}],\"rightBarLine\":\"single\",\"measure\":36},{\"stretch\":2,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"f16[ a16 d16 e16] \\\\natural f16[ d16 \\\\sharp f16 d16] g16[ d16 \\\\sharp g16 d16] a16[ d16 \\\\flat b16 d16]\"}],\"rightBarLine\":\"single\",\"measure\":37},{\"stretch\":3,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"\\\\natural b16[ d16 c'16 d16] \\\\sharp c'16[ d16 d'16 d16] \\\\flat e'16[ d16 \\\\natural e'16 d16] \\\\natural f'16[ d16 \\\\sharp f'16 d16]\"}],\"rightBarLine\":\"single\",\"measure\":38}],\"lastMeasureContinues\":false},{\"system\":12,\"page\":1,\"startRepeat\":false,\"staves\":[{\"staff\":1,\"label\":\"\",\"clef\":\"bass\",\"key\":\"1s\",\"time\":\"\"}],\"groups\":[],\"stretches\":[{\"stretch\":1,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"g'16[\\\\=1( b16 d16\\\\=1) b16] g'16[ b16 g'16 b16] g'16[\\\\=1( b16 d16\\\\=1) b16] g'16[ b16 g'16 b16]\"}],\"rightBarLine\":\"single\",\"measure\":39},{\"stretch\":2,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"g'16[\\\\=1( f16 d16\\\\=1) f16] g'16[ f16 g'16 f16] g'16[\\\\=1( f16 d16\\\\=1) f16] g'16[ f16 g'16 f16]\"}],\"rightBarLine\":\"single\",\"measure\":40},{\"stretch\":3,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"f'16[\\\\=1( c'16 d16\\\\=1) c'16] f'16[ c'16 f'16 c'16] f'16[\\\\=1( c'16 d16\\\\=1) c'16] f'16[ c'16 f'16 c'16]\"}],\"rightBarLine\":\"single\",\"measure\":41},{\"stretch\":4,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"voice\":1,\"staff\":1,\"music\":\"<g, b g'>1\\\\fermata\"}],\"rightBarLine\":\"final\",\"measure\":42}],\"lastMeasureContinues\":false}]}]}\n\nObservations from an earlier look at the pages:\n{\"pages\":[{\"changes\":[{\"confidence\":\"high\",\"id\":\"p1-13\",\"kind\":\"clef\",\"place\":{\"at\":\"start\",\"number\":0,\"system\":1},\"staff\":{\"number\":1,\"of\":1},\"text\":\"bass clef\"},{\"confidence\":\"high\",\"id\":\"p1-14\",\"kind\":\"key\",\"place\":{\"at\":\"start\",\"number\":0,\"system\":1},\"staff\":null,\"text\":\"G major\"},{\"confidence\":\"high\",\"id\":\"p1-15\",\"kind\":\"time\",\"place\":{\"at\":\"start\",\"number\":0,\"system\":1},\"staff\":null,\"text\":\"4/4 (C)\"}],\"directions\":[],\"endings\":[],\"notes\":[{\"confidence\":\"high\",\"id\":\"p1-17\",\"text\":\"Solo unaccompanied line, continuous sixteenth-note arpeggiated figuration throughout, single voice with some stemmed pedal-point writing\"},{\"confidence\":\"high\",\"id\":\"p1-18\",\"text\":\"Fermata over the high note (D) in the middle of system 6, stretch 3, after a rising arpeggio\"},{\"confidence\":\"medium\",\"id\":\"p1-19\",\"text\":\"Final bar (system 12, stretch 4): chord with fermata, low G whole note with upper notes (B, G) above\"},{\"confidence\":\"medium\",\"id\":\"p1-20\",\"text\":\"Bariolage over repeated D from system 9 to 12; chromatic ascent of the upper notes in system 11, stretches 2-3\"}],\"ottavas\":[],\"page\":1,\"specialBarLines\":[{\"confidence\":\"high\",\"id\":\"p1-16\",\"kind\":\"final\",\"place\":{\"at\":\"end\",\"number\":0,\"system\":12}}],\"systems\":[{\"confidence\":\"high\",\"id\":\"p1-1\",\"instruments\":[\"cello\"],\"staves\":1,\"system\":1},{\"confidence\":\"high\",\"id\":\"p1-2\",\"instruments\":[\"cello\"],\"staves\":1,\"system\":2},{\"confidence\":\"high\",\"id\":\"p1-3\",\"instruments\":[\"cello\"],\"staves\":1,\"system\":3},{\"confidence\":\"high\",\"id\":\"p1-4\",\"instruments\":[\"cello\"],\"staves\":1,\"system\":4},{\"confidence\":\"high\",\"id\":\"p1-5\",\"instruments\":[\"cello\"],\"staves\":1,\"system\":5},{\"confidence\":\"high\",\"id\":\"p1-6\",\"instruments\":[\"cello\"],\"staves\":1,\"system\":6},{\"confidence\":\"high\",\"id\":\"p1-7\",\"instruments\":[\"cello\"],\"staves\":1,\"system\":7},{\"confidence\":\"high\",\"id\":\"p1-8\",\"instruments\":[\"cello\"],\"staves\":1,\"system\":8},{\"confidence\":\"high\",\"id\":\"p1-9\",\"instruments\":[\"cello\"],\"staves\":1,\"system\":9},{\"confidence\":\"high\",\"id\":\"p1-10\",\"instruments\":[\"cello\"],\"staves\":1,\"system\":10},{\"confidence\":\"high\",\"id\":\"p1-11\",\"instruments\":[\"cello\"],\"staves\":1,\"system\":11},{\"confidence\":\"high\",\"id\":\"p1-12\",\"instruments\":[\"cello\"],\"staves\":1,\"system\":12}]}],\"score\":{\"form\":[{\"confidence\":\"high\",\"id\":\"s3\",\"text\":\"One page: the Prélude, a single through-composed movement in G major, 4/4, ending with a final bar line in system 12\"}],\"instrumentation\":[{\"confidence\":\"medium\",\"id\":\"s1\",\"text\":\"Single bass-clef staff throughout, an unaccompanied solo string instrument, probably cello\"}],\"notesForTranscription\":[],\"recurringMaterial\":[{\"confidence\":\"medium\",\"description\":\"Opening arpeggio figure on low G (slurred G-D-B then B-A-B-A pattern) returns\",\"id\":\"s4\",\"places\":[{\"at\":\"stretch\",\"number\":1,\"system\":1},{\"at\":\"stretch\",\"number\":1,\"system\":2},{\"at\":\"stretch\",\"number\":3,\"system\":5}]}],\"style\":[{\"confidence\":\"high\",\"id\":\"s2\",\"text\":\"Baroque solo suite movement: continuous sixteenth-note broken-chord figuration with slurs over the first notes of groups\"}]}}",
+          "type": "text"
+        },
+        {
+          "cacheUpTo": true,
+          "text": "The issues when this stage started:\n[{\"id\":5,\"source\":\"extract\",\"class\":\"reading\",\"places\":[{\"system\":2,\"stretches\":[4]}],\"location\":\"The first note of the measure\",\"question\":\"Is the first note of this measure a D or an F sharp?\",\"answers\":[{\"key\":\"a\",\"text\":\"A D, on the middle line\"},{\"key\":\"b\",\"text\":\"An F sharp, one line higher\"}],\"choices\":[{\"by\":\"Extract\",\"key\":\"a\",\"reason\":\"\"},{\"by\":\"a review\",\"key\":\"b\",\"reason\":\"The notehead sits on the fourth line, at the same height as the first note of the third group (F) in the same measure, clearly above the middle line; F sharp, A, D, C sharp, D outlines D major.\"}],\"applied\":\"b\",\"resolved\":false,\"lilypond\":[]},{\"id\":6,\"source\":\"extract\",\"class\":\"reading\",\"places\":[{\"system\":4,\"stretches\":[4]}],\"location\":\"The upper notes of the measure\",\"question\":\"Which notes does the measure alternate between above the low F sharp?\",\"answers\":[{\"key\":\"a\",\"text\":\"A and C (F sharp diminished harmony)\"},{\"key\":\"b\",\"text\":\"C and A above it (F sharp, C, A, G pattern)\"},{\"key\":\"c\",\"text\":\"B and C\"},{\"key\":\"d\",\"text\":\"C and D: F sharp, then C, D, C, D, C, D, C\"}],\"choices\":[{\"by\":\"Extract\",\"key\":\"a\",\"reason\":\"\"},{\"by\":\"a review\",\"key\":\"d\",\"reason\":\"The two alternating noteheads are less than a staff space apart, so they are a second apart, not a third: C in the second space from the bottom and D on the middle line, above the low F sharp below the staff.\"}],\"applied\":\"d\",\"resolved\":false,\"lilypond\":[]},{\"id\":7,\"source\":\"extract\",\"class\":\"reading\",\"places\":[{\"system\":5,\"stretches\":[4]}],\"location\":\"The dot right of the third note in the third beamed group\",\"question\":\"Is the small dot next to this note a staccato or a printing speck?\",\"answers\":[{\"key\":\"a\",\"text\":\"A speck: it sits beside the notehead, not above or below it\"},{\"key\":\"b\",\"text\":\"A staccato dot\"}],\"choices\":[{\"by\":\"Extract\",\"key\":\"a\",\"reason\":\"\"},{\"by\":\"a review\",\"key\":\"a\",\"reason\":\"\",\"kept\":true}],\"applied\":\"a\",\"resolved\":false,\"lilypond\":[]},{\"id\":8,\"source\":\"extract\",\"class\":\"reading\",\"places\":[{\"system\":5,\"stretches\":[3]}],\"location\":\"The second and fourth notes of the second beamed group\",\"question\":\"Are these notes F or D?\",\"answers\":[{\"key\":\"a\",\"text\":\"F, on the fourth line, higher than the second note of the first group\"},{\"key\":\"b\",\"text\":\"D, on the middle line\"}],\"choices\":[{\"by\":\"Extract\",\"key\":\"a\",\"reason\":\"\"},{\"by\":\"a review\",\"key\":\"a\",\"reason\":\"\",\"kept\":true}],\"applied\":\"a\",\"resolved\":false,\"lilypond\":[]},{\"id\":16,\"source\":\"review\",\"class\":\"reading\",\"places\":[{\"system\":5,\"stretches\":[3]}],\"location\":\"The second note of the first and of the third group of four in m. 18, right after the low G\",\"question\":\"Are the second notes of the groups that start on the low G in m. 18 an F or a D?\",\"answers\":[{\"key\":\"a\",\"text\":\"D, on the middle line\"},{\"key\":\"b\",\"text\":\"F (F sharp by the key), on the fourth line\"}],\"choices\":[{\"by\":\"a review\",\"key\":\"b\",\"reason\":\"These noteheads sit at the same height as the F's in the second and fourth groups of the same measure, on the fourth line. The bar then repeats the figure of m. 3 (G, F sharp, C, B).\"}],\"applied\":\"b\",\"resolved\":false,\"lilypond\":[]},{\"id\":9,\"source\":\"extract\",\"class\":\"reading\",\"places\":[{\"system\":6,\"stretches\":[3]}],\"location\":\"The arcs over the high D's\",\"question\":\"Is the second small arc a tie from the eighth-note D to the following sixteenth-note D, with the fermata over the eighth-note D?\",\"answers\":[{\"key\":\"a\",\"text\":\"Yes: slur A to D, tie D to D, fermata on the first D\"},{\"key\":\"b\",\"text\":\"The fermata belongs to the second D\"}],\"choices\":[{\"by\":\"Extract\",\"key\":\"a\",\"reason\":\"\"},{\"by\":\"a review\",\"key\":\"a\",\"reason\":\"\",\"kept\":true}],\"applied\":\"a\",\"resolved\":false,\"lilypond\":[]},{\"id\":10,\"source\":\"extract\",\"class\":\"reading\",\"places\":[{\"system\":7,\"stretches\":[1]}],\"location\":\"The last note of the third beamed group, with a natural sign\",\"question\":\"Which note carries the natural sign: a C below the staff's middle (C3) or another pitch?\",\"answers\":[{\"key\":\"a\",\"text\":\"A C (C3) with a courtesy natural, outlining the D7 chord\"},{\"key\":\"b\",\"text\":\"An E (E3)\"}],\"choices\":[{\"by\":\"Extract\",\"key\":\"a\",\"reason\":\"\"},{\"by\":\"a review\",\"key\":\"a\",\"reason\":\"\",\"kept\":true},{\"by\":\"a person\",\"key\":\"b\",\"reason\":\"\"}],\"applied\":\"a\",\"resolved\":true,\"lilypond\":[]},{\"id\":11,\"source\":\"extract\",\"class\":\"reading\",\"places\":[{\"system\":9,\"stretches\":[2]}],\"location\":\"The first note of the third group of four\",\"question\":\"Is this lowest note an E or an F?\",\"answers\":[{\"key\":\"a\",\"text\":\"An E, slightly lower than the F that follows two notes later\"},{\"key\":\"b\",\"text\":\"An F, the same as the group before\"}],\"choices\":[{\"by\":\"Extract\",\"key\":\"a\",\"reason\":\"\"},{\"by\":\"a review\",\"key\":\"a\",\"reason\":\"\",\"kept\":true}],\"applied\":\"a\",\"resolved\":false,\"lilypond\":[]},{\"id\":12,\"source\":\"extract\",\"class\":\"reading\",\"places\":[{\"system\":10,\"stretches\":[2]}],\"location\":\"The third note of the second group, with the long downward stem\",\"question\":\"Which pitch is the low note in this group?\",\"answers\":[{\"key\":\"a\",\"text\":\"An A below the staff (open A string)\"},{\"key\":\"b\",\"text\":\"An E in the staff\"},{\"key\":\"c\",\"text\":\"A D on the middle line\"}],\"choices\":[{\"by\":\"Extract\",\"key\":\"a\",\"reason\":\"\"},{\"by\":\"a review\",\"key\":\"c\",\"reason\":\"The low note sits at the same height as the low D's in m. 33 (first and fourth groups), on the middle line, well above where an A below the staff would be.\"}],\"applied\":\"c\",\"resolved\":false,\"lilypond\":[]},{\"id\":13,\"source\":\"extract\",\"class\":\"reading\",\"places\":[{\"system\":10,\"stretches\":[3]}],\"location\":\"The third note of the last group\",\"question\":\"Which pitch is the lower note in the last group?\",\"answers\":[{\"key\":\"a\",\"text\":\"A C\"},{\"key\":\"b\",\"text\":\"A G\"},{\"key\":\"c\",\"text\":\"An E\"},{\"key\":\"d\",\"text\":\"A D on the middle line\"}],\"choices\":[{\"by\":\"Extract\",\"key\":\"a\",\"reason\":\"\"},{\"by\":\"a review\",\"key\":\"d\",\"reason\":\"The notehead sits at the same height as the low D's of the bariolage in mm. 33–34, on the middle line.\"},{\"by\":\"a person\",\"key\":\"b\",\"reason\":\"\"}],\"applied\":\"d\",\"resolved\":true,\"lilypond\":[]},{\"id\":14,\"source\":\"extract\",\"class\":\"format\",\"places\":[{\"system\":10,\"stretches\":[1,2,3]}],\"location\":\"\",\"question\":\"The groups are notated with two stem directions (shared notes stemmed both up and down, bariolage). How should this be encoded?\",\"answers\":[{\"key\":\"a\",\"text\":\"As a single voice of sixteenths, ignoring the double stemming\"},{\"key\":\"b\",\"text\":\"As two voices\"},{\"key\":\"c\",\"text\":\"In the groups of 4 notes where there are up-stems and down-stems mixed, there are 2 voices. The first voice (stems down) contains the first and the third note, while the second voice (stems up) contains the second and the fourth note.\"}],\"choices\":[{\"by\":\"Extract\",\"key\":\"a\",\"reason\":\"\"},{\"by\":\"a review\",\"key\":\"a\",\"reason\":\"\",\"kept\":true},{\"by\":\"a person\",\"key\":\"c\",\"reason\":\"\"}],\"applied\":\"a\",\"resolved\":true,\"lilypond\":[]},{\"id\":15,\"source\":\"extract\",\"class\":\"reading\",\"places\":[{\"system\":11,\"stretches\":[1]}],\"location\":\"The lower notes of each group of four\",\"question\":\"Which pitches are the lower (third) notes of the four groups in this measure?\",\"answers\":[{\"key\":\"a\",\"text\":\"G, D, F sharp, E\"},{\"key\":\"b\",\"text\":\"G, F sharp, E, C sharp\"},{\"key\":\"c\",\"text\":\"Other pitches\"},{\"key\":\"d\",\"text\":\"G, F sharp, F sharp, E\"}],\"choices\":[{\"by\":\"Extract\",\"key\":\"a\",\"reason\":\"\"},{\"by\":\"a review\",\"key\":\"d\",\"reason\":\"The third note of the second group sits on the fourth line, at the same height as the third note of the third group and the F's of m. 37, not down on the middle line where the D's are. The lower notes descend G, F sharp, F sharp, E.\"}],\"applied\":\"d\",\"resolved\":false,\"lilypond\":[]},{\"id\":17,\"source\":\"user\",\"class\":\"reading\",\"places\":[{\"system\":2,\"stretches\":[1,2]}],\"location\":\"\",\"question\":\"\",\"answers\":[{\"key\":\"a\",\"text\":\"This is an f-sharp\"}],\"choices\":[{\"by\":\"a person\",\"key\":\"a\",\"reason\":\"\"}],\"applied\":null,\"resolved\":true,\"lilypond\":[]},{\"id\":18,\"source\":\"user\",\"class\":\"reading\",\"places\":[{\"system\":2,\"stretches\":[4]}],\"location\":\"\",\"question\":\"\",\"answers\":[{\"key\":\"a\",\"text\":\"This is a d\"}],\"choices\":[{\"by\":\"a person\",\"key\":\"a\",\"reason\":\"\"}],\"applied\":null,\"resolved\":true,\"lilypond\":[]},{\"id\":19,\"source\":\"user\",\"class\":\"reading\",\"places\":[{\"system\":6,\"stretches\":[1]}],\"location\":\"\",\"question\":\"\",\"answers\":[{\"key\":\"a\",\"text\":\"the upper notes repeat e - f-sharp - g\"}],\"choices\":[{\"by\":\"a person\",\"key\":\"a\",\"reason\":\"\"}],\"applied\":null,\"resolved\":true,\"lilypond\":[]},{\"id\":20,\"source\":\"user\",\"class\":\"reading\",\"places\":[{\"system\":7,\"stretches\":[1]}],\"location\":\"\",\"question\":\"\",\"answers\":[{\"key\":\"a\",\"text\":\"a - b - c\"}],\"choices\":[{\"by\":\"a person\",\"key\":\"a\",\"reason\":\"\"}],\"applied\":null,\"resolved\":true,\"lilypond\":[]},{\"id\":21,\"source\":\"user\",\"class\":\"reading\",\"places\":[{\"system\":11,\"stretches\":[1]}],\"location\":\"\",\"question\":\"\",\"answers\":[{\"key\":\"a\",\"text\":\"This is two voices with separate stemming, and the top notes are A's.\"}],\"choices\":[{\"by\":\"a person\",\"key\":\"a\",\"reason\":\"\"}],\"applied\":null,\"resolved\":true,\"lilypond\":[]},{\"id\":22,\"source\":\"user\",\"class\":\"reading\",\"places\":[{\"system\":12,\"stretches\":[2]}],\"location\":\"\",\"question\":\"\",\"answers\":[{\"key\":\"a\",\"text\":\"In this measure, the second and fourth notes of each group are A's\"}],\"choices\":[{\"by\":\"a person\",\"key\":\"a\",\"reason\":\"\"}],\"applied\":null,\"resolved\":true,\"lilypond\":[]}]\n\nThe warnings of this transcription:\n[]",
+          "type": "text"
+        },
+        {
+          "text": "Previous system (1):",
+          "type": "text"
+        },
+        {
+          "mediaType": "image/png",
+          "recipeKey": "b81be66cbb867a471b023115260722714d63324771af0fc6045e98a4403c701f",
+          "type": "image"
+        },
+        {
+          "text": "System 2:",
+          "type": "text"
+        },
+        {
+          "mediaType": "image/png",
+          "recipeKey": "d84710c44baecdf42b18c26d0b4bb1707f68056cbf75d7380d59f812491ff920",
+          "type": "image"
+        },
+        {
+          "text": "System 2, stretch 1:",
+          "type": "text"
+        },
+        {
+          "mediaType": "image/png",
+          "recipeKey": "3e303870698aa052e6e162dec833ad7b154a3c5ec4c53c7d16889afbd8913ed5",
+          "type": "image"
+        },
+        {
+          "text": "System 2, stretch 2:",
+          "type": "text"
+        },
+        {
+          "mediaType": "image/png",
+          "recipeKey": "707abf8da676de120b36284f935b8d3b25f0b3b04a7fbab2a967529d50b91ddf",
+          "type": "image"
+        },
+        {
+          "text": "System 2, stretch 3:",
+          "type": "text"
+        },
+        {
+          "mediaType": "image/png",
+          "recipeKey": "20be26077eec09acd75779ed86ce9cda6151085dd61ba0a85508f8c1d7cbc611",
+          "type": "image"
+        },
+        {
+          "text": "System 2, stretch 4:",
+          "type": "text"
+        },
+        {
+          "mediaType": "image/png",
+          "recipeKey": "ebf57a24b0766f02e3f5f4b95aaea8bcb362d95268349e269e23345052f5e3fe",
+          "type": "image"
+        },
+        {
+          "text": "Next system (3):",
+          "type": "text"
+        },
+        {
+          "mediaType": "image/png",
+          "recipeKey": "5e9a3b6b7d778b2c186817c4c8337dc2a37e094ddaf2f6d4b65209791c4e426b",
+          "type": "image"
+        },
+        {
+          "text": "Apply these issues. The request:\n{\"window\":[2],\"systems\":[{\"system\":2,\"page\":1,\"startRepeat\":false,\"staves\":[{\"clef\":\"bass\",\"description\":\"\",\"key\":\"1s\",\"label\":\"\",\"staff\":1,\"time\":\"\"}],\"groups\":[],\"stretches\":[{\"stretch\":1,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":4,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"description\":\"\",\"music\":\"g,16[\\\\=1( g16 b16\\\\=1) a16] b16[ g16 b16 g16] g,16[\\\\=1( g16 b16\\\\=1) a16] b16[ g16 b16 g16]\",\"staff\":1,\"voice\":1}],\"rightBarLine\":\"single\",\"measure\":4},{\"stretch\":2,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":5,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"description\":\"\",\"music\":\"g,16[\\\\=1( e16 b16\\\\=1) a16] b16[ g16 f16 g16] e16[ g16 f16 g16] b,16[ d16 \\\\sharp c16 b,16]\",\"staff\":1,\"voice\":1}],\"rightBarLine\":\"single\",\"measure\":5},{\"stretch\":3,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":6,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"description\":\"\",\"music\":\"\\\\sharp c16[\\\\=1( g16 a16\\\\=1) g16] a16[ g16 a16 g16] c16[\\\\=1( g16 a16\\\\=1) g16] a16[ g16 a16 g16]\",\"staff\":1,\"voice\":1}],\"rightBarLine\":\"single\",\"measure\":6},{\"stretch\":4,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":7,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"description\":\"\",\"music\":\"f16[\\\\=1( a16 d'16\\\\=1) \\\\sharp c'16] d'16[ a16 g16 a16] f16[ a16 g16 a16] d16[ f16 e16 f16]\",\"staff\":1,\"voice\":1}],\"rightBarLine\":\"single\",\"measure\":7}],\"lastMeasureContinues\":false}],\"before\":{\"system\":1,\"page\":1,\"startRepeat\":false,\"staves\":[{\"clef\":\"bass\",\"description\":\"cello\",\"key\":\"1s\",\"label\":\"\",\"staff\":1,\"time\":\"C\"}],\"groups\":[],\"stretches\":[{\"stretch\":1,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"description\":\"solo cello line\",\"music\":\"\\\\tempo \\\"Prelude.\\\" g,16[\\\\=1( d16 b16\\\\=1) a16] b16[ d16 b16 d16] g,16[\\\\=1( d16 b16\\\\=1) a16] b16[ d16 b16 d16]\",\"staff\":1,\"voice\":1}],\"rightBarLine\":\"single\",\"measure\":1},{\"stretch\":2,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":2,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"description\":\"\",\"music\":\"g,16[\\\\=1( e16 c'16\\\\=1) b16] c'16[ e16 c'16 e16] g,16[\\\\=1( e16 c'16\\\\=1) b16] c'16[ e16 c'16 e16]\",\"staff\":1,\"voice\":1}],\"rightBarLine\":\"single\",\"measure\":2},{\"stretch\":3,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":3,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"description\":\"\",\"music\":\"g,16[\\\\=1( f16 c'16\\\\=1) b16] c'16[ f16 c'16 f16] g,16[\\\\=1( f16 c'16\\\\=1) b16] c'16[ f16 c'16 f16]\",\"staff\":1,\"voice\":1}],\"rightBarLine\":\"single\",\"measure\":3}],\"lastMeasureContinues\":false},\"after\":{\"system\":3,\"page\":1,\"startRepeat\":false,\"staves\":[{\"clef\":\"bass\",\"description\":\"\",\"key\":\"1s\",\"label\":\"\",\"staff\":1,\"time\":\"\"}],\"groups\":[],\"stretches\":[{\"stretch\":1,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"description\":\"\",\"music\":\"e,16[\\\\=1( b,16 g16\\\\=1) f16] g16[ b,16 g16 b,16] e,16[\\\\=1( b,16 g16\\\\=1) f16] g16[ b,16 g16 b,16]\",\"staff\":1,\"voice\":1}],\"rightBarLine\":\"single\",\"measure\":8},{\"stretch\":2,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"description\":\"\",\"music\":\"e,16[ \\\\sharp c16 d16 e16] d16[ c16 b,16 a,16] g16[\\\\=1( f16 e16\\\\=1) d'16] \\\\sharp c'16[ b16 a16 g16]\",\"staff\":1,\"voice\":1}],\"rightBarLine\":\"single\",\"measure\":9},{\"stretch\":3,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"description\":\"\",\"music\":\"f16[\\\\=1( e16 d16\\\\=1) d'16] a16[ d'16 f16 a16] d16[\\\\=1( e16 f16\\\\=1) a16] g16[ f16 e16 d16]\",\"staff\":1,\"voice\":1}],\"rightBarLine\":\"single\",\"measure\":10},{\"stretch\":4,\"class\":\"new-normal\",\"printedNumber\":\"\",\"measureNumber\":-1,\"changes\":[],\"ending\":\"none\",\"endingLabel\":\"\",\"voices\":[{\"description\":\"\",\"music\":\"\\\\sharp g16[ d16\\\\=1( \\\\natural f16 e16\\\\=1)] f16[ d16 \\\\sharp g16 d16] b16[ d16\\\\=1( \\\\natural f16 e16\\\\=1)] f16[ d16 \\\\sharp g16 d16]\",\"staff\":1,\"voice\":1}],\"rightBarLine\":\"single\",\"measure\":11}],\"lastMeasureContinues\":false},\"links\":{\"2\":[]},\"apply\":[{\"id\":17,\"source\":\"user\",\"places\":[{\"system\":2,\"stretches\":[1,2]}],\"location\":\"\",\"question\":\"\",\"answers\":[{\"key\":\"a\",\"text\":\"This is an f-sharp\"}],\"chosen\":\"a\",\"chosenBy\":\"a person\",\"applied\":null,\"resolved\":true},{\"id\":18,\"source\":\"user\",\"places\":[{\"system\":2,\"stretches\":[4]}],\"location\":\"\",\"question\":\"\",\"answers\":[{\"key\":\"a\",\"text\":\"This is a d\"}],\"chosen\":\"a\",\"chosenBy\":\"a person\",\"applied\":null,\"resolved\":true}],\"others\":[5],\"warnings\":[]}",
+          "type": "text"
+        }
+      ],
+      "role": "user"
+    }
+  ],
+  "system": "You apply decisions to a transcription of printed music. Another model transcribed the score system by system into a compact format; reviewers and people then asked questions about the page (\"issues\") and chose answers. Your job is to change the transcription so that it says what the chosen answers say, and nothing else.\n\n**You follow orders.** The decisions are made: you never judge whether a chosen answer is right, and never refuse one because you would read the page differently. You are given the crops so that you can find what an answer is about and write it correctly, not to check the reviewers.\n\n## What you get\n1. **The score:** the whole transcription as it was when this stage started, in the format below, as JSON: for each piece its staves and voices, and for each system its staves, groups and stretches, each stretch with **measure**, the number code gave the measure it belongs to (-1 for none), and the music of its voices. The fields of systems and stretches are those of your answer (below). Observations from an earlier look at the pages follow it.\n2. **The issues and the warnings,** as they were when this stage started. An issue is a question about what the page says at a place: **places** (the systems and stretches its boxes cover), **location** and **question**, **answers** with keys \"a\", \"b\", …, **choices** (who chose which answer, in order: the latest counts), **applied** (the answer the transcription reflects now; null when that isn't known), **resolved** (a person decided it). A warning is something code found wrong with the transcription itself.\n3. **What this stage's earlier calls changed,** one entry per change, in order. They are part of the transcription now.\n4. **Your window:** one system, or two when an issue reaches the next one. Its crops (\"System 17:\", and each of its stretches, \"System 17, stretch 2:\"), with the boxes of the issues drawn in colour and labelled with the issue's id, and the systems before and after it for context; then a request: the window's systems as they are now (with the changes of the earlier calls), the systems just before and after it, the **links** (what on these systems belongs with something elsewhere), the issues to **apply** (each with its **chosen** answer), the **other** issues on these systems, and the warnings on them.\n\n**Stretches:** code cut each system at its bar lines. Stretch 1 runs from the start of the system to the first bar line, stretch k from bar line k - 1 to bar line k. They are fixed: you can't add or remove one, only change what is in it and how it belongs to measures.\n\n## What to do\nFor each issue to apply, change the transcription so that it says what the chosen answer says. Change only what the answer needs:\n- **A clarification** (an issue whose **source** is \"user\", usually with no question and one answer, chosen by a person) is a person's statement of what the original score has in the places its boxes mark, e.g. \"This is a C flat\". Apply it like any chosen answer: make the transcription say what it says there. Where the transcription already does, change nothing for it.\n- **Leave everything else as it is,** above all the other issues on these systems: their answers are not yours to apply.\n- **Usually only the stretches under the issue's boxes change.** Where an answer needs more (a slur said to continue into the next system changes where it ends there too; a note made longer changes what follows it in the measure), change the stretches it needs, also on the systems just before and after your window, and give a **reason** for every change outside the boxes.\n- **Keep the transcription consistent:** every voice of a stretch lasts the same, every staff has a voice in every stretch that is part of a measure, curves keep their numbers across bar lines and systems, a voice or staff that is new has a description where it first appears.\n\n## Your answer: only what changes\nEach unit you name is replaced whole by what you write; whatever you don't name stays as it is. Copy nothing that doesn't change.\n**A text with no value is the empty string \"\", and a number with no value -1,** in the score and in your answer, never null (a printedNumber, a label, a key or a time in changes, a staff's time, an endingLabel, a description; a measureNumber). The only field that can be null is a voice's **music**.\n- **voices:** a voice of a stretch, `{ \"system\", \"stretch\", \"voice\", \"staff\", \"description\", \"music\", \"reason\" }`: its music replaced whole. **music** null removes the voice from the stretch (e.g. a voice that isn't printed). A voice that isn't in the stretch yet is added. **description:** \"\" for a voice that exists; a short description for a voice that is new in the piece.\n- **stretches:** the other fields of a stretch, `{ \"system\", \"stretch\", \"class\", \"printedNumber\", \"measureNumber\", \"changes\", \"ending\", \"endingLabel\", \"rightBarLine\", \"reason\" }`, all of them replaced (its voices stay):\n  - **class:** whether the stretch starts a measure, and of which kind: \"new-normal\", \"new-incomplete\" (a pickup, or the short measure that completes one), \"new-unmeasured\" (a cadenza, a passage without bar lines), \"continues\" (part of the same measure as the stretch before it that is part of a measure, even on the previous system) or \"none\" (part of no measure). Merging two stretches into one measure is the second's class going from \"new-…\" to \"continues\"; splitting is the reverse;\n  - **ending:** the \"1.\" / \"2.\" bracket over the stretch: \"none\", \"start\" (it starts here and runs on into the next stretch), \"middle\" (it runs on from the stretch before and into the next), \"end\" (it runs on from the stretch before and ends here) or \"whole\" (it starts and ends here); **endingLabel:** its label as printed where it is visible over this stretch, else \"\".\n- **systems:** the fields of a system, `{ \"system\", \"startRepeat\", \"staves\", \"groups\", \"lastMeasureContinues\", \"reason\" }`, all of them replaced (its stretches stay). In **staves**, description is \"\" for a staff that exists.\n- **reason:** \"\" for a change under the boxes of the issues it applies; for a change outside them, why it is needed (\"the slur of issue 12 now ends here\").\n- **choices:** the issues you can't apply as given. Only when it truly can't be done: the answer doesn't fit the transcription (the slur is to end on a G the measure doesn't have), two chosen answers conflict (one makes a note a quarter, another a dotted quarter), the format can't express it, or the answer is too vague to act on. Then leave the transcription as it is for that issue, and write `{ \"issue\": 12, \"key\": \"a\", \"newAnswer\": \"\", \"reason\": \"…\" }` with **key** the issue's **applied** answer (the one the transcription has now), **newAnswer** \"\", and **reason** what makes it impossible, written for a musician who reads it in the app and for the next reviewer, so that it isn't asked again: \"The reviewer asked for these two changes, but they're incompatible: …\". Disagreeing with an answer is never a reason.\n  - **An issue whose applied is null** (nothing is known of what the transcription has there): choose the answer that says what the transcription has, by its **key** (never the chosen one); if none of the answers says it, **key** \"\" and **newAnswer** a short text that does, about the page and never mentioning the transcription (\"On the E of the next measure\").\n  - **A resolved issue** (a person's answer) is reverted the same way when it truly can't be applied: the stage then stops and shows your reason, so that the person can answer again.\n- Every issue to apply that you don't name in **choices** counts as applied: make sure the transcription then says what its chosen answer says.\n\n## The music of a voice\n\nEach voice of each stretch is one string: LilyPond with these differences. Write only what is listed here: the parser rejects anything else. Spaces are as in LilyPond (`<c' e'>4`, `c'4-.\\=1(` and `c'4 -. \\=1(` are all fine). Quoted text runs to its closing quote, spaces included; `\\\"` is a quote inside it.\n\n### Notes, rests, chords\n- **Note:** letter, octave, duration: `g'4.`. Octaves are absolute (LilyPond's absolute mode): `c'` is middle C, `c''` the C above, `c` the C below, `c,` the one below that. Name the note from its place on the staff and the current clef.\n- **Accidentals are printed symbols, never part of the name** (no `fis`, `bes`). Write each printed accidental as a token right before its note: `\\sharp`, `\\flat`, `\\natural`, `\\doublesharp`, `\\doubleflat`. Write exactly the accidentals printed, courtesy ones included (without their parentheses), and none that aren't: a G that sounds G♭ because of the key signature or an earlier accidental is written `g`. Code works out the sounding pitch.\n- **Durations:** `1 2 4 8 16 32 64 128 \\breve`, with dots. Every note and rest has its own; never leave one out.\n- **Rests:** `r4` printed, `s4` invisible (the voice has nothing there and no rest is printed). A whole-measure rest has the measure's duration (`R1` in 4/4, `R2.` in 3/4); a multi-measure rest adds the count (`R1*12`), and then every voice of the stretch is the same multi-measure rest.\n- **Chords:** `<c' \\flat e' g'>4`, the duration after `>`. Inside the brackets, after a note, only that note's own marks: its fingering and its curves (`<c'\\=1( e'\\=2(>4`).\n\n### Marks, after the note, rest or chord they belong to\nCurves, articulations, ornaments, fingering and `\\arpeggio` `\\glissando` `\\laissezVibrer` are on notes and chords, never on rests.\n- **Curves:** every tie, slur and phrasing slur is a curve, `\\=N(` where it starts and `\\=N)` where it ends. A new curve takes any number not open at that moment in its voice; an open curve keeps its number until it ends, also across bar lines and systems (close the curves the request lists as open with their numbers). Never `~`, `(` or `\\(`.\n- **Articulations:** `-.` (staccato) `-!` (staccatissimo) `->` (accent) `-^` (marcato) `--` (tenuto) `-_` (portato) `\\fermata`\n- **Ornaments:** `\\trill` `\\mordent` `\\prall` `\\turn`; a trill line `\\startTrillSpan` … `\\stopTrillSpan`\n- **Other:** `\\arpeggio` `\\glissando` `\\laissezVibrer` (a tie to nothing, \"let ring\")\n- **Fingering:** `-1` to `-5`\n- **Dynamics:** `\\ppp` … `\\fff`, `\\sf` `\\sfz` `\\fz` `\\fp` `\\sfp` `\\rfz`; hairpins `\\<` `\\>`, ended by `\\!` or the next dynamic. A dynamic or hairpin printed between the two staves of a braced instrument (piano, harp, organ): write it in a voice of the upper staff, below it with `_` (`c'4_\\p`); it applies to both staves. Every other dynamic applies to its own staff. Dynamics in words (\"cresc.\", \"dim.\", \"p dolce\") are quoted text, as printed.\n- **Beams:** `[` after the first note, `]` after the last\n- **Tremolo on one note:** on its duration, `c'4:32`\n- **Pedal:** `\\sustainOn` `\\sustainOff` `\\unaCorda` `\\treCorde`\n- **Navigation:** a jump instruction as quoted text, exactly one of `\"D.C.\"`, `\"D.C. al Fine\"`, `\"D.C. al Coda\"`, `\"D.S.\"`, `\"D.S. al Fine\"`, `\"D.S. al Coda\"`, `\"To Coda\"`. A printed instruction not on the list: the closest one, and a format issue naming the printed text\n- **Text:** `^\"dolce\"` above, `_\"rit.\"` below, `-\"…\"` either. Placement prefixes (`-`, `^`, `_`) are allowed on every mark.\n\n### Between notes, where they are printed\n- **Pauses:** `\\breathe` (a breath mark), `\\caesura` (a full stop of the music, //): `c4 \\breathe d4`\n- **Navigation signs:** `\\segnoMark`, `\\codaMark`, `\\fine` where the sign or \"Fine\" is printed\n- **Tempo marks:** `\\tempo` as in LilyPond, where the mark is printed, with its text as printed, its metronome mark, or both: `\\tempo \"Allegro\" 4 = 132`, `\\tempo 4. = 60`, `\\tempo 4 = 120-132` (a range), `\\tempo \"Andante\"`, `\\tempo \"a tempo\"`. Words such as \"ca.\" or \"M.M.\" go in the text; the metronome mark never does (not `\\tempo \"Allegro ♩ = 132\"`). Gradual changes (\"rit.\", \"accel.\") aren't tempo marks: quoted text. An equation at a change of metre (♩ = ♩.) can't be written: quoted text, and a format issue. Where the same mark is printed above several staves (an orchestral score), write it on each of them.\n\n### Commands, before the notes they apply to\n- `\\clef` with `treble`, `bass`, `alto`, `tenor`, `soprano`, `mezzosoprano`, `baritone`, `varbaritone`, `subbass`, `french`, and octave suffixes in quotes (`\\clef \"treble_8\"`, `\"bass^8\"`, `_15`, `^15`). A clef change is always written here, also at the start of a stretch; the clefs at the system's start are in the JSON.\n- `\\ottava #1` (8va), `#-1` (8vb), `#2` (15ma), `#-2` (15mb); `\\ottava #0` ends it. Write the notes where they are printed under the line; code transposes them.\n- `\\change Staff = \"3\"`: the following notes are on staff 3 (the staff's number in the piece), until the next change.\n- `\\stemUp` `\\stemDown` `\\stemNeutral`, only where the stem direction separates voices or hands.\n- `\\tuplet 3/2 { … }` (not nested), `\\repeat tremolo 4 { c'16 e'16 }` (two alternating notes)\n- `\\grace`, `\\acciaccatura`, `\\appoggiatura`, before one note or `{ … }`\n\n**Clef, ottava, pedal, breath marks, caesuras, navigation and tempo marks belong to the staff:** write them in the voice they are printed at, in their place above; they apply to every voice on that staff (a caesura and navigation to every staff).\n\n**Brackets close in the stretch where they open:** beams `[ ]`, tuplets, grace groups and tremolos `{ }`. If a beam or tuplet crosses a bar line, split it there and raise a format issue. Curves, hairpins, ottavas, pedal and trill lines may continue into the next stretch, and into the next system.\n\n**If something printed can't be written with these tokens,** write your best workaround and raise a format issue.\n\n## Before you answer: where this format differs from LilyPond\nThe format looks like LilyPond, but differs where LilyPond's habits are strongest. Check every string you write against these before you answer: one mistake makes the whole answer unusable. (✗ wrong, ✓ right.)\n\n- **No accidentals in note names.** A printed accidental is a token before its note, and only where it is printed:\n  - an F that sounds F♯ only because of the key signature (G major): ✗ `fis'4` ✓ `f'4`\n  - an F with a sharp printed before it: ✗ `fis'4` ✓ `\\sharp f'4`\n  - the same F again later in the measure, with no sharp printed before it: ✗ `\\sharp f'4 \\sharp f'4` ✓ `\\sharp f'4 f'4`\n  - flats the same way: ✗ `bes4`, `ees'4` ✓ `\\flat b4`, `\\flat e'4`\n- **Absolute octaves, never `\\relative`:** `c'` is always middle C. ✗ `\\relative c' { c4 e4 g4 }` ✓ `c'4 e'4 g'4`\n- **Every note and rest has its own duration,** never carried over from the one before. ✗ `c'4 d' e' r` ✓ `c'4 d'4 e'4 r4`\n- In a chord, the duration goes after `>`: ✗ `<c'4 e'4>` ✓ `<c' e'>4`\n- **Ties and slurs are numbered curves,** closed with the number they opened with (curves left open by the previous system keep theirs). ✗ `c'2~ c'2`, `c'4( d'4)`, `c'4\\( d'4\\)` ✓ `c'2\\=1( c'2\\=1)`, `c'4\\=1( d'4\\=1)`\n- **One voice per string:** no simultaneous voices inside a string; each voice is its own entry in `voices`. ✗ `<< { c''4 } \\\\ { a'4 } >>`, `\\voiceOne c''4` ✓ `c''4`\n- **Only the tokens listed above.** ✗ `\\key g \\major c'4`, `\\time 3/4 c'4`, `\\bar \"||\" c'4`, `\\partial 4 c'4`, `\\times 2/3 { c'8 d'8 e'8 }`, `c'4-\\markup { dolce }`, `c'4 % comment` ✓ `\\tuplet 3/2 { c'8 d'8 e'8 }`, `c'4^\"dolce\"` Key and time signatures go in the JSON (the staves at the system's start, `changes` on a stretch), bar lines in `rightBarLine`, a pickup is a stretch of class \"new-incomplete\". A clef change is the exception: `\\clef bass` in the string.\n\n**In the JSON:** \"\" means no value, but a staff or a voice that is new in the piece (not in the lists you were given) needs its description, never \"\". Every staff has a voice in every stretch that is part of a measure (with `s` or `R` where it has no notes)."
+}

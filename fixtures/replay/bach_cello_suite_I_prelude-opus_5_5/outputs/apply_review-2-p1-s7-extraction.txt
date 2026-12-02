@@ -1,0 +1,207 @@
+{
+  "answer": {
+    "groups": [],
+    "issues": [
+      {
+        "answers": [
+          {
+            "key": "a",
+            "text": "A C (C3) with a courtesy natural, outlining the D7 chord"
+          },
+          {
+            "key": "b",
+            "text": "An E (E3)"
+          }
+        ],
+        "applied": "a",
+        "boxes": [
+          {
+            "box": {
+              "bottom": 0.75,
+              "left": 0.5,
+              "right": 0.56,
+              "top": 0.45
+            },
+            "image": "stretch 1"
+          }
+        ],
+        "class": "reading",
+        "lilypond": null,
+        "location": "The last note of the third beamed group, with a natural sign",
+        "question": "Which note carries the natural sign: a C below the staff's middle (C3) or another pitch?"
+      }
+    ],
+    "lastMeasureContinues": false,
+    "startRepeat": false,
+    "staves": [
+      {
+        "clef": "bass",
+        "description": null,
+        "key": "1s",
+        "label": null,
+        "staff": 1,
+        "time": null
+      }
+    ],
+    "stretches": [
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 1,
+        "voices": [
+          {
+            "description": null,
+            "music": "\\flat e'16[\\=1( d'16 \\sharp c'16 d'16]\\=1) d'16[\\=1( \\natural c'16 b16 c'16]\\=1) c'16[ a16 f16 \\natural e16] d16[ a,16 b,16 c16]",
+            "staff": 1,
+            "voice": 1
+          }
+        ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 2,
+        "voices": [
+          {
+            "description": null,
+            "music": "d,16[\\=1( a,16 d16\\=1) f16] a16[ b16 c'16 a16] b16[\\=1( g16 d16\\=1) c16] b,16[ g,16 a,16 b,16]",
+            "staff": 1,
+            "voice": 1
+          }
+        ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 3,
+        "voices": [
+          {
+            "description": null,
+            "music": "d,16[\\=1( g,16 b,16\\=1) d16] g16[ a16 b16 g16] \\sharp c'16[\\=1( \\flat b16 a16 b16]\\=1) b16[\\=1( a16 \\sharp g16 a16]\\=1)",
+            "staff": 1,
+            "voice": 1
+          }
+        ]
+      }
+    ]
+  },
+  "issues": [
+    {
+      "answers": [
+        {
+          "key": "a",
+          "text": "A C (C3) with a courtesy natural, outlining the D7 chord"
+        },
+        {
+          "key": "b",
+          "text": "An E (E3)"
+        }
+      ],
+      "applications": [
+        {
+          "by": "extract",
+          "key": "a"
+        },
+        {
+          "by": "apply_review",
+          "key": "b"
+        }
+      ],
+      "applied": "b",
+      "boxes": [
+        {
+          "box": {
+            "bottom": 0.5732,
+            "left": 0.28650000000000003,
+            "right": 0.31512,
+            "top": 0.55136
+          },
+          "page": 1
+        }
+      ],
+      "choices": [
+        {
+          "by": "extract",
+          "key": "a",
+          "reason": null
+        },
+        {
+          "by": "review",
+          "kept": true,
+          "key": "a",
+          "reason": null
+        },
+        {
+          "by": "human_review",
+          "key": "b",
+          "reason": null
+        }
+      ],
+      "class": "reading",
+      "id": 10,
+      "lilypond": null,
+      "location": "The last note of the third beamed group, with a natural sign",
+      "question": "Which note carries the natural sign: a C below the staff's middle (C3) or another pitch?",
+      "resolved": true,
+      "source": "extract"
+    },
+    {
+      "answers": [
+        {
+          "key": "a",
+          "text": "a - b - c"
+        }
+      ],
+      "applications": [
+        {
+          "by": "apply_review",
+          "key": "a"
+        }
+      ],
+      "applied": "a",
+      "boxes": [
+        {
+          "box": {
+            "bottom": 0.571856112,
+            "left": 0.33222663999999996,
+            "right": 0.3815127199999999,
+            "top": 0.549290296
+          },
+          "page": 1
+        }
+      ],
+      "choices": [
+        {
+          "by": "human_review",
+          "key": "a",
+          "reason": null
+        }
+      ],
+      "class": "reading",
+      "id": 20,
+      "lilypond": null,
+      "location": null,
+      "question": "",
+      "resolved": true,
+      "source": "user"
+    }
+  ],
+  "page": 1,
+  "system": 7,
+  "warnings": []
+}

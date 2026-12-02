@@ -1,0 +1,256 @@
+{
+  "entries": [
+    {
+      "newIssue": {
+        "answers": [
+          {
+            "key": "a",
+            "text": "This is an f-sharp"
+          }
+        ],
+        "applied": null,
+        "boxes": [
+          {
+            "box": {
+              "bottom": 0.22110571536,
+              "left": 0.28699952,
+              "right": 0.31467999999999996,
+              "top": 0.19646894268
+            },
+            "page": 1
+          }
+        ],
+        "choices": [
+          {
+            "by": "human_review",
+            "key": "a",
+            "reason": null
+          }
+        ],
+        "class": "reading",
+        "id": 17,
+        "lilypond": null,
+        "location": null,
+        "question": "",
+        "resolved": true,
+        "source": "user"
+      }
+    },
+    {
+      "newIssue": {
+        "answers": [
+          {
+            "key": "a",
+            "text": "This is a d"
+          }
+        ],
+        "applied": null,
+        "boxes": [
+          {
+            "box": {
+              "bottom": 0.2226456054,
+              "left": 0.91217,
+              "right": 0.9418752,
+              "top": 0.19955
+            },
+            "page": 1
+          }
+        ],
+        "choices": [
+          {
+            "by": "human_review",
+            "key": "a",
+            "reason": null
+          }
+        ],
+        "class": "reading",
+        "id": 18,
+        "lilypond": null,
+        "location": null,
+        "question": "",
+        "resolved": true,
+        "source": "user"
+      }
+    },
+    {
+      "newIssue": {
+        "answers": [
+          {
+            "key": "a",
+            "text": "the upper notes repeat e - f-sharp - g"
+          }
+        ],
+        "applied": null,
+        "boxes": [
+          {
+            "box": {
+              "bottom": 0.49272,
+              "left": 0.12767,
+              "right": 0.20868,
+              "top": 0.4563
+            },
+            "page": 1
+          },
+          {
+            "box": {
+              "bottom": 0.49067,
+              "left": 0.22691,
+              "right": 0.3086,
+              "top": 0.45424
+            },
+            "page": 1
+          }
+        ],
+        "choices": [
+          {
+            "by": "human_review",
+            "key": "a",
+            "reason": null
+          }
+        ],
+        "class": "reading",
+        "id": 19,
+        "lilypond": null,
+        "location": null,
+        "question": "",
+        "resolved": true,
+        "source": "user"
+      }
+    },
+    {
+      "choice": {
+        "issue": 10,
+        "key": "b",
+        "newAnswer": null,
+        "reason": null
+      }
+    },
+    {
+      "newIssue": {
+        "answers": [
+          {
+            "key": "a",
+            "text": "a - b - c"
+          }
+        ],
+        "applied": null,
+        "boxes": [
+          {
+            "box": {
+              "bottom": 0.571856112,
+              "left": 0.33222663999999996,
+              "right": 0.3815127199999999,
+              "top": 0.549290296
+            },
+            "page": 1
+          }
+        ],
+        "choices": [
+          {
+            "by": "human_review",
+            "key": "a",
+            "reason": null
+          }
+        ],
+        "class": "reading",
+        "id": 20,
+        "lilypond": null,
+        "location": null,
+        "question": "",
+        "resolved": true,
+        "source": "user"
+      }
+    },
+    {
+      "choice": {
+        "issue": 13,
+        "key": "b",
+        "newAnswer": null,
+        "reason": null
+      }
+    },
+    {
+      "newIssue": {
+        "answers": [
+          {
+            "key": "a",
+            "text": "This is two voices with separate stemming, and the top notes are A's."
+          }
+        ],
+        "applied": null,
+        "boxes": [
+          {
+            "box": {
+              "bottom": 0.830691072,
+              "left": 0.100658,
+              "right": 0.23298552,
+              "top": 0.787550026
+            },
+            "page": 1
+          }
+        ],
+        "choices": [
+          {
+            "by": "human_review",
+            "key": "a",
+            "reason": null
+          }
+        ],
+        "class": "reading",
+        "id": 21,
+        "lilypond": null,
+        "location": null,
+        "question": "",
+        "resolved": true,
+        "source": "user"
+      }
+    },
+    {
+      "newIssue": {
+        "answers": [
+          {
+            "key": "a",
+            "text": "In this measure, the second and fourth notes of each group are A's"
+          }
+        ],
+        "applied": null,
+        "boxes": [
+          {
+            "box": {
+              "bottom": 0.908997925,
+              "left": 0.36531,
+              "right": 0.60971,
+              "top": 0.854611411
+            },
+            "page": 1
+          }
+        ],
+        "choices": [
+          {
+            "by": "human_review",
+            "key": "a",
+            "reason": null
+          }
+        ],
+        "class": "reading",
+        "id": 22,
+        "lilypond": null,
+        "location": null,
+        "question": "",
+        "resolved": true,
+        "source": "user"
+      }
+    },
+    {
+      "choice": {
+        "issue": 14,
+        "key": "c",
+        "newAnswer": {
+          "key": "c",
+          "text": "In the groups of 4 notes where there are up-stems and down-stems mixed, there are 2 voices. The first voice (stems down) contains the first and the third note, while the second voice (stems up) contains the second and the fourth note."
+        },
+        "reason": null
+      }
+    }
+  ]
+}

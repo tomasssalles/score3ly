@@ -1,0 +1,34 @@
+{
+  "catalogueNumbers": [],
+  "compositionDates": [],
+  "dates": [],
+  "dedications": [],
+  "instrumentation": [],
+  "notices": [
+    {
+      "confidence": "medium",
+      "page": 1,
+      "text": "B.W. XXVII.(1)"
+    }
+  ],
+  "people": [],
+  "pieces": [
+    {
+      "confidence": "high",
+      "page": 1,
+      "system": 1,
+      "title": "Prélude."
+    }
+  ],
+  "places": [],
+  "plateNumbers": [],
+  "publishers": [],
+  "titles": [
+    {
+      "confidence": "high",
+      "page": 1,
+      "text": "SUITE I.",
+      "type": "main"
+    }
+  ]
+}
