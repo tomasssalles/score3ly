@@ -8,7 +8,6 @@ import { failure, failStage, fetchPipeline, finishStage, resolveStage, stopStage
 import { FINISHERS } from "./finishers";
 import { settled } from "./saving";
 import { canRun, currentStage, firstNotDone, ranToDone, toPipeline, type LocalRun, type Pipeline, type RunMode } from "./pipeline";
-import { RUNNERS } from "./runners";
 import { CannotStart, failsTheStage, LEAVING } from "./stageRunner";
 import { useWakeLock } from "./wakeLock";
 import { setRunningProject } from "./leaveGuard";
@@ -138,13 +137,21 @@ export function usePipelineRun({
   // Runs the stage whose turn it is, and in Auto mode the ones after it, until one fails, the user stops, or a
   // stage that can't run yet comes up. A carried manual stage on the way is kept or dropped first.
   async function run(latest: ApiPipeline) {
+    // The stages' code (and the prompts and notation it brings) loads at the first run, not with the app (docs/overview.md §3).
+    let runners: typeof import("./runners").RUNNERS;
+    try {
+      runners = (await import("./runners")).RUNNERS;
+    } catch (err) {
+      setError(failure("Loading the stages' code failed", err));
+      return;
+    }
     const resolved = await resolveCarried(latest);
     if (resolved) return run(resolved);
     const shown = toPipeline(modeRef.current, latest);
     const current = currentStage(shown);
     if (!current || !canRun(shown)) return;
     const stage = latest.stages.find((s) => s.id === current.id)!;
-    const runner = RUNNERS[stage.step];
+    const runner = runners[stage.step];
     if (!runner) {
       setError(`"${current.title}" can't run yet: it isn't built.`);
       return;

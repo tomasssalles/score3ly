@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { released } from "./stageRunner";
 import { failure, ApiError, createProject, listProjects, lookUpPdf, markOpened, renameProject, STALE_EVENT, type ListedProject, type PdfLookup, type Project } from "./api";
@@ -10,7 +10,6 @@ import { Home } from "./Home";
 import { useEditionWindow, useHost } from "./host";
 import { KnownPdfDialog } from "./KnownPdfDialog";
 import { ProjectPicker } from "./ProjectPicker";
-import { ProjectView } from "./ProjectView";
 import { MenuPage } from "./MenuPage";
 import { RenameDialog } from "./RenameDialog";
 import { HOME_HASH, hashForArtifact, hashForProject, hashForStage, pageFromHash, parseRoute } from "./route";
@@ -20,6 +19,9 @@ import { makeAndOpen } from "./newProjectFlow";
 import { discardUnsaved, hasUnsaved } from "./saving";
 import { openPdfForImages } from "./pageImages";
 import { ProgressBar } from "./ui/ProgressBar";
+
+// Loaded when a project is first opened, to keep it out of the bundle every visit downloads (docs/overview.md §3).
+const ProjectView = lazy(() => import("./ProjectView").then((m) => ({ default: m.ProjectView })));
 
 export function App() {
   // Most recently opened first. null until loaded.
@@ -312,19 +314,21 @@ export function App() {
         {page ? (
           <MenuPage page={page} hash={hash} replace={replace} />
         ) : current ? (
-          <ProjectView
-            key={current.id}
-            project={current}
-            artifactId={route?.artifactId ?? null}
-            stageId={route?.stageId ?? null}
-            onSelectArtifact={selectArtifact}
-            onShowStage={showStage}
-            onCloseArtifact={closeArtifact}
-            onRename={() => setRenaming(true)}
-            onExport={() => setExporting(true)}
-            onDelete={() => setDeleting(true)}
-            onChanged={refresh}
-          />
+          <Suspense fallback={<div className="project-view" />}>
+            <ProjectView
+              key={current.id}
+              project={current}
+              artifactId={route?.artifactId ?? null}
+              stageId={route?.stageId ?? null}
+              onSelectArtifact={selectArtifact}
+              onShowStage={showStage}
+              onCloseArtifact={closeArtifact}
+              onRename={() => setRenaming(true)}
+              onExport={() => setExporting(true)}
+              onDelete={() => setDeleting(true)}
+              onChanged={refresh}
+            />
+          </Suspense>
         ) : route ? (
           listCheckedFor === route.projectId && (
             <div className="empty-state">

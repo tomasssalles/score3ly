@@ -1,9 +1,9 @@
-import { AboutPage } from "./AboutPage";
-import { SettingsPage } from "./SettingsPage";
 import { lazy, Suspense } from "react";
 import { hashForTab, tabFromHash, type Page } from "./route";
 
-// Loaded when first opened, to keep it out of the bundle every visit downloads (docs/tasks.md, the build's warning).
+// Loaded when first opened, to keep them out of the bundle every visit downloads (docs/overview.md §3).
+const AboutPage = lazy(() => import("./AboutPage").then((m) => ({ default: m.AboutPage })));
+const SettingsPage = lazy(() => import("./SettingsPage").then((m) => ({ default: m.SettingsPage })));
 const StatsPage = lazy(() => import("./StatsPage").then((m) => ({ default: m.StatsPage })));
 
 // The pages reached from the menu. Help is a placeholder for now: it says what it will hold.
@@ -27,8 +27,20 @@ export function MenuPage(props: Props) {
 }
 
 function MenuPageContent({ page, hash, replace }: Props) {
-  if (page === "about") return <AboutPage />;
-  if (page === "settings") return <SettingsPage tab={tabFromHash("settings", hash)} onTab={(tab) => replace(hashForTab("settings", tab))} />;
+  if (page === "about") {
+    return (
+      <Suspense fallback={<div className="page-view about" />}>
+        <AboutPage />
+      </Suspense>
+    );
+  }
+  if (page === "settings") {
+    return (
+      <Suspense fallback={<div className="page-view settings" />}>
+        <SettingsPage tab={tabFromHash("settings", hash)} onTab={(tab) => replace(hashForTab("settings", tab))} />
+      </Suspense>
+    );
+  }
   if (page === "stats") {
     return (
       <Suspense fallback={<div className="page-view stats" />}>

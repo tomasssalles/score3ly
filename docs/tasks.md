@@ -55,7 +55,6 @@ The tasks below, in the file's order.
 - [Make the code review's learnings into CLAUDE.md rules](#make-the-code-reviews-learnings-into-claudemd-rules)
 - [A leave guard for an import](#a-leave-guard-for-an-import)
 - [Fewer provenance rows for the stages that read the whole score](#fewer-provenance-rows-for-the-stages-that-read-the-whole-score)
-- [Smaller chunks in the web app's build](#smaller-chunks-in-the-web-apps-build)
 - [Measure the Worker's CPU time per LLM request](#measure-the-workers-cpu-time-per-llm-request)
 - [Safe storage of the secrets in cadenza](#safe-storage-of-the-secrets-in-cadenza)
 - [Spot-check the collected prices](#spot-check-the-collected-prices)
@@ -336,14 +335,6 @@ D1 counts the writes to indexes as rows written too. `output_inputs` has a compo
 - or keep per output only the inputs that differ between its outputs, and the shared ones on the stage.
 
 Either changes stored provenance, the export and the import, and the deletion's rule, which must then also look at `stage_inputs`. Then measure the rows written by an import and by a run of the same score again (the dashboard's D1 metrics).
-
-### Smaller chunks in the web app's build
-`#next`
-
-Every build of the web app (`npm run build`, so also `npm run deploy` and `npm run desktop`) warns about two chunks over Vite's limit of 500 kB (2026-12-02): `index` (692 kB, 219 kB gzipped: what every first visit downloads of code, recorded as accepted in `docs/overview.md` §3, "What every visit downloads is kept small"; the separate `steps` chunk was folded into it by 2026-12-01) and `pdf` (500.13 kB: pdf.js itself, already loaded only when a PDF is first shown, over the limit since pdf.js 6.5, 487 kB before). The plan:
-- **Find out what is in `index`** (a bundle visualizer, e.g. `rollup-plugin-visualizer`, or Vite's own report) and load what a first visit doesn't need when it is first needed (`lazy()`, dynamic `import()`), as is done for the Statistics page: the page editors, the forms, the human review, the MEI view are candidates. A real gain on phones.
-- **pdf.js can't be split** (one library): set `build.chunkSizeWarningLimit` in `apps/web/vite.config.ts` just above its chunk, with a comment naming it and why, so that any other chunk growing past 500 kB still warns.
-- Update overview §3's sizes afterwards.
 
 ### Measure the Worker's CPU time per LLM request
 `#next` `#research` `#next-release` `#owner`

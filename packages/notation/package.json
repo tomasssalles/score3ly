@@ -2,6 +2,7 @@
   "name": "@score3ly/notation",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
     "./symbolic": "./src/symbolic.ts",

@@ -26,6 +26,9 @@ export default defineConfig({
     __APP_COMMIT__: JSON.stringify(commit),
     __APP_DIRTY__: JSON.stringify(dirty),
   },
+  // Vite warns above 500 kB per chunk; pdf.js is one library in one chunk of 500.13 kB (since pdf.js 6.5), loaded only
+  // when a PDF is first shown, so the limit sits just above it, and any other chunk growing past it still warns.
+  build: { chunkSizeWarningLimit: 510 },
   // The workers are module workers; libxml2-wasm (meiCheckWorker.ts) needs a top-level await, which IIFE can't hold.
   worker: { format: "es" },
   server: {
