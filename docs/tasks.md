@@ -36,7 +36,6 @@ The tasks below, in the file's order.
 - [Move the tasks to GitHub issues](#move-the-tasks-to-github-issues)
 - [Delete the tasks file](#delete-the-tasks-file)
 - [A manual test suite](#a-manual-test-suite)
-- [Select a field's text when it is clicked](#select-a-fields-text-when-it-is-clicked)
 - [Human review: where clarifications and issue cards are](#human-review-where-clarifications-and-issue-cards-are)
 - [Clean up the codebase](#clean-up-the-codebase)
 - [A guide to periodic code reviews](#a-guide-to-periodic-code-reviews)
@@ -65,6 +64,7 @@ The tasks below, in the file's order.
 - [Do our prompts reach long-context prices?](#do-our-prompts-reach-long-context-prices)
 - [Stages from the record with a config that can't be used](#stages-from-the-record-with-a-config-that-cant-be-used)
 - [Hint at similar configs the app still supports](#hint-at-similar-configs-the-app-still-supports)
+- [Key LLM requests by the model rather than the provider](#key-llm-requests-by-the-model-rather-than-the-provider)
 - [Verify the prompt and schema of `layout`](#verify-the-prompt-and-schema-of-layout)
 - [Verify the prompts and schemas of `analyze`](#verify-the-prompts-and-schemas-of-analyze)
 - [Verify the prompt and schema of `extract`](#verify-the-prompt-and-schema-of-extract)
@@ -180,11 +180,6 @@ A first version is in `docs/manual-tests.md` (2026-11-01): nine stories, each a 
 - **Multi-device tests wait for a real deployment** (§16, "Deployment"): listed at the end of the file, to be written as stories then, with real phones, Firefox and Safari.
 - **Stories to add** once built: the format gap report. (The model configs: story 10, 2026-11-05; `apply_review` and further reviews: in stories 1 and 3, 2026-11-02; `human_review`: in stories 2 and 3, 2026-11-04.)
 - **The setup becomes a test environment** once those exist ("Build the test environments"), so the stories start with one command.
-
-### Select a field's text when it is clicked
-`#next` `#style`
-
-Clicking a field such as the VAT rate or the spending cap should select its text, so that typing replaces the value.
 
 ### Human review: where clarifications and issue cards are
 `#next` `#style`
@@ -406,6 +401,15 @@ For each, make a model config on AI Studio (Vertex AI for the last two) with eac
 `#nice-to-have`
 
 `docs/llm.md`, "No longer supported": when a config is no longer supported, a hint at similar configs the app does support, starting from the part the reason names (the first in the form's order that isn't supported) and keeping everything before it: the same model on the same provider in other regions or routings ("The app still supports Claude Opus 4 on Bedrock in eu-central-1, …"), else on other providers ("… on OpenRouter and Anthropic"), else other models of the family on the same provider; the efforts the model still takes; the credentials the adapter takes now. Shown in the stage's failure and on the settings card, and useful in the clone form. Not hard with the list's lookups (`placesOf`, `modelsOf`, `effortsOf`); the wording and how much to list are the work.
+
+### Key LLM requests by the model rather than the provider
+`#optional` `#decision`
+
+Today the request key and the stage key include the model config's provider (§5.2, `docs/llm.md`, "Calling the providers"; `llmStageKey.ts`), so moving a project between providers of the same model (Claude on Anthropic's API and on Bedrock, Gemini on AI Studio and on Vertex AI) pays for every call again. Discussed 2026-12-02, nothing decided:
+- **Probably the same answers:** Claude and Gemini are their makers' own weights on every provider that serves them (Anthropic says its models are the same on every platform), so the same model version at the same effort should answer alike, apart from the usual randomness.
+- **What can differ:** our adapters translate a request differently per provider (Bedrock's older API version `bedrock-2023-05-31`; OpenRouter's OpenAI format, with `reasoning.effort` and `response_format`, which it translates again; how structured output is enforced; the largest image sent), so the model may not be given exactly the same; serving bugs that hit one platform only (Anthropic's postmortem of August–September 2025), rare and passing; a name that means another snapshot on another provider (the model checks catch some); and open-weight models (DeepSeek, GLM, Kimi on OpenRouter or Bedrock), where providers really differ (quantization, context limits, JSON support), and OpenRouter doesn't even pin who serves them.
+- **The suggestion:** for models their maker serves, key by the model's own identity (e.g. `claude-opus-5-5`) and the effort, plus a version of each adapter's translation, raised whenever we change what a provider is sent; keep the provider for open-weight models.
+- **To decide with it:** whether an answer served from a call made through another provider should show anywhere (the call's row names its `served_from`); a cached answer sends nothing to the other provider, so data residency isn't touched.
 
 ### Verify the prompt and schema of `layout`
 `#owner` `#next-release`
