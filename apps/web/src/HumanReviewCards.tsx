@@ -124,10 +124,11 @@ export function AnswerPicker({
                 if (!text.trim()) setPending(false);
               }}
               onKeyDown={(e) => {
-                // One line of text: Enter ends it, as in any field.
+                // One line of text: Enter ends it, as in any field, and leaves the field, which finishes the answer.
                 if (e.key === "Enter") {
                   e.preventDefault();
                   commit(text);
+                  field.current?.blur();
                 }
               }}
             />
@@ -226,9 +227,12 @@ export function ClarificationCard({
           }}
           onBlur={() => commit(text)}
           onKeyDown={(e) => {
+            // Enter does what Done does: the text saved, the card no longer selected, the field left.
             if (e.key === "Enter") {
               e.preventDefault();
               commit(text);
+              onSelect(false);
+              field.current?.blur();
             }
           }}
         />
