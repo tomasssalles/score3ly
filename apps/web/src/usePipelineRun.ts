@@ -10,6 +10,7 @@ import { settled } from "./saving";
 import { canRun, currentStage, firstNotDone, ranToDone, toPipeline, type LocalRun, type Pipeline, type RunMode } from "./pipeline";
 import { CannotStart, failsTheStage, LEAVING } from "./stageRunner";
 import { useWakeLock } from "./wakeLock";
+import { useLeaveWarning } from "./leaveWarning";
 import { setRunningProject } from "./leaveGuard";
 import { carriedInputs, stepInfo } from "./steps";
 import { onImagesDiffer } from "./pageImages";
@@ -56,17 +57,9 @@ export function usePipelineRun({
   useEffect(() => () => controller.current?.abort(LEAVING), [project.id]);
 
   // While this device runs a stage, closing or reloading the tab asks first: the run stops, and an LLM answer still
-  // on its way is lost, although it is paid for. Browsers show their own text, not ours.
+  // on its way is lost, although it is paid for.
   const runningHere = local !== null;
-  useEffect(() => {
-    if (!runningHere) return;
-    const warn = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = "";
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [runningHere]);
+  useLeaveWarning(runningHere);
   // And the screen stays on meanwhile, so that a phone doesn't go to sleep and pause the run.
   useWakeLock(runningHere);
   // Leaving the project inside the app asks first too (App.tsx): the run belongs to this view.

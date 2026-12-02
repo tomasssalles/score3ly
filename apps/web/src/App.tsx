@@ -19,6 +19,7 @@ import { makeAndOpen } from "./newProjectFlow";
 import { discardUnsaved, hasUnsaved } from "./saving";
 import { openPdfForImages } from "./pageImages";
 import { ProgressBar } from "./ui/ProgressBar";
+import { useLeaveWarning } from "./leaveWarning";
 
 // Loaded when a project is first opened, to keep it out of the bundle every visit downloads (docs/overview.md §3).
 const ProjectView = lazy(() => import("./ProjectView").then((m) => ({ default: m.ProjectView })));
@@ -33,6 +34,9 @@ export function App() {
   const [knownArchive, setKnownArchive] = useState<{ file: File; archive: ProjectArchive; lookup: PdfLookup } | null>(null);
   // An import on its way: the new project's name, and how far it is (null until the uploads begin; the code review's E23).
   const [importing, setImporting] = useState<{ name: string; progress: number | null } | null>(null);
+  // Closing or reloading the tab meanwhile asks first: the import would be left halfway, hidden until the same file is
+  // imported again (docs/database.md, "An unfinished import").
+  useLeaveWarning(importing !== null);
   const [renaming, setRenaming] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [deleting, setDeleting] = useState(false);

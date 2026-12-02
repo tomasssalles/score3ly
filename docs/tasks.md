@@ -52,7 +52,6 @@ The tasks below, in the file's order.
 - [Check export and import on a large project](#check-export-and-import-on-a-large-project)
 - [Go through the code review's items for the owner](#go-through-the-code-reviews-items-for-the-owner)
 - [Make the code review's learnings into CLAUDE.md rules](#make-the-code-reviews-learnings-into-claudemd-rules)
-- [A leave guard for an import](#a-leave-guard-for-an-import)
 - [Fewer provenance rows for the stages that read the whole score](#fewer-provenance-rows-for-the-stages-that-read-the-whole-score)
 - [Measure the Worker's CPU time per LLM request](#measure-the-workers-cpu-time-per-llm-request)
 - [Safe storage of the secrets in cadenza](#safe-storage-of-the-secrets-in-cadenza)
@@ -298,11 +297,6 @@ The code review's fixes (`review/`, batches 1–39) left, by the rule "ask befor
 `#next` `#owner` `#decision`
 
 The code review's most important outcome (the task "A guide to periodic code reviews"): the practices that kept going wrong, as rules in `CLAUDE.md` short enough to be followed. `review/summary.md` proposes them (§6, "Proposed CLAUDE.md rules", each with the pattern it answers), from the kinds of problem found and their likely causes (§3, §4), and says how well the review worked (§7). Discuss them with the project owner, settle the wording, and add them to `CLAUDE.md`; what concerns how reviews are done goes into the task "A guide to periodic code reviews".
-
-### A leave guard for an import
-`#optional`
-
-Importing a long project takes a while (the project owner, 2026-11-24, importing Liszt's Consolations with the fake model's 132 systems into the deployed instance). Its progress is shown (a bar in the banner "Importing …", built 2026-11-25, the code review's batch 14: the uploads and the chunks of rows); leaving the page while it goes on isn't guarded yet, as leaving a running project is (`apps/web/src/usePipelineRun.ts`: the question before leaving, `beforeunload`). An import left halfway is removed by a retry of the same file, or by "Free up storage" a day later.
 
 ### Fewer provenance rows for the stages that read the whole score
 `#next-release` `#decision`
