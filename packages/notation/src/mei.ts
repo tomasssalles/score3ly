@@ -49,6 +49,8 @@ export const BEYOND_BASIC = {
     { element: "note", attribute: "accid.ges" },
     { element: "measure", attribute: "facs" },
     { element: "mdiv", attribute: "corresp" },
+    // Only in a system alone (the Transcription's renderings): a time signature in effect but not printed at its start.
+    { element: "staffDef", attribute: "meter.visible" },
   ],
 };
 
@@ -324,10 +326,15 @@ class PieceWriter {
     const state = this.stateAt(systemNumber);
     const onSystem = new Set(system.answer.staves.map((s) => s.staff));
     const staves = this.piece.staves.filter((s) => !this.only || onSystem.has(s.staff));
+    // A system alone shows a time signature at its start only where one is printed there: the time in effect counts for
+    // the measures, but isn't drawn (`meter.visible`, beyond MEI Basic; the full score has its own breaks, and Verovio's).
+    const printed = new Map(system.answer.staves.map((s) => [s.staff, s.time !== null]));
     const staffDef = (n: number) => {
       const s = this.piece.staves.find((x) => x.staff === n)!;
       const sig = state.get(n) ?? this.firstState(n);
-      return el("staffDef", { "xml:id": this.only ? undefined : `p${this.piece.index + 1}staff${n}`, n, lines: 5, ...clefAttrs(sig?.clef ?? "treble", "clef."), keysig: sig?.key ?? "0", ...meterAttrs(sig?.time ?? null), label: s.label ?? undefined }, [
+      const meter = meterAttrs(sig?.time ?? null);
+      const hidden = this.only && "meter.count" in meter && printed.get(n) === false;
+      return el("staffDef", { "xml:id": this.only ? undefined : `p${this.piece.index + 1}staff${n}`, n, lines: 5, ...clefAttrs(sig?.clef ?? "treble", "clef."), keysig: sig?.key ?? "0", ...meter, ...(hidden ? { "meter.visible": "false" } : {}), label: s.label ?? undefined }, [
         s.abbr ? el("labelAbbr", {}, [s.abbr]) : null,
       ]);
     };

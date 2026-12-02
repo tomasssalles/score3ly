@@ -39,6 +39,24 @@ test("each system on its own is valid MEI 5 and MEI Basic too", async () => {
   for (const n of [1, 2, 3, 4]) await assertValid(buildMei(score, { systems: [n] }));
 });
 
+test("a system alone draws a time signature at its start only where one is printed; the full score as before", () => {
+  const score = buildScore(richScore(), [1, 4]);
+  const startDefs = (root: XmlElement) => named(named(root, "scoreDef")[0], "staffDef");
+  for (const n of [1, 2, 3, 4]) {
+    const printed = new Map(score.system(n).answer.staves.map((s) => [String(s.staff), s.time !== null]));
+    for (const def of startDefs(buildMei(score, { systems: [n] }))) {
+      assert.ok(attrOf(def, "meter.count"), `system ${n}: the time in effect is still there`);
+      assert.equal(attrOf(def, "meter.visible"), printed.get(attrOf(def, "n")!) ? undefined : "false", `system ${n}, staff ${attrOf(def, "n")}`);
+    }
+  }
+  // System 2 prints no time at its start, and changes to 3/4 in stretch 4: that change is drawn.
+  const alone = buildMei(score, { systems: [2] });
+  const changes = [...named(alone, "scoreDef"), ...named(alone, "staffDef")].filter((d) => attrOf(d, "meter.count") === "3");
+  assert.ok(changes.length > 0 && changes.every((d) => attrOf(d, "meter.visible") === undefined));
+  // The full score never hides one.
+  assert.equal(named(buildMei(score), "staffDef").filter((d) => attrOf(d, "meter.visible")).length, 0);
+});
+
 test("without metadata the file is still valid", async () => {
   await assertValid(buildMei(buildScore(richScore(), [1])));
 });
