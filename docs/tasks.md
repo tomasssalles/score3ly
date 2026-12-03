@@ -299,19 +299,20 @@ The code review's fixes (`review/`, batches 1–39) left, by the rule "ask befor
 The code review's most important outcome (the task "A guide to periodic code reviews"): the practices that kept going wrong, as rules in `CLAUDE.md` short enough to be followed. `review/summary.md` proposes them (§6, "Proposed CLAUDE.md rules", each with the pattern it answers), from the kinds of problem found and their likely causes (§3, §4), and says how well the review worked (§7). Discuss them with the project owner, settle the wording, and add them to `CLAUDE.md`; what concerns how reviews are done goes into the task "A guide to periodic code reviews".
 
 ### Fewer provenance rows for the stages that read the whole score
-`#next-release` `#decision`
+`#next-release`
 
 **What happened** (the project owner, 2026-11-25): the day after importing Liszt's Consolations (22 pages, 132 systems with the fake model) into the deployed instance (the task "Check export and import on a large project"), Cloudflare's email said the account had gone over the free plan's **100,000 rows written to D1 per day**. The import's requests had all succeeded. As far as we know, D1's free plan refuses queries once the day's limit is reached, until 00:00 UTC; the import probably crossed it near its end. Check Cloudflare's current docs.
 
-**Why so many rows:** `output_inputs` (the outputs each output was made from, §5.2) grows with the square of the number of systems. Each `review` output and each `apply_review` output reads the whole score, so it gets one row per system's extraction and more. Counted on the replay fixture (one page, six systems): 347 rows of `output_inputs` for 41 outputs. `review`'s outputs had 11 inputs each and `apply_review`'s about 15 (n + 5 to 9). Scaled to 132 systems, as an estimate:
+**Why so many rows:** `output_inputs` (the outputs each output was made from, §5.2) grows with the square of the number of systems. Each `review` output and each `apply_review` output reads the whole score, so it gets one row per system's extraction and more. Counted on the fake replay fixture (one page, six systems; recounted 2026-12-03): 347 rows of `output_inputs` for 41 outputs. Every output of a `review` or `apply_review` stage has the same inputs, the stage's whole list: `review`'s 11 (n + 5: every system's extraction, the checks, the page's layout and image, the observations, the pieces); the recipe's `apply_review` 17 (2n + 5: the same, and the review's entry for every system); the `apply_review` after the human review 12 (n + 6: its one entry instead of the review's). An `apply_review` writes an extraction for every system, changed or not, one output per call and its checks. Scaled to 132 systems, as an estimate (the calls guessed from the fixture's 2 of 6):
 
 | Outputs | Count | Inputs each | `output_inputs` rows |
 |---|---|---|---|
 | `review` | 132 | ~137 | ~18,000 |
-| `apply_review` | ~350 | ~140 | ~50,000 |
+| the recipe's `apply_review` | ~177 | ~269 | ~48,000 |
+| the `apply_review` after the human review | ~133 | ~138 | ~18,000 |
 | everything else | | | a few thousand |
 
-D1 counts the writes to indexes as rows written too. `output_inputs` has a composite primary key, which SQLite keeps as a separate index, so each of its rows counts about twice: some 140,000 rows written for one import. The stages, outputs, calls, fingerprints and `stage_inputs` are small next to that.
+D1 counts the writes to indexes as rows written too. `output_inputs` has a composite primary key, which SQLite keeps as a separate index, so each of its rows counts about twice: some 170,000 rows written for one import. The stages, outputs, calls, fingerprints and `stage_inputs` are small next to that.
 
 **Not only imports:** running such a score on the deployed instance writes the same rows (`POST outputs`), and deleting a project, a Stop or a Retry deletes them again (`pipeline.ts`, `deletion.ts`), which counts too. So one long score, imported or run, uses about a day of the free plan's D1 writes. A sonata of 150 to 200 systems goes well over.
 
@@ -320,11 +321,10 @@ D1 counts the writes to indexes as rows written too. `output_inputs` has a compo
 - `pipeline.ts` copies them when a stage's outputs are carried over;
 - `projectFile.ts` exports and imports them.
 
-**Ideas, to decide:**
-- record what a stage that reads the whole score read once per stage, in `stage_inputs`, which already exists, and per output only what is its own (e.g. its system's extraction and crops);
-- or keep per output only the inputs that differ between its outputs, and the shared ones on the stage.
-
-Either changes stored provenance, the export and the import, and the deletion's rule, which must then also look at `stage_inputs`. Then measure the rows written by an import and by a run of the same score again (the dashboard's D1 metrics).
+**Decided** (the project owner, 2026-12-03): **the outputs of `review` and `apply_review` record no inputs of their own.** What they read is recorded once, on their stage, in `stage_inputs`, which already holds exactly that list: the stage's `inputIds` go there at its start (`runPlan`, `pipeline.ts`), and today every output of the stage repeats it in `output_inputs` (checked on the fake fixture: the same set, output by output). So nothing is lost, and their rows go from about n² to none.
+- **No per-output link to "its own" input** (e.g. a system's extraction to the one it changed): nothing reads it, and a call for one system really reads the whole score. A system's history across versions can be worked out without it: an output's item (`p1/s5`) and its stage's `stage_inputs` name the extraction of the same item it read, and so on back to `extract`.
+- **Not a generic rule** ("what all of a stage's outputs share goes on the stage"; considered): it would touch every stage (`extract`'s observations and pieces, every stage with one output), change what `output_inputs` means everywhere, and need the shared set before the outputs, which are saved one by one, are all in.
+- **To do:** `runReview.ts` and `runApplyReview.ts` stop sending `inputIds` with their outputs; the readers of `output_inputs` take a `review` or `apply_review` output's inputs from its stage's `stage_inputs`: carrying a stage's outputs over (`pipeline.ts`) and the export and import (`projectFile.ts`); the deletion's rule already looks at `stage_inputs` (`deletion.ts`). Then measure the rows written by an import and by a run of the same score again (the dashboard's D1 metrics).
 
 ### Measure the Worker's CPU time per LLM request
 `#next` `#research` `#next-release` `#owner`
