@@ -44,8 +44,10 @@ function snapshots(): Record<string, string> {
 const EXPECTED: Record<string, string> = {
   mei: "2aba5b95318ccd5b7bae1da0fd2ac5b1da58037168a3dfd380d4806bd779ea15",
   "mei of system 1": "62528b77add7bc72c82159a607876ccb96d3f70be0ad892f3e3830716aa58c39",
-  "mei of system 2": "543c734e29a622dcd9c5817ae266daed73559df7978f1600e3a5d3dbdddb6be2",
-  "mei of system 3": "158148b20850e1b50a9aa8b6b1bb7beecc0bcb183a0a950f8a97ada1d6fba70a",
+  // Changed once on purpose (438f014): a system alone hides the time signature in effect where none is printed at its
+  // start (`meter.visible="false"`); systems 2 and 3 print none.
+  "mei of system 2": "10ee75ebbee899246f08c788c8c201772768c4348d6fd1f66c11c9ab6c62bbd3",
+  "mei of system 3": "c6eaf2d1b88350f640fb4474fd365fa375dc974651d916ab2a8c5f98b3b4332e",
   "mei of system 4": "f15b3e48eabd8b9ed71e00d3f63eb76a06ef528972e029aa568a352161642016",
   checks: "f4e33f64af9ca52296d8983af0abee2176509e4c6d40a3623070bf0e8bc41c70",
   links: "9689d8d8201b692e5fd9f838c8277d41f53cca24d480a527cc36743d2b42dfdc",
