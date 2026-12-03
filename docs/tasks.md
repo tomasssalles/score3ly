@@ -757,8 +757,9 @@ The one way to let a phone run a pipeline in the background (discussed 2026-11-0
 `#bug` `#next-release` `#manual-test` `#owner`
 
 `docs/desktop.md`, "Closing during a run": closing the desktop app while a stage ran probably did nothing at all (Electron cancels the close silently when the page holds back from being unloaded). Fixed 2026-11-03 without trying it: the main process asks with its own dialog (`will-prevent-unload`, `apps/desktop/src/leaving.ts`), as Electron's documentation describes; Electron can't run in the sessions' environment. To check by hand in cadenza, during a run (the fake model with many pages, so it runs long enough):
-- Close the window: "Close while a stage is running?". Cancel: the window stays, the run goes on. Close: the window closes (and the app quits, but on macOS).
-- Reload (Ctrl+R or Cmd+R): "Reload while a stage is running?", the same two ways.
+- Close the window: "Are you sure?", "Closing will interrupt …". Cancel: the window stays, the run goes on. Close: the window closes (and the app quits, but on macOS).
+- Reload (Ctrl+R or Cmd+R): "Are you sure?", "Reloading will interrupt …", the same two ways.
+- The same during an import, and with an edit that failed to save.
 - Quit from the menu, and Cmd+Q on macOS: the same question as closing.
 - Without a run, closing and reloading ask nothing.
 

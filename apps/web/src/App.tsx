@@ -13,7 +13,7 @@ import { ProjectPicker } from "./ProjectPicker";
 import { MenuPage } from "./MenuPage";
 import { RenameDialog } from "./RenameDialog";
 import { HOME_HASH, hashForArtifact, hashForProject, hashForStage, pageFromHash, parseRoute } from "./route";
-import { errorText, LEAVING_A_RUN, sha256Hex } from "@score3ly/core";
+import { errorText, sha256Hex } from "@score3ly/core";
 import { useAppNavigation } from "./navigation";
 import { makeAndOpen } from "./newProjectFlow";
 import { discardUnsaved, hasUnsaved } from "./saving";
@@ -358,6 +358,10 @@ export function App() {
     </>
   );
 }
+
+// What leaving a running stage does (docs/project-view.md, "Leaving a running project").
+const LEAVING_A_RUN =
+  "What is done so far is kept, and Run picks up from there; an answer from a model still on its way is lost, although it is paid for.";
 
 // The question before leaving (navigation.ts): a run this device would stop, edits that couldn't be saved, or both.
 function LeaveDialog({ stopsRun: running, onConfirm, onCancel }: { stopsRun: boolean; onConfirm: () => void; onCancel: () => void }) {

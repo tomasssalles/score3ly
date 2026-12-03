@@ -176,7 +176,7 @@ Every dependency is at its newest version that works with the code (CLAUDE.md); 
 packages/
   core/      What more than one app needs (built): content keys, SHA-256 and base64, boxes and their geometry (`box.ts`), the steps' ids and kinds
              and the recipe, the rules both sides apply (names, items, quarters of an hour, amounts, the same
-             model config), texts both apps say, and under `api/` every shape the Worker's API sends and takes
+             model config), and under `api/` every shape the Worker's API sends and takes
              (projects, the pipeline, LLM calls, model configs, settings, statistics, exports, errors, the
              host, fingerprints): the Worker's routes are typed by them (`c.json<T>`), the web app reads them.
              As entry points of their own, drawing a PDF page in a browser (`/pdf`) and the Vite plugin serving

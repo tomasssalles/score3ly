@@ -142,7 +142,7 @@ function createWindow(url: string) {
     }
   });
 
-  // While a stage runs, the page holds back from being left (its `beforeunload`), and Electron would then keep the
+  // While a stage runs, an import goes on or an edit isn't saved, the page holds back from being left (its `beforeunload`), and Electron would then keep the
   // window open without a word: the app asks instead (leaving.ts). The window's "close" comes before the page's
   // `beforeunload`, so it says whether this is quitting or a reload.
   let closing = false;
