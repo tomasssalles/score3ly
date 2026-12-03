@@ -324,6 +324,15 @@ D1 counts the writes to indexes as rows written too. `output_inputs` has a compo
 - Purge the Consolations with `d1:purge-project --remote`, then "Free up storage" an hour later for its objects in R2.
 - Import the Consolations again, export it from a blank local instance first if the file is older than this change (an older file works too: its import skips the links), and compare the rows written that day (the dashboard's D1 metrics) with the measurement below.
 
+**Measured** (2026-12-03, locally): the Consolations run to the end with the fake model in a blank instance (22 pages, 132 systems, 494 outputs, 333 calls; no human review), the rows a run, and so an import of its file, writes:
+
+| | `output_inputs` | every table (rows) | rows written, with the indexes (estimate) |
+|---|---|---|---|
+| before | 66,476 (`review` 23,628, `apply_review` 41,985) | ~69,600 | ~145,000 |
+| after | 863 | ~3,950 | ~12,000, and a few thousand for the import's own records |
+
+The exported `project.json` is 9.1 MB instead of 15.8. `stage_inputs` (804 rows) holds what `review` and `apply_review` read.
+
 ### Measure the Worker's CPU time per LLM request
 `#next` `#research` `#next-release` `#owner`
 
