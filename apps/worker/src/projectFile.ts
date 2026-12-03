@@ -9,7 +9,7 @@
 
 import { canonicalJson, CONFIG_VALUES, EXPORT_FORMAT, type ExportRow, firstFreeName, IMPORT_CHUNK_ROWS, IMPORT_TABLES, type ImportChunk, type Imported, type ImportHead, isSha256Hex, type ProjectExport, sameConfigValues } from "@score3ly/core";
 import type { Hono } from "hono";
-import { anyRunning, withModelConfig } from "./pipelineRules.ts";
+import { anyRunning, inputsOnStageSql, withModelConfig } from "./pipelineRules.ts";
 import { placeOf, placeProblem } from "./places.ts";
 import { badRequest, NO_PROJECT, problemText, refuse } from "./refusals.ts";
 import { pdfKey } from "./storage.ts";
@@ -127,7 +127,7 @@ export async function exportProject(db: D1Database, projectId: string, now = Dat
     db.prepare(`SELECT ${list(OUTPUT_COLUMNS, "o")} FROM outputs o WHERE o.stage_id IN (${PIPELINE_STAGES})`).bind(projectId),
     db
       .prepare(
-        `SELECT oi.output_id, oi.input_id FROM output_inputs oi JOIN outputs a ON a.id = oi.output_id JOIN outputs b ON b.id = oi.input_id WHERE a.stage_id IN (${PIPELINE_STAGES}) AND b.stage_id IN (${PIPELINE_STAGES})`,
+        `SELECT oi.output_id, oi.input_id FROM output_inputs oi JOIN outputs a ON a.id = oi.output_id JOIN stages sa ON sa.id = a.stage_id JOIN outputs b ON b.id = oi.input_id WHERE a.stage_id IN (${PIPELINE_STAGES}) AND b.stage_id IN (${PIPELINE_STAGES}) AND NOT ${inputsOnStageSql("sa.step")}`,
       )
       .bind(projectId, projectId),
     db
@@ -500,8 +500,10 @@ export async function importChunk(db: D1Database, projectId: string, chunk: Impo
     statements.push(...recordIds(db, projectId, "output", ids));
   } else if (table === "output_inputs") {
     const outputs = await idsOf(db, projectId, "output", rows.flatMap((oi) => [oi.output_id, oi.input_id]));
+    // A file exported before `inputsOnStage` may have links for those steps' outputs: their stage's inputs hold them.
+    const onStage = await outputsOfStepsWithInputsOnStage(db, [...outputs.values()].filter((o) => o.made).map((o) => o.id));
     const links = rows
-      .filter((oi) => outputs.get(oi.output_id as string)?.made && outputs.has(oi.input_id as string))
+      .filter((oi) => outputs.get(oi.output_id as string)?.made && outputs.has(oi.input_id as string) && !onStage.has(outputs.get(oi.output_id as string)!.id))
       .map((oi) => ({ output_id: outputs.get(oi.output_id as string)!.id, input_id: outputs.get(oi.input_id as string)!.id }));
     if (links.length > 0) statements.push(insertRows(db, "output_inputs", ["output_id", "input_id"], links, "INSERT OR IGNORE"));
   } else if (table === "stage_inputs") {
@@ -539,6 +541,16 @@ function chunkProblem(data: unknown): string | null {
 }
 
 const IMPORT_GONE = "The import can't go on: the project it was making isn't there any more (the file was imported again meanwhile, maybe in another tab). Import the file again.";
+
+// Which of these outputs belong to a stage whose step records its inputs on the stage only (`inputsOnStage`).
+async function outputsOfStepsWithInputsOnStage(db: D1Database, outputIds: string[]): Promise<Set<string>> {
+  if (outputIds.length === 0) return new Set();
+  const { results } = await db
+    .prepare(`SELECT o.id FROM json_each(?) j JOIN outputs o ON o.id = j.value JOIN stages s ON s.id = o.stage_id WHERE ${inputsOnStageSql("s.step")}`)
+    .bind(JSON.stringify(outputIds))
+    .all<{ id: string }>();
+  return new Set(results.map((r) => r.id));
+}
 
 function pick(row: Row, columns: readonly string[]): Row {
   return Object.fromEntries(columns.map((c) => [c, row[c] ?? null]));

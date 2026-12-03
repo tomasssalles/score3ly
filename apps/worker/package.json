@@ -12,7 +12,9 @@
     "test": "node scripts/config.ts local-dev && node --test \"src/**/*.test.ts\" \"scripts/*.test.ts\"",
     "llm:try": "node scripts/try-llm.ts",
     "llm:probe-schemas": "node scripts/probe-schemas.ts",
-    "model-list": "node scripts/generate-model-list.ts"
+    "model-list": "node scripts/generate-model-list.ts",
+    "d1:prune-inputs": "node scripts/prune-output-inputs.ts",
+    "d1:purge-project": "node scripts/purge-project.ts"
   },
   "dependencies": {
     "@anthropic-ai/bedrock-sdk": "^1.1.4",

@@ -299,7 +299,7 @@ The code review's fixes (`review/`, batches 1–39) left, by the rule "ask befor
 The code review's most important outcome (the task "A guide to periodic code reviews"): the practices that kept going wrong, as rules in `CLAUDE.md` short enough to be followed. `review/summary.md` proposes them (§6, "Proposed CLAUDE.md rules", each with the pattern it answers), from the kinds of problem found and their likely causes (§3, §4), and says how well the review worked (§7). Discuss them with the project owner, settle the wording, and add them to `CLAUDE.md`; what concerns how reviews are done goes into the task "A guide to periodic code reviews".
 
 ### Fewer provenance rows for the stages that read the whole score
-`#next-release`
+`#next-release` `#owner`
 
 **What happened** (the project owner, 2026-11-25): the day after importing Liszt's Consolations (22 pages, 132 systems with the fake model) into the deployed instance (the task "Check export and import on a large project"), Cloudflare's email said the account had gone over the free plan's **100,000 rows written to D1 per day**. The import's requests had all succeeded. As far as we know, D1's free plan refuses queries once the day's limit is reached, until 00:00 UTC; the import probably crossed it near its end. Check Cloudflare's current docs.
 
@@ -316,15 +316,13 @@ D1 counts the writes to indexes as rows written too. `output_inputs` has a compo
 
 **Not only imports:** running such a score on the deployed instance writes the same rows (`POST outputs`), and deleting a project, a Stop or a Retry deletes them again (`pipeline.ts`, `deletion.ts`), which counts too. So one long score, imported or run, uses about a day of the free plan's D1 writes. A sonata of 150 to 200 systems goes well over.
 
-**Where the rows are read:**
-- `deletion.ts` keeps an output that a live stage's output was made from;
-- `pipeline.ts` copies them when a stage's outputs are carried over;
-- `projectFile.ts` exports and imports them.
+**Built** (2026-12-03; `docs/database.md`, "What a stage read" and "Maintenance scripts"): the outputs of `review` and `apply_review` record no inputs of their own, their stage's `stage_inputs` holding the same list; the Worker drops them whatever a client sends, the export leaves them out, the import of an older file skips them. Two scripts for the deployed database, in chunks until done or until D1 refuses for the day, run again on later days until they say they are done: `npm run d1:prune-inputs -w apps/worker -- --remote` deletes the rows written before; `npm run d1:purge-project -w apps/worker -- --project <id or name> --remote` removes one project completely, as if it had never been (costs included), refusing one that shares anything with another project.
 
-**Decided** (the project owner, 2026-12-03): **the outputs of `review` and `apply_review` record no inputs of their own.** What they read is recorded once, on their stage, in `stage_inputs`, which already holds exactly that list: the stage's `inputIds` go there at its start (`runPlan`, `pipeline.ts`), and today every output of the stage repeats it in `output_inputs` (checked on the fake fixture: the same set, output by output). So nothing is lost, and their rows go from about n² to none.
-- **No per-output link to "its own" input** (e.g. a system's extraction to the one it changed): nothing reads it, and a call for one system really reads the whole score. A system's history across versions can be worked out without it: an output's item (`p1/s5`) and its stage's `stage_inputs` name the extraction of the same item it read, and so on back to `extract`.
-- **Not a generic rule** ("what all of a stage's outputs share goes on the stage"; considered): it would touch every stage (`extract`'s observations and pieces, every stage with one output), change what `output_inputs` means everywhere, and need the shared set before the outputs, which are saved one by one, are all in.
-- **To do:** `runReview.ts` and `runApplyReview.ts` stop sending `inputIds` with their outputs; the readers of `output_inputs` take a `review` or `apply_review` output's inputs from its stage's `stage_inputs`: carrying a stage's outputs over (`pipeline.ts`) and the export and import (`projectFile.ts`); the deletion's rule already looks at `stage_inputs` (`deletion.ts`). Then measure the rows written by an import and by a run of the same score again (the dashboard's D1 metrics).
+**Left, for the owner:**
+- Deploy (the change has no migration).
+- Run `d1:prune-inputs --remote` once a day until it says none is left.
+- Purge the Consolations with `d1:purge-project --remote`, then "Free up storage" an hour later for its objects in R2.
+- Import the Consolations again, export it from a blank local instance first if the file is older than this change (an older file works too: its import skips the links), and compare the rows written that day (the dashboard's D1 metrics) with the measurement below.
 
 ### Measure the Worker's CPU time per LLM request
 `#next` `#research` `#next-release` `#owner`

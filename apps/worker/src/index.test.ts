@@ -2194,6 +2194,56 @@ async function projectWithACall(filename: string) {
   return { project: p, rasterize, skew, content: [request, response, answer] };
 }
 
+// What a stage read (docs/database.md, "What a stage read"): the outputs of `review` and `apply_review` read the whole
+// score, their stage's list, which `stage_inputs` holds; they record no inputs of their own, whatever a client sends,
+// and neither an export nor an import of an older file that has them gives them any (the owner, 2026-12-03).
+test("review and apply_review outputs record no inputs of their own: their stage's are in stage_inputs", async () => {
+  const project = await createdProject("inputs-on-stage.pdf");
+  const run = async (index: number) => {
+    const stages = await pipelineOf(project.id);
+    const stage = stages[index];
+    const inputIds = stages[index - 1].outputs.map((o) => o.id as string);
+    const config = (stage.config as Record<string, unknown> | null) ?? {};
+    assert.equal((await call(project.id, stage.id, "start", { stepVersion: 1, config, stageKey: crypto.randomUUID().replace(/-/g, "").repeat(2), pageCount: 1, inputIds })).status, 200);
+    const outputs = await Promise.all([1, 2].map(async (n) => ({ item: `p1/s${n}`, type: "x", contentSha256: await putContent(`stage ${index}, system ${n}`), inputIds })));
+    assert.equal((await call(project.id, stage.id, "outputs", { outputs })).status, 200);
+    assert.equal((await call(project.id, stage.id, "finish", { status: "done" })).status, 204);
+    return stage;
+  };
+  for (let i = 1; i <= 5; i++) await run(i);
+  const review = await run(6);
+  const apply = await run(7);
+  assert.deepEqual([review.step, apply.step], ["review", "apply_review"]);
+  const ownInputs = (stageId: string) => count("SELECT COUNT(*) AS n FROM output_inputs oi JOIN outputs o ON o.id = oi.output_id WHERE o.stage_id = ?", stageId);
+  const stageInputs = (stageId: string) => count("SELECT COUNT(*) AS n FROM stage_inputs WHERE stage_id = ?", stageId);
+  const extract = (await pipelineOf(project.id))[5];
+  assert.equal(await ownInputs(extract.id), 4); // every other step: each output's own
+  for (const stage of [review, apply]) {
+    assert.equal(await ownInputs(stage.id), 0);
+    assert.equal(await stageInputs(stage.id), 2);
+  }
+
+  // A database from before: links of a review's outputs. The export leaves them out.
+  const reviewOutput = (await pipelineOf(project.id))[6].outputs[0].id as string;
+  const extractOutput = extract.outputs[0].id as string;
+  await env.DB.prepare("INSERT INTO output_inputs (output_id, input_id) VALUES (?, ?)").bind(reviewOutput, extractOutput).run();
+  const data = await exportOf(project.id);
+  const links = data.output_inputs as { output_id: string; input_id: string }[];
+  assert.ok(links.length > 0);
+  assert.ok(!links.some((l) => l.output_id === reviewOutput));
+  assert.equal(await stageInputs(review.id), 2);
+
+  // A file from before, with such a link: imported without it, its stage's inputs with it.
+  links.push({ output_id: reviewOutput, input_id: extractOutput });
+  assert.equal((await deleteProject(project.id)).status, 200);
+  const imported = await importOf(data);
+  assert.equal(imported.status, 201, await imported.clone().text());
+  const copied = await pipelineOf(((await imported.json()) as { id: string }).id);
+  assert.equal(await ownInputs(copied[6].id), 0);
+  assert.equal(await stageInputs(copied[6].id), 2);
+  assert.equal(await ownInputs(copied[5].id), 4);
+});
+
 test("export: the current pipeline's rows, the configs and content they use; refused while a stage runs", async () => {
   const { project, skew, content } = await projectWithACall("export.pdf");
   const data = await exportOf(project.id);

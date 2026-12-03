@@ -13,6 +13,7 @@ import { unzipSync } from "fflate";
 import { testPlatform, type TestPlatform } from "./testPlatform.ts";
 import { D1_LIMITS, NodeD1 } from "./node/d1.ts";
 import app from "./index.ts";
+import { inputsOnStage } from "./pipelineRules.ts";
 
 let platform: TestPlatform;
 let env: Env;
@@ -107,7 +108,13 @@ test("a project larger than the owner's test (15.8 MB) imports in requests that 
   // All of it arrived.
   const n = async (sql: string) => (await env.DB.prepare(sql).bind(id).first<{ n: number }>())!.n;
   assert.equal(await n("SELECT COUNT(*) AS n FROM outputs o JOIN stages s ON s.id = o.stage_id WHERE s.created_in = ?"), rows.outputs.length);
-  assert.equal(await n("SELECT COUNT(*) AS n FROM output_inputs oi JOIN outputs o ON o.id = oi.output_id JOIN stages s ON s.id = o.stage_id WHERE s.created_in = ?"), rows.output_inputs.length);
+  // Every link but those of review and apply_review outputs, which an older file like this one has, and whose stage's
+  // inputs hold them (docs/database.md, "What a stage read").
+  const stepOf = new Map(rows.stages.map((st) => [st.id, st.step]));
+  const stageOf = new Map(rows.outputs.map((o) => [o.id, o.stage_id]));
+  const kept = rows.output_inputs.filter((oi) => !inputsOnStage(String(stepOf.get(stageOf.get(oi.output_id)))));
+  assert.ok(kept.length < rows.output_inputs.length);
+  assert.equal(await n("SELECT COUNT(*) AS n FROM output_inputs oi JOIN outputs o ON o.id = oi.output_id JOIN stages s ON s.id = o.stage_id WHERE s.created_in = ?"), kept.length);
   assert.equal(await n("SELECT COUNT(*) AS n FROM llm_calls c JOIN stages s ON s.id = c.stage_id WHERE s.created_in = ?"), rows.llm_calls.length);
   assert.equal(await n("SELECT COUNT(*) AS n FROM pipeline_entries WHERE project_id = ?"), rows.pipeline.length);
   assert.equal(await n("SELECT COUNT(*) AS n FROM projects WHERE id = ? AND importing IS NULL"), 1);

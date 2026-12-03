@@ -128,6 +128,7 @@ export async function runApplyReview(run: StageRun): Promise<void> {
     return answers;
   };
 
+  // What it reads: recorded on the stage only, since every output reads all of it (the Worker's `inputsOnStage`).
   const inputIds = applyReviewInputIds(inputs.sources);
 
   // The new transcription, once every call is in: the answers, checked, and the issues with the calls' choices.
@@ -261,7 +262,7 @@ export async function runApplyReview(run: StageRun): Promise<void> {
           // retry, and the cache finds them.
           calls.set(planned.system, normalized(result) as StoredApplyCall);
           const contentSha256 = await putJson(result);
-          return { contentSha256, inputIds, callId: answer.callId };
+          return { contentSha256, callId: answer.callId };
         },
       })),
       ...systems.map((s) => ({
@@ -281,7 +282,7 @@ export async function runApplyReview(run: StageRun): Promise<void> {
             warnings: [...here.warnings.map(warningOf), ...callWarningsHere(s.number)],
           };
           const contentSha256 = await putJson(result);
-          return { contentSha256, inputIds };
+          return { contentSha256 };
         },
       })),
       {
@@ -298,7 +299,7 @@ export async function runApplyReview(run: StageRun): Promise<void> {
             warnings: [...scoreChecks.warnings.map(warningOf), ...[...calls.values()].flatMap((c) => c.warnings).filter((w) => systemsOf(w.boxes, systems).length === 0)],
           };
           const contentSha256 = await putJson(result);
-          return { contentSha256, inputIds };
+          return { contentSha256 };
         },
       },
     ],

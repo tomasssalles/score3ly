@@ -13,6 +13,7 @@ import {
   anyRunning,
   closeRunningCalls,
   defaultForNewStages,
+  inputsOnStage,
   INTERRUPTED_CALL,
   isManual,
   isStale,
@@ -269,8 +270,10 @@ export function pipelineRoutes(app: Hono<{ Bindings: Env }>) {
           ),
       );
     });
-    // What each output was made from, in one statement however many there are (D1's limits, the code review's A3).
-    const links = outputs.flatMap((o: Record<string, unknown>) => ((o.inputIds as string[] | undefined) ?? []).map((input) => ({ item: o.item, type: o.type, input })));
+    // What each output was made from, in one statement however many there are (D1's limits, the code review's A3); none
+    // for a step whose outputs share their stage's inputs, which `stage_inputs` holds (`inputsOnStage`), whatever a
+    // client sends.
+    const links = inputsOnStage(found.stage.step) ? [] : outputs.flatMap((o: Record<string, unknown>) => ((o.inputIds as string[] | undefined) ?? []).map((input) => ({ item: o.item, type: o.type, input })));
     if (links.length > 0) statements.push(outputInputsOf(db, sid, links));
     statements.push(
       wip

@@ -63,7 +63,8 @@ export async function runReview(run: StageRun): Promise<void> {
   // The issues before a system's call: the reviewed ones with the earlier calls' entries applied, in score order.
   const issuesBefore = (n: number) => reviewedIssues(baseIssues, [...calls.values()].filter((c) => c.system < n), false);
 
-  // What it reads, as a further review carried through a re-run is compared by (steps.ts).
+  // What it reads, as a further review carried through a re-run is compared by (steps.ts): recorded on the stage only,
+  // since every output reads all of it (the Worker's `inputsOnStage`).
   const inputIds = reviewInputIds(inputs.sources);
 
   await runPlan(run, {
@@ -138,7 +139,7 @@ export async function runReview(run: StageRun): Promise<void> {
         // retry, and the cache finds them.
         calls.set(s.number, normalized(result) as StoredReview);
         const contentSha256 = await putJson(result);
-        return { contentSha256, inputIds, callId: answer.callId };
+        return { contentSha256, callId: answer.callId };
       },
     })),
   });

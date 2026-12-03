@@ -46,6 +46,19 @@ export function isLlm(step: string): boolean {
   return (LLM_STEPS as readonly string[]).includes(step);
 }
 
+// The steps whose outputs record no inputs of their own (docs/database.md, "What a stage read"): every output of one
+// reads the whole score, the same list as its stage, so what it read is recorded once, in `stage_inputs`. Recording it
+// per output too would cost a row for every system in every output, so many rows that one long score used up D1's free
+// writes for a day (the owner, 2026-12-03).
+export const INPUTS_ON_STAGE = ["review", "apply_review"] as const;
+
+export function inputsOnStage(step: string): boolean {
+  return (INPUTS_ON_STAGE as readonly string[]).includes(step);
+}
+
+// The same, as SQL: whether the step in `column` is one of them.
+export const inputsOnStageSql = (column: string) => `${column} IN (${INPUTS_ON_STAGE.map((s) => `'${s}'`).join(", ")})`;
+
 // A stage's config with another model config, everything else in it as it was.
 export function withModelConfig(configJson: string | null, modelConfigId: string): string {
   return JSON.stringify({ ...(configJson === null ? {} : (JSON.parse(configJson) as Record<string, unknown>)), modelConfigId });
