@@ -461,6 +461,11 @@ A redesign of `layout` (`docs/stages/layout.md`), discussed with the project own
 - **Phase 2,** run on systems 1, 2, 6 and 12 (the two `fix_layout` fixed, the indented first one, the last one): all satisfied after 2 or 3 rounds, and almost perfect, as judged by the project owner. System 2's high notes and system 6's fermata were inside their boxes, which were tight to within a few pixels at 300 dpi. The bar lines were within about 0.002 of the printed ones, except system 6's last inner bar line, off by 0.007 (which led to "the bar line inside the band" above).
 - **Open:** system 1's box included the movement's title, "Prélude.", above the staff, because the prompt asks for tempo marks to be included. The prompt has to say which headings belong to a system.
 
+**A second experiment** (2026-12-04, Kinderscenen p. 6, "Hasche-Mann": 5 piano systems on a yellowed colour scan with decorative borders; the same setup, with the visible conditions, crops reaching 0.01 of the page's height past the neighbours' lines, and the prompt saying titles don't belong to a system). Not deskewed first, which a real run would do. The project owner judged it as working well:
+- **Phase 1:** 2 rounds, all 5 lines right.
+- **Phase 2:** systems 2–5 satisfied after 2 or 3 rounds. System 1 wasn't satisfied after 3 rounds: it kept raising its top edge towards the M.M. mark and flagged it for a person, asking whether it should include it but not the title. The M.M. above system 1 and a stem above system 3 were left just outside their boxes. That is harmless: `extract`'s crops' margins take them in, and `analyze` reads tempo marks from the whole page.
+- **Bar lines are the hardest part:** often a little off, but in both experiments never by enough that a stretch crop (with its margins of half a neighbouring stretch) would miss anything.
+
 **Considered and dropped (2026-12-04):**
 - `skew_analysis`'s staves as a check or as hints for the model: not reliable enough. On Kinderscenen p5 two staves were missed (too little of the page's width is music), on the Consolations p5 five (the page's angle drifts from −1.05° at the top to −0.50° at the bottom).
 - A stage for each page's content window.
