@@ -65,6 +65,7 @@ The tasks below, in the file's order.
 - [Hint at similar configs the app still supports](#hint-at-similar-configs-the-app-still-supports)
 - [Key LLM requests by the model rather than the provider](#key-llm-requests-by-the-model-rather-than-the-provider)
 - [Verify the prompt and schema of `layout`](#verify-the-prompt-and-schema-of-layout)
+- [Layout in two phases](#layout-in-two-phases)
 - [Verify the prompts and schemas of `analyze`](#verify-the-prompts-and-schemas-of-analyze)
 - [Verify the prompt and schema of `extract`](#verify-the-prompt-and-schema-of-extract)
 - [Verify the prompt and schema of `review`](#verify-the-prompt-and-schema-of-review)
@@ -417,6 +418,50 @@ Today the request key and the stage key include the model config's provider (§5
 `#owner` `#next-release`
 
 `packages/prompts/src/layout.ts`: the texts, the rounds, what counts as a bar line and what a box must hold, before the first real runs.
+
+### Layout in two phases
+`#next` `#experiment` `#decision`
+
+A redesign of `layout` (`docs/stages/layout.md`), discussed with the project owner on 2026-12-03 and 2026-12-04. It is to be tried as an experiment first, then built if it does better.
+
+**Why.** In the Cello Suite's fixture (one page, Opus 5.5), `fix_layout` changed only two box tops. System 2's top cut through high notes in measure 7, and system 6's cut off a fermata and the tops of slurs. The crops' margins would have saved system 2 but not system 6. The model said `satisfied: true` with no note, so these were confident mistakes. What went wrong:
+- the first round's y positions drifted further down the page system by system (system 12 off by almost 0.09);
+- the boxes followed each system's typical height and missed isolated peaks;
+- a thin line across noteheads above a staff looks like a ledger line, so the check round didn't see the cuts;
+- the check judged every edge of 12 boxes at once on a downscaled page.
+
+**The idea.** Two phases. The whole page only for what needs the whole page (how many systems, in what order, roughly where), and the fine work on crops of each system at near full resolution.
+
+**Phase 1, whole pages: one line per system.**
+- The model gives, for each system, one y coordinate: a horizontal line at the vertical middle of the system's staves. It also says whether the page is severely skewed. No boxes, no bar lines.
+- Good enough means exactly one line per system, and at least 2 staff lines of the system above it and 2 below. The number and the order of the systems can't be fixed in phase 2, so they must be right here.
+- A ruler on each side of the page, from 0 to 1 in the page's own fractions, with ticks every 0.01 and labels every 0.05 or 0.1. It makes the page wider, but phase 1 uses only y. Reading a labelled tick is easier than estimating a fraction of a page, so fewer rounds should be needed.
+- Up to 3 rounds, as today (`LAYOUT_ROUNDS`); at least 2, since the first answer always needs its check.
+- The output is much shorter and the task much easier than today's.
+
+**Phase 2, per system: the tight box and the bar lines.**
+- The crop for system n (counting the page's systems) runs the full width of the page. Vertically, from phase 1's line of system n − 1 (or the page's top, for the first system) to the line of system n + 1 (or the page's bottom, for the last). Anything of system n lies between its neighbours' staves, so the crop holds all of it, with the neighbours' halves beside it.
+- The model gives the box (all 4 sides) and every bar line inside it, in the crop's fractions, converted to the page's by code.
+- Rulers on both axes. Up to 3 rounds, at least 2.
+- **Rules for the box, in priority order:** (a) every element of this system is inside the box; (b) the box is tight around them; (c) the box holds nothing of the neighbouring systems, as far as (a) and (b) allow. A neighbour's element inside the box is a reason to look again, since usually the edge is in the wrong place. But it isn't wrong in itself: systems may overlap where their symbols interleave.
+- Code can flag systems whose left or right edge is far from the page's others (not an indented first system), since each system is judged alone.
+- **Cost:** up to 3 calls per system instead of 3 per page, roughly $0.02–0.08 per system with Opus 5.5 (from the fixture's token counts). Quality first; savings are looked at after.
+
+**The drawing, the same in both phases.**
+- Every drawn line is a thick band, laid over the page by **multiply** (`page × colour`), not alpha blending. Paper takes the colour, while ink stays black and keeps its contrast: a printed bar line stays a black line inside the band, and a notehead cut by a band's edge is black on both sides of the edge. Alpha blending would turn the ink under the band towards the colour, hiding exactly what is to be judged.
+- **The band's middle is at the coordinate** the model gave, for every kind of line.
+- **Phase 1** continues its lines into the rulers on both sides. **Phase 2** doesn't continue its lines across the crop: edges and bar lines extended through the neighbours' music would confuse what is inside the box. Instead, each line gets a short stub of the same band on the ruler at its coordinate, in the same order as the lines.
+- **How the prompt asks to read the bands:** phase 1's lines and the bar lines stand for the line along their middle. For a box, the system's content goes tightly inside the frame, inside the bands' inner edges. Code then moves each edge inward by half the band's thickness (in fractions, per axis), so the stored box is tight around the content, and the crops' margins stay entirely code's. A tight box matters: it decides which system an issue belongs to, and in many scores neighbouring systems nearly touch. The experiment checks that the outermost ink of each system ends up inside the final box; if the model aims the band's middle at the content instead, this rule cuts half a band off.
+- **Thickness:** proportional to the long edge of the image sent, not fixed pixels. First guesses: about 0.4% in phase 1 (8–10 px on a page of about 2500 px, a bit under a staff space) and about 0.25% in phase 2 (about 6 px, a third of a staff space). To be settled in the experiment.
+- **The colour is a config option of the stage.** The default is a light magenta, about (255, 130, 255). Colour scans are sent in colour (`docs/images.md` §8.1), and no single colour is safe on every one (Kinderscenen: yellowed paper, blue borders). Its info text says to pick a light colour that doesn't appear on the pages: it must stand out from everything printed, and a light colour keeps the ink under it readable. Part of the stage's config, so a change runs the stage again.
+- **The artifact "Layout" uses the same drawing,** so the user sees what the model saw, and can tell when the colour is the problem. `fix_layout`'s editor keeps its own colours, selection and handles.
+
+**Considered and dropped (2026-12-04):**
+- `skew_analysis`'s staves as a check or as hints for the model: not reliable enough. On Kinderscenen p5 two staves were missed (too little of the page's width is music), on the Consolations p5 five (the page's angle drifts from −1.05° at the top to −0.50° at the bottom).
+- A stage for each page's content window.
+- Separate colour channels for page and drawing: vision encoders mix the channels in their first layer.
+- Sending the page twice, with and without drawings.
+- Dimming outside the box (it doesn't work for bar lines), and markers outside the box instead of lines.
 
 ### Verify the prompts and schemas of `analyze`
 `#owner` `#next-release`
