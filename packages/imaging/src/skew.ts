@@ -4,11 +4,14 @@
 import { roundTo } from "@score3ly/core";
 import { cosDeg, grayToRgba, luminance, type RgbaImage, sinDeg, tanDeg } from "./image.ts";
 import { paperColor, rotate } from "./rotate.ts";
-import { findStaves, measureLine, spread } from "./staves.ts";
+import { type StaffThresholds, findStaves, measureLine, spread } from "./staves.ts";
+
+export type { StaffThresholds };
 
 export type SkewOptions = {
   maxAngle?: number; // degrees searched either way; default 5
   margin?: number; // fraction of each side ignored, where scanner borders and page edges are; default 0.04
+  staves?: StaffThresholds; // the staves' thresholds (findStaves); the defaults are the app's
 };
 
 export type Skew = {
@@ -63,11 +66,12 @@ export function findSkew(image: RgbaImage, options: SkewOptions = {}): Skew {
   const maxAngle = options.maxAngle ?? 5;
   const margin = options.margin ?? 0.04;
   const work = shrinkForWork(image);
-  const first = measure(work, maxAngle, margin);
+  const thresholds = options.staves ?? {};
+  const first = measure(work, maxAngle, margin, thresholds);
   if (first.atLimit || Math.abs(first.angle) <= TWO_PASS_ABOVE) return first;
 
   const straight = rotateGray(work, -first.angle);
-  const second = measure(straight, TWO_PASS_ABOVE, margin);
+  const second = measure(straight, TWO_PASS_ABOVE, margin, thresholds);
   const { width, height } = work;
   const cx = width / 2;
   const cy = height / 2;
@@ -109,7 +113,7 @@ function rotateGray(gray: Gray, degrees: number): Gray {
 }
 
 // One pass over the working image: the angle within ±maxAngle, the staves and the lines at that angle.
-function measure(work: Gray, maxAngle: number, margin: number): Skew {
+function measure(work: Gray, maxAngle: number, margin: number, thresholds: StaffThresholds): Skew {
   const response = lineResponse(work);
   // A line drops by width × tan(angle) across a strip; strips narrow enough to keep that under about 3.5 pixels
   // over the whole range, and never fewer than 48.
@@ -153,7 +157,7 @@ function measure(work: Gray, maxAngle: number, margin: number): Skew {
   const confidence = fineBest.value > 0 ? Math.max(0, Math.min(1, 1 - median / fineBest.value)) : 0;
 
   const atLimit = Math.abs(angle) > maxAngle - 0.1;
-  const { staves: found, strength } = findStaves(strips, angle);
+  const { staves: found, strength } = findStaves(strips, angle, thresholds);
   return {
     angle: Math.round(angle * 1000) / 1000,
     confidence: Math.round(confidence * 1000) / 1000,

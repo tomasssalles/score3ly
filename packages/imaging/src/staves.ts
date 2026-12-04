@@ -13,6 +13,11 @@ const LINE_STRENGTH_MIN = 0.02;
 const LINE_STRENGTH_MAX = 0.08;
 const LINE_COVERAGE = 0.3; // share of the strips a row must cross to be a line
 const STAFF_COVERAGE = 0.4; // share of the strips all five lines of a staff must cross together
+// Other thresholds than the defaults, for experiments (scripts/staves.ts); the app uses the defaults. `line` and
+// `staff` replace LINE_COVERAGE and STAFF_COVERAGE; `maxSpacing` the largest spacing of a staff's lines, as a share of
+// the image's height (1.5%: a strip cut from a page needs the page's).
+export type StaffThresholds = { line?: number; staff?: number; maxSpacing?: number };
+
 const SPACING_TOLERANCE = 0.15; // how unevenly a staff's lines may be spaced, as a share of the spacing
 const SPACING_AGREEMENT = 0.25; // how far a staff's spacing may be from the page's typical one, as a share
 
@@ -28,7 +33,13 @@ const SPACING_AGREEMENT = 0.25; // how far a staff's spacing may be from the pag
 // 3. The staves of a page share one spacing (give or take): staves with another spacing are dropped.
 // Also the page's `strength`: per pixel, the mean line response at which a row counts as crossing a strip, which
 // measureLine uses too.
-export function findStaves(strips: Strips, angle: number): { staves: { top: number; bottom: number }[]; strength: number } {
+export function findStaves(
+  strips: Strips,
+  angle: number,
+  thresholds: StaffThresholds = {},
+): { staves: { top: number; bottom: number }[]; strength: number } {
+  const lineCoverage = thresholds.line ?? LINE_COVERAGE;
+  const staffCoverage = thresholds.staff ?? STAFF_COVERAGE;
   const { profiles, offsets, widths, height } = strips;
   const tan = tanDeg(angle);
   const shifts = offsets.map((offset) => Math.round(offset * tan));
@@ -57,10 +68,10 @@ export function findStaves(strips: Strips, angle: number): { staves: { top: numb
   // Runs of rows crossing enough strips are lines; each line's position is its run's weighted center.
   const lines: number[] = [];
   for (let y = 0; y < height; y++) {
-    if (coverage[y] < LINE_COVERAGE) continue;
+    if (coverage[y] < lineCoverage) continue;
     let weight = 0;
     let sum = 0;
-    while (y < height && coverage[y] >= LINE_COVERAGE) {
+    while (y < height && coverage[y] >= lineCoverage) {
       weight += coverage[y];
       sum += coverage[y] * y;
       y++;
@@ -77,7 +88,7 @@ export function findStaves(strips: Strips, angle: number): { staves: { top: numb
 
   // Five lines with even spacing. Spacings below 3 pixels are noise; above 1.5% of the page, not a staff.
   const minSpacing = 3;
-  const maxSpacing = height * 0.015;
+  const maxSpacing = height * (thresholds.maxSpacing ?? 0.015);
   const near = (target: number, from: number, tolerance: number) => {
     for (let k = from; k < lines.length && lines[k] <= target + tolerance; k++) {
       if (Math.abs(lines[k] - target) <= tolerance) return k;
@@ -98,7 +109,7 @@ export function findStaves(strips: Strips, angle: number): { staves: { top: numb
         const k = near(lines[i] + n * spacing, members[n - 1] + 1, tolerance);
         if (k >= 0) members.push(k);
       }
-      if (members.length === 5 && together(members.map((m) => lines[m])) >= STAFF_COVERAGE) last = members[4];
+      if (members.length === 5 && together(members.map((m) => lines[m])) >= staffCoverage) last = members[4];
     }
     if (last < 0) {
       i++;
