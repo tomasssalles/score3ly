@@ -770,6 +770,13 @@ If extraction turns out painfully slow: faint labelled lines for the staff lines
 - **Proposed shape, to avoid both** (not decided): **a ruler beside the music, never over it.** A narrow white strip added to the left of each stretch crop (stretch crops are short, so the music is never far from it), with a tick at each line and space of each staff, continuing a few ledger positions above and below, labelled by position (lines 1–5 and the spaces, or the pitch names for the clef in effect), not drawn on the ink, so grayscale is enough. The model sees the staff lines run into the ruler, so a ruler that doesn't match them is visible as such.
 - **Detection is partly there:** `skew_analysis` finds the staves' lines (`findSkew`, `docs/stages/pages.md`); a ruler needs each staff's five lines measured locally at the stretch's left edge (scanned lines curve), and is drawn only where five evenly spaced lines are found clearly, else that staff gets none.
 - **Experiment before building:** take systems where Opus misread a pitch, add rulers to their crops (a script, or by hand), and compare its answers with and without, in a chat as in the manual run (§13).
+- **Staves confirmed by the model** (discussed 2026-12-04, the project owner): if `layout` comes to know every staff precisely, with each staff confirmed by the model ("Layout in two phases", "the model and code cooperating"), the main objection above mostly goes away. The guides would then be drawn from those staves, not from a detection of their own.
+- **Variants to try** (2026-12-04), none decided:
+  - **The ruler beside the music** (above). Labelled by position (line 1–5, space 1–4, ledger positions above and below) rather than pitch names: the position doesn't depend on the clef, which code only learns from the model's reading. Its ledger ticks cover notes far above or below the staff.
+  - **A faint tint on alternate spaces** of each staff, laid over by multiply so the ink stays black, so that "which line or space" is counted by colour rather than by following a thin line across the crop. The project owner's favourite, but it helps little for notes far above or below the staff.
+  - **The tint continued a few ledger positions beyond the staff,** fainter. It covers more of the music.
+  - **The ruler and the tint together:** they don't exclude each other, and each covers the other's weak spot.
+- **The experiment then compares four versions of the same crops** (none, the tint, the ruler, both), on systems where the model misread pitches, notes with ledger lines in particular. It counts the readings that become wrong as well as those that become right, in case the guides confuse the model where it was right before.
 
 ### Sort the statistics' project lists by name
 `#optional`
