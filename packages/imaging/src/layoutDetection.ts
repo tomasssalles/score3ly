@@ -1,9 +1,12 @@
 // What code detects for `layout@2` (docs/tasks.md, "Layout in two phases"): suggestions the model judges, never
 // decisions. Phase 1 starts from the staves of a page (findPageStaves) and searches again near a position the model
-// gives (findStaffNear); phase 2 cuts each system's strip, straightened by its own staves (cutSystem), proposes its box
-// and bar-line candidates (proposeSystem), and moves the model's positions onto the printed strokes (snapBarLine,
-// snapRightEdge). Every page given is already straightened as `skew_analysis`'s lines decide (deskewAngle). Our own
-// pixels (docs/images.md §8.2): no canvas.
+// gives (findStaffNear), both on the page as rasterized, never rotated, their results moved onto the straightened page
+// (straightenStaff); phase 2 cuts each system's strip from the straightened page (cutSystem), and, reading the ink of
+// the page as rasterized again (systemInk), proposes its box and bar-line candidates (proposeSystem) and moves the
+// model's positions onto the printed strokes (snapBarLine, snapRightEdge). All detection on ink runs on the page as
+// rasterized, never rotated, following the staves' own angle there; every position it gives is in one frame, the page
+// straightened as `skew_analysis`'s lines decide (deskewAngle), nothing being rotated beyond that one angle per page.
+// Our own pixels (docs/images.md §8.2): no canvas.
 //
 // Ported from the experiments' throwaway scripts (packages/imaging/scripts/staves.ts and layout-experiment/
 // cooperation/: seeded.ts, prep2.py, apply2.py), with their parameters as the defaults; they are to be tuned with the
@@ -12,7 +15,6 @@
 import { type Box, roundTo } from "@score3ly/core";
 import { crop, pixelRect } from "./crop.ts";
 import { cosDeg, luminance, type RgbaImage, sinDeg, tanDeg } from "./image.ts";
-import { paperColor, rotateRegion } from "./rotate.ts";
 import { type SkewLine, findSkew } from "./skew.ts";
 
 // The version of the detection: part of `layout@2`'s requests through what it draws. Raise it whenever a result changes.
@@ -215,22 +217,23 @@ export function isInk(ink: InkMap, x: number, y: number): boolean {
 // ---------------------------------------------------------------------------------------------------------------------
 // Phase 2: a system's strip and code's proposal.
 
-// A system's strip: the full width of the page, from the system above's lower staff to the system below's upper staff
-// (or the page's edge), plus a margin, straightened about the system's middle by its staves' mean angle. Positions in
-// it are fractions of the strip.
+// A system's strip, the image the model sees: cut from the straightened page (the page `layout` shows, deskewed by its
+// one angle), the full width, from the system above's lower staff to the system below's upper staff (or the page's
+// edge), plus a margin. Nothing is rotated further (decided 2026-12-05, the project owner). Its rows are the
+// straightened page's from `y`, its columns the page's.
 export type SystemStrip = {
   image: RgbaImage;
-  top: number; // the strip's top and bottom, as fractions of the page's height (at x = 0.5, before straightening)
+  y: number; // the strip's first row on the straightened page, in pixels
+  top: number; // the strip's top and bottom, as fractions of the page's height
   bottom: number;
-  angle: number; // the angle the strip was straightened by (degrees, as findSkew's)
-  center: number; // the row it was turned about, at x = 0.5, as a fraction of the page's height
-  staves: { top: number; bottom: number }[]; // the system's staves, top and bottom lines, in the strip
-  above: number | null; // the neighbouring staves' centres in the strip (null at the page's edge)
-  below: number | null;
+  staves: PageStaff[]; // the system's staves, on the straightened page
+  above: PageStaff | null; // the neighbouring staves (null at the page's edge)
+  below: PageStaff | null;
 };
 
 export const STRIP_MARGIN = 0.01;
 
+// `page` is the straightened page, and the staves are on it (straightenStaff, for staves found unrotated).
 export function cutSystem(
   page: RgbaImage,
   system: PageStaff[],
@@ -240,61 +243,107 @@ export function cutSystem(
 ): SystemStrip {
   if (system.length === 0) throw new Error("A system needs at least one staff.");
   const margin = options.margin ?? STRIP_MARGIN;
-  const { width: W, height: H } = page;
-  const staves = [...system].sort((a, b) => a.center - b.center);
-  const angle = staves.reduce((sum, s) => sum + s.angle, 0) / staves.length;
-  const center = staves.reduce((sum, s) => sum + s.center, 0) / staves.length;
-  const top = Math.max(0, above ? above.center - margin : 0);
-  const bottom = Math.min(1, below ? below.center + margin : 1);
-  const y0 = Math.floor(top * H);
-  const y1 = Math.ceil(bottom * H);
-  const h = y1 - y0;
-  // Rows of the page (fractions) to rows of the strip (fractions): rows at x = 0.5 stay where they are.
-  const row = (f: number) => (f * H - y0) / h;
-  const image = rotateRegion(page, -angle, { x: (W - 1) / 2, y: center * H - 0.5 }, { x: 0, y: y0, width: W, height: h }, paperColor(page));
+  const box = { left: 0, right: 1, top: Math.max(0, above ? above.center - margin : 0), bottom: Math.min(1, below ? below.center + margin : 1) };
+  const image = crop(page, box);
+  const y = pixelRect(box, page.width, page.height).y;
   return {
     image,
-    top: round(y0 / H),
-    bottom: round(y1 / H),
-    angle: roundTo(angle, 3),
-    center: round(center),
-    staves: staves.map((s) => ({ top: row(s.center - s.height / 2), bottom: row(s.center + s.height / 2) })),
-    above: above ? row(above.center) : null,
-    below: below ? row(below.center) : null,
+    y,
+    top: round(y / page.height),
+    bottom: round((y + image.height) / page.height),
+    staves: [...system].sort((a, b) => a.center - b.center),
+    above,
+    below,
   };
 }
 
-// What the proposal and the snapping read of a strip: its ink, the rows of its staff lines, and per column the share
-// of each staff's rows, from its top line to its bottom line, that are ink (give or take a column: a stroke may be a
-// pixel off vertical), the least of the staves'. Per staff, not over the whole system as in the experiment: many
-// editions (Für Elise's first edition) draw bar lines through each staff but not between the staves.
+// What the proposal and the snapping read, from the page as rasterized, never rotated (rotation blurs thin, faint
+// strokes, bar lines as much as staff lines): the ink of the page's rows around the system, where its staff lines run
+// (along the staves' own angle on that page), and per column the share of each staff's rows, from its top line to its
+// bottom line, that are ink along a stroke at right angles to the staves (give or take a column), the least of the
+// staves'. A bar line is perpendicular to its staves, not upright in the image wherever the staves lean. Per staff,
+// not over the whole system as in the experiment: many editions (Für Elise's first edition) draw bar lines through
+// each staff but not between the staves. Rows and columns are pixels of `ink` (the page's columns, its rows from
+// `y`); a stroke "at x" crosses the system's middle at column x. `toStrip` and `fromStrip` move a point between them
+// and the strip's pixels, through the page's straightening.
 export type SystemInk = {
   ink: InkMap;
-  span: [number, number]; // rows: the top staff's top line, the bottom staff's bottom line
-  lineRows: number[]; // every staff line's row
+  y: number; // the first row of `ink` on the page as rasterized
   staffHeight: number; // pixels, the staves' mean
   coverage: Float64Array; // per column: the least of the staves' shares
+  lineRows: (x: number) => number[]; // every staff line's row at column x
+  outer: (x: number) => [number, number]; // the top staff's top line and the bottom staff's bottom line at column x
+  middle: (x: number) => number; // the system's middle row at column x
+  column: (x: number, y: number) => number; // the column of the stroke at x, at row y
+  above: number | null; // the rows of the neighbouring staves' centres at the page's middle column
+  below: number | null;
+  toStrip: (x: number, y: number) => [number, number];
+  fromStrip: (x: number, y: number) => [number, number];
+  strip: { width: number; height: number };
 };
 
-export function systemInk(strip: SystemStrip, darker = INK_DARKER): SystemInk {
-  const ink = inkMap(strip.image, darker);
-  const h = strip.image.height;
-  const lineRows: number[] = [];
-  for (const s of strip.staves) for (let k = 0; k < 5; k++) lineRows.push(Math.round((s.top + ((s.bottom - s.top) * k) / 4) * h));
-  const staffHeight = (strip.staves.reduce((sum, s) => sum + (s.bottom - s.top), 0) / strip.staves.length) * h;
-  const span: [number, number] = [Math.max(0, lineRows[0]), Math.min(h - 1, lineRows[lineRows.length - 1])];
-  const coverage = new Float64Array(ink.width);
-  const staves = strip.staves.map((s) => [Math.max(0, Math.round(s.top * h)), Math.min(h - 1, Math.round(s.bottom * h))]);
-  for (let x = 0; x < ink.width; x++) {
+// `page` is the page as rasterized; `angle` what it was straightened by (deskew's; null: not straightened); `strip`
+// cut from the straightened page.
+export function systemInk(page: RgbaImage, angle: number | null, strip: SystemStrip, darker = INK_DARKER): SystemInk {
+  const { width: W, height: H } = page;
+  const a = angle ?? 0;
+  const unrotated = (s: PageStaff) => (a === 0 ? s : straightenStaff(s, -a, W, H));
+  // The page's rows the strip covers, wherever the straightening moved them.
+  const corners = [0, W - 1].flatMap((x) => [strip.y, strip.y + strip.image.height].map((y) => unstraightenPoint(x, y, a, W, H)[1]));
+  const y0 = Math.max(0, Math.floor(Math.min(...corners)) - 2);
+  const y1 = Math.min(H, Math.ceil(Math.max(...corners)) + 2);
+  const ink = inkMap(crop(page, { left: 0, right: 1, top: y0 / H, bottom: y1 / H }), darker);
+  const regionY = pixelRect({ left: 0, right: 1, top: y0 / H, bottom: y1 / H }, W, H).y;
+  const h = ink.height;
+  const cx = (W - 1) / 2;
+  const staves = strip.staves.map(unrotated).map((s) => {
+    const center = s.center * H - 0.5 - regionY;
+    return { top: center - (s.height * H) / 2, bottom: center + (s.height * H) / 2, slope: tanDeg(s.angle) };
+  });
+  const slope = staves.reduce((sum, s) => sum + s.slope, 0) / staves.length;
+  const at = (s: (typeof staves)[number], f: number, x: number) => s.top + (s.bottom - s.top) * f + (x - cx) * s.slope;
+  const lineRows = (x: number) => staves.flatMap((s) => [0, 1, 2, 3, 4].map((k) => Math.round(at(s, k / 4, x))));
+  const outer = (x: number): [number, number] => [Math.round(at(staves[0], 0, x)), Math.round(at(staves[staves.length - 1], 1, x))];
+  const middle = (x: number) => (at(staves[0], 0, x) + at(staves[staves.length - 1], 1, x)) / 2;
+  const column = (x: number, y: number) => Math.round(x - (y - middle(x)) * slope);
+  const staffHeight = staves.reduce((sum, s) => sum + (s.bottom - s.top), 0) / staves.length;
+  const coverage = new Float64Array(W);
+  for (let x = 0; x < W; x++) {
     let least = 1;
-    for (const [y0, y1] of staves) {
+    for (const s of staves) {
+      const top = Math.max(0, Math.round(at(s, 0, x)));
+      const bottom = Math.min(h - 1, Math.round(at(s, 1, x)));
       let n = 0;
-      for (let y = y0; y <= y1; y++) if (isInk(ink, x - 1, y) || isInk(ink, x, y) || isInk(ink, x + 1, y)) n++;
-      least = Math.min(least, n / (y1 - y0 + 1));
+      for (let y = top; y <= bottom; y++) {
+        const c = column(x, y);
+        if (isInk(ink, c - 1, y) || isInk(ink, c, y) || isInk(ink, c + 1, y)) n++;
+      }
+      least = Math.min(least, n / Math.max(1, bottom - top + 1));
     }
     coverage[x] = least;
   }
-  return { ink, span, lineRows, staffHeight, coverage };
+  const row = (s: PageStaff | null) => (s ? unrotated(s).center * H - 0.5 - regionY : null);
+  return {
+    ink,
+    y: regionY,
+    staffHeight,
+    coverage,
+    lineRows,
+    outer,
+    middle,
+    column,
+    above: row(strip.above),
+    below: row(strip.below),
+    toStrip: (x, y) => {
+      const [sx, sy] = straightenPoint(x, y + regionY, a, W, H);
+      return [sx, sy - strip.y];
+    },
+    fromStrip: (x, y) => {
+      const [ux, uy] = unstraightenPoint(x, y + strip.y, a, W, H);
+      return [ux, uy - regionY];
+    },
+    strip: { width: strip.image.width, height: strip.image.height },
+  };
 }
 
 export type ProposalOptions = {
@@ -309,7 +358,8 @@ export type ProposalOptions = {
 
 export const PROPOSAL_DEFAULTS = { darker: INK_DARKER, spanning: 0.9, gap: 0.7, follow: 0.5, protrude: 0.15, reach: 2.5 };
 
-// Code's proposal for a system, in the strip's fractions. `start` and `end` say what the box's left and right edges
+// Code's proposal for a system, in the strip's fractions (bar lines and the left and right edges where they cross the
+// system's middle). `start` and `end` say what the box's left and right edges
 // came from: a stroke through the system's staves (the line joining the staves at the start, the final bar line), the staff
 // lines followed to their end (no such stroke, e.g. a single staff that starts without one, or a system ending in the
 // middle of a measure), or neither (no staff lines found: the strip's width).
@@ -328,6 +378,8 @@ export type SystemProposal = {
 // - The first stroke starts the system only if staff lines lie to its right, the last ends it only if they lie to its
 //   left (linesBeside) (else they are dropped: a decorative border, a stray stroke). Where staff lines continue beyond the first or
 //   last stroke, the system doesn't start or end there: the lines are followed to their end.
+// - Everything is read on the page as rasterized and follows the staves' angle there (SystemInk): strokes at right
+//   angles to them, the box's top and bottom along them; the results are moved into the strip.
 // - Left: from the start through the ink spanning the system to its left (the brace), gaps of up to 3 columns.
 // - Right: the final stroke's right side (walking through its ink at the system's middle rows).
 // - Top and bottom: rows with ink between left and right, outwards from the staves, until a blank gap of `gap` staff
@@ -337,10 +389,9 @@ export type SystemProposal = {
 //   on past the top staff's top line or the bottom staff's bottom line (by `protrude` staff heights, in a column of
 //   the stroke): a bar line ends at the outer lines, a stem through a whole staff goes on to its notehead or flag.
 //   New, not in the experiment: single staves (the cello) had a candidate on almost every long stem.
-export function proposeSystem(strip: SystemStrip, options: ProposalOptions = {}, given?: SystemInk): SystemProposal {
+export function proposeSystem(si: SystemInk, options: ProposalOptions = {}): SystemProposal {
   const o = { ...PROPOSAL_DEFAULTS, ...options };
-  const si = given ?? systemInk(strip, o.darker);
-  const { ink, span, staffHeight: sh, coverage } = si;
+  const { ink, staffHeight: sh, coverage } = si;
   const { width: w, height: h } = ink;
 
   const groups: number[][] = [];
@@ -352,7 +403,6 @@ export function proposeSystem(strip: SystemStrip, options: ProposalOptions = {},
     if (last && x - last[last.length - 1] <= 0.4 * sh) last.push(x);
     else groups.push([x]);
   }
-  const strokes = groups.map((g) => ({ left: g[0] / w, right: (g[g.length - 1] + 1) / w }));
 
   const sides = groups.slice();
   while (sides.length > 1 && !linesBeside(si, sides[0][sides[0].length - 1], 1)) sides.shift();
@@ -397,31 +447,53 @@ export function proposeSystem(strip: SystemStrip, options: ProposalOptions = {},
     }
   }
 
-  const rowInk = (y: number) => {
-    for (let x = leftPx; x < rightPx; x++) if (isInk(ink, x, y)) return true;
-    return false;
-  };
+  // Top and bottom: outwards from the outer lines, following the staves' lean, a row at a time.
   const blank = Math.round(o.gap * sh);
   const far = Math.round(o.reach * sh);
-  const stopTop = Math.max(span[0] - far, strip.above === null ? 0 : Math.round((strip.above * h + span[0]) / 2));
-  const stopBottom = Math.min(span[1] + far, strip.below === null ? h - 1 : Math.round((strip.below * h + span[1]) / 2));
-  let topPx = span[0];
-  for (let y = span[0] - 1, gap = 0; y >= stopTop && gap < blank; y--) {
-    if (rowInk(y)) [topPx, gap] = [y, 0];
-    else gap++;
-  }
-  let bottomPx = span[1];
-  for (let y = span[1] + 1, gap = 0; y <= stopBottom && gap < blank; y++) {
-    if (rowInk(y)) [bottomPx, gap] = [y, 0];
-    else gap++;
-  }
+  const mid = w >> 1;
+  const [outerTop, outerBottom] = si.outer(mid);
+  const upTo = Math.min(far, si.above === null ? Infinity : (outerTop - si.above) / 2);
+  const downTo = Math.min(far, si.below === null ? Infinity : (si.below - outerBottom) / 2);
+  // Ink with at least 3 of its 8 neighbours ink too: specks and the faint show-through of the other side of the leaf
+  // don't extend the box (the first version's rotation blurred them away; the ink here is the page's own pixels).
+  const solid = (x: number, y: number) => {
+    if (!isInk(ink, x, y)) return false;
+    let n = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && isInk(ink, x + dx, y + dy)) n++;
+    return n >= 3;
+  };
+  // The extreme row reached, in the strip's rows (the straightened page's).
+  const sh2 = si.strip.height;
+  const keep = (extreme: number, x: number, y: number, sign: -1 | 1) => {
+    const sy = si.toStrip(x, y)[1];
+    return sign < 0 ? Math.min(extreme, sy) : Math.max(extreme, sy);
+  };
+  const edge = (sign: -1 | 1, limit: number) => {
+    let extreme = sign < 0 ? Infinity : -Infinity;
+    for (let x = leftPx; x < rightPx; x++) extreme = keep(extreme, x, si.outer(x)[sign < 0 ? 0 : 1], sign);
+    for (let d = 1, gap = 0; d <= limit && gap < blank; d++) {
+      let found = false;
+      for (let x = leftPx; x < rightPx; x++) {
+        const y = si.outer(x)[sign < 0 ? 0 : 1] + sign * d;
+        if (y < 0 || y >= h || !solid(x, y)) continue;
+        found = true;
+        extreme = keep(extreme, x, y, sign);
+      }
+      gap = found ? 0 : gap + 1;
+    }
+    return Math.max(0, Math.min(sh2 - 1, sign < 0 ? Math.floor(extreme) : Math.ceil(extreme)));
+  };
+  const topPx = edge(-1, upTo);
+  const bottomPx = edge(1, downTo);
 
+  // Columns where strokes cross the system's middle, as the strip's fractions.
+  const across = (x: number) => round(si.toStrip(x, si.middle(x))[0] / si.strip.width);
   return {
-    box: { left: round(leftPx / w), right: round(rightPx / w), top: round(topPx / h), bottom: round((bottomPx + 1) / h) },
-    barLines: inner.filter((g) => !protrudes(si, g, o.protrude)).map((g) => round((g[0] + g[g.length - 1] + 1) / 2 / w)),
+    box: { left: across(leftPx), right: across(rightPx), top: round(topPx / sh2), bottom: round((bottomPx + 1) / sh2) },
+    barLines: inner.filter((g) => !protrudes(si, g, o.protrude)).map((g) => across((g[0] + g[g.length - 1] + 1) / 2)),
     start,
     end,
-    strokes: strokes.map((s) => ({ left: round(s.left), right: round(s.right) })),
+    strokes: groups.map((g) => ({ left: across(g[0]), right: across(g[g.length - 1] + 1) })),
   };
 }
 
@@ -429,14 +501,18 @@ export function proposeSystem(strip: SystemStrip, options: ProposalOptions = {},
 // columns reach a column beyond its ink on each side).
 function protrudes(si: SystemInk, group: number[], by: number): boolean {
   const d = Math.max(2, Math.round(by * si.staffHeight));
-  return group.some((x) => isInk(si.ink, x, si.span[0] - d) || isInk(si.ink, x, si.span[1] + d));
+  return group.some((x) => {
+    const [top, bottom] = si.outer(x);
+    return isInk(si.ink, si.column(x, top - d), top - d) || isInk(si.ink, si.column(x, bottom + d), bottom + d);
+  });
 }
 
 // The share of staff-line rows that are ink in column x (each row give or take one).
 function lineShare(si: SystemInk, x: number): number {
   let n = 0;
-  for (const r of si.lineRows) if (isInk(si.ink, x, r - 1) || isInk(si.ink, x, r) || isInk(si.ink, x, r + 1)) n++;
-  return n / si.lineRows.length;
+  const rows = si.lineRows(x);
+  for (const r of rows) if (isInk(si.ink, x, r - 1) || isInk(si.ink, x, r) || isInk(si.ink, x, r + 1)) n++;
+  return n / rows.length;
 }
 
 // Staff lines on one side of x (`sign` 1: right, -1: left): in 30% of the columns from 4 to one staff height + 4 away,
@@ -462,11 +538,11 @@ function followLines(si: SystemInk, x: number, sign: 1 | -1, reach: number): num
 // Left of a start stroke, through the ink spanning the system (the brace): columns with ink on 30% of the rows from
 // the top line to the bottom line, gaps of up to 3 columns.
 function throughBrace(si: SystemInk, start: number): number {
-  const [y0, y1] = si.span;
   let left = start;
   for (let x = start - 1, gap = 0; x >= 0 && gap <= 3; x--) {
+    const [y0, y1] = si.outer(x);
     let n = 0;
-    for (let y = y0; y <= y1; y++) if (isInk(si.ink, x, y)) n++;
+    for (let y = y0; y <= y1; y++) if (isInk(si.ink, si.column(x, y), y)) n++;
     if (n >= 0.3 * (y1 - y0)) [left, gap] = [x, 0];
     else gap++;
   }
@@ -475,7 +551,8 @@ function throughBrace(si: SystemInk, start: number): number {
 
 // The column just right of a stroke's ink, walking right from x at the system's middle rows.
 function rightOfStroke(si: SystemInk, x: number): number {
-  const middle = (si.span[0] + si.span[1]) >> 1;
+  const [top, bottom] = si.outer(x);
+  const middle = (top + bottom) >> 1;
   let right = x + 1;
   const inkAt = (c: number) => {
     for (let y = middle - 3; y <= middle + 3; y++) if (isInk(si.ink, c, y)) return true;
@@ -500,8 +577,8 @@ export const SNAP_DEFAULTS = { distance: 0.01, coverage: 0.6 };
 export function snapBarLine(si: SystemInk, x: number, options: SnapOptions = {}): number | null {
   const o = { ...SNAP_DEFAULTS, ...options };
   const w = si.ink.width;
-  const at = x * w;
-  const skip = (c: number) => (o.exclude ?? []).some((e) => Math.abs(c + 0.5 - e * w) < si.staffHeight / 8);
+  const at = pageColumn(si, x);
+  const skip = (c: number) => (o.exclude ?? []).some((e) => Math.abs(c + 0.5 - pageColumn(si, e)) < si.staffHeight / 8);
   let best = -1;
   for (let c = Math.max(0, Math.round(at - o.distance * w)); c <= Math.min(w - 1, Math.round(at + o.distance * w)); c++) {
     if (o.side && Math.sign(c + 0.5 - at) !== o.side) continue;
@@ -514,7 +591,20 @@ export function snapBarLine(si: SystemInk, x: number, options: SnapOptions = {})
   let b = best;
   while (a > 0 && si.coverage[a - 1] >= o.coverage && si.coverage[a - 1] >= si.coverage[best] - 0.1) a--;
   while (b < w - 1 && si.coverage[b + 1] >= o.coverage && si.coverage[b + 1] >= si.coverage[best] - 0.1) b++;
-  return round((a + b + 1) / 2 / w);
+  return stripFraction(si, (a + b + 1) / 2);
+}
+
+// A position of the strip (a fraction of its width, on the system's middle) as a column of the page as rasterized,
+// and back.
+function pageColumn(si: SystemInk, x: number): number {
+  const sx = x * si.strip.width;
+  let ux = si.fromStrip(sx, si.toStrip(sx, si.middle(sx))[1])[0];
+  ux = si.fromStrip(sx, si.toStrip(ux, si.middle(ux))[1])[0];
+  return ux;
+}
+
+function stripFraction(si: SystemInk, x: number): number {
+  return round(si.toStrip(x, si.middle(x))[0] / si.strip.width);
 }
 
 // A right edge at x moved onto the final bar line's right side: when a stroke covering `spanning` of each staff lies
@@ -524,11 +614,12 @@ export function snapRightEdge(si: SystemInk, x: number, options: { distance?: nu
   const distance = options.distance ?? SNAP_DEFAULTS.distance;
   const spanning = options.spanning ?? PROPOSAL_DEFAULTS.spanning;
   const w = si.ink.width;
+  const at = pageColumn(si, x);
   let last = -1;
-  for (let c = Math.max(0, Math.round((x - distance) * w)); c <= Math.min(w - 1, Math.round((x + distance) * w)); c++) {
+  for (let c = Math.max(0, Math.round(at - distance * w)); c <= Math.min(w - 1, Math.round(at + distance * w)); c++) {
     if (si.coverage[c] >= spanning) last = c;
   }
-  return last < 0 ? null : round(rightOfStroke(si, last) / w);
+  return last < 0 ? null : stripFraction(si, rightOfStroke(si, last));
 }
 
 const round = (fraction: number) => roundTo(fraction, 4);

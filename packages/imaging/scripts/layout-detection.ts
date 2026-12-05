@@ -1,11 +1,13 @@
 // Draws what code detects for `layout@2` (src/layoutDetection.ts; docs/tasks.md, "Layout in two phases"), for the
-// project owner to judge by eye: the staves of each page, and each system's straightened strip with code's proposal.
+// project owner to judge by eye: the staves of each page, and each system's strip with code's proposal.
 // Not used by the app; the drawings the model will see are built later, in the package.
 //
 //   npm run layout-detection -w packages/imaging -- <output folder> <file.pdf>[:<pages>] ... [options]
 //
 // <pages>: "3,5-6", or "last"; all pages when left out. Each page is straightened first as `skew_analysis`'s lines
-// decide (findSkew with the app's settings, then deskewAngle), as `layout` gets it.
+// decide (findSkew with the app's settings, then deskewAngle), as `layout` gets it; every position is on that page.
+// All detection on ink (the staves, the proposals) runs on the page as rasterized, never rotated; the results are
+// moved onto the straightened page, and the strips the model sees are cut from it.
 //
 // Options:
 //   --variant <name>:<key>=<value>,...   a set of parameters, drawn side by side with the others (repeatable;
@@ -16,10 +18,6 @@
 //                                                   the proposal (proposeSystem;
 //                                                   strokes looked for within the music width, when found)
 //                                          join=0.9                                 the grouping into systems (below)
-//                                          raw=1    1: detect on the page as extracted, the staves moved onto the
-//                                                   straightened page (straightenStaff) and each strip cut from the
-//                                                   unrotated page, turned once by the page's and the system's angle;
-//                                                   0: detect on the straightened page, as `layout` gets it
 //   --seed <file name>:<page>:<y>,<y>    seeded searches (findStaffNear, its defaults) at these rows of that page
 //                                        (fractions of its height), drawn in cyan, labelled +1, +2, … (repeatable)
 //
@@ -55,6 +53,7 @@ import {
   type RgbaImage,
   shrinkToFit,
   straightenStaff,
+  systemInk,
   type SystemProposal,
   type SystemStrip,
   tanDeg,
@@ -72,7 +71,7 @@ if (!outArg || pdfArgs.length === 0) {
   process.exit(1);
 }
 
-const DEFAULTS = { strip: 0.2, step: 0.05, line: 0.3, staff: 0.4, margin: 0.01, darker: 35, spanning: 0.9, gap: 0.7, follow: 0.5, protrude: 0.15, reach: 2.5, join: 0.9, raw: 1 };
+const DEFAULTS = { strip: 0.2, step: 0.05, line: 0.3, staff: 0.4, margin: 0.01, darker: 35, spanning: 0.9, gap: 0.7, follow: 0.5, protrude: 0.15, reach: 2.5, join: 0.9 };
 type Params = typeof DEFAULTS;
 type Variant = { name: string; params: Params };
 
@@ -128,27 +127,26 @@ for (const arg of pdfArgs) {
     for (const { name: variant, params } of variants) {
       const dir = join(outDir, variant);
       mkdirSync(dir, { recursive: true });
-      // Detection on `detect`; positions shown on the straightened page.
-      const raw = params.raw === 1 && angle !== null;
-      const detect = raw ? image : page;
-      const shown = (s: PageStaff) => (raw ? straightenStaff(s, angle, image.width, image.height) : s);
-      const { staves: found, music } = findPageStaves(detect, params);
+      // Staves detected on the page as rasterized, never rotated (rotation blurs faint staff lines), and moved onto the
+      // straightened page, where every position lives; a seed (a row of the straightened page) is moved the other way.
+      const shown = (s: PageStaff) => (angle === null ? s : straightenStaff(s, angle, image.width, image.height));
+      const { staves: found, music } = findPageStaves(image, params);
       const seeded = (seeds.get(`${name}:${n}`) ?? []).map((y) => {
-        const row = raw ? (unstraightenPoint((image.width - 1) / 2, y * image.height - 0.5, angle, image.width, image.height)[1] + 0.5) / image.height : y;
-        const staff = findStaffNear(detect, row, { music });
+        const row = angle === null ? y : (unstraightenPoint((image.width - 1) / 2, y * image.height - 0.5, angle, image.width, image.height)[1] + 0.5) / image.height;
+        const staff = findStaffNear(image, row, { music });
         return staff && shown(staff);
       });
-      const systems = groupSystems(inkOf(detect), found, params.join, music);
+      const systems = groupSystems(inkOf(image), found, params.join, music);
       const staves = found.map(shown);
       const file = `${name}-p${n}.staves.png`;
       writeCanvas(drawPage(page, staves, seeded, systems, music), join(dir, file));
       const systemResults: SystemResult[] = [];
       systems.forEach((members, k) => {
-        const system = members.map((i) => found[i]);
-        const above = k > 0 ? found[systems[k - 1][systems[k - 1].length - 1]] : null;
-        const below = k < systems.length - 1 ? found[systems[k + 1][0]] : null;
-        const strip = cutSystem(detect, system, above, below, { margin: params.margin });
-        const proposal = proposeSystem(strip, { ...params, within: music });
+        const system = members.map((i) => staves[i]);
+        const above = k > 0 ? staves[systems[k - 1][systems[k - 1].length - 1]] : null;
+        const below = k < systems.length - 1 ? staves[systems[k + 1][0]] : null;
+        const strip = cutSystem(page, system, above, below, { margin: params.margin });
+        const proposal = proposeSystem(systemInk(image, angle, strip, params.darker), { ...params, within: music });
         const systemFile = `${name}-p${n}-s${k + 1}.png`;
         writeCanvas(drawSystem(strip, proposal), join(dir, systemFile));
         const { image: _, ...rest } = strip;
@@ -157,7 +155,7 @@ for (const arg of pdfArgs) {
       result.variants[variant] = { staves, music, seeded, file, systems: systemResults };
       console.log(
         `${name} p. ${n} [${variant}]: ${staves.length} staves, ${systems.length} systems` +
-          (angle === null ? "" : `, page deskewed by ${angle}°${raw ? " (detected unrotated)" : ""}`) +
+          (angle === null ? "" : `, page deskewed by ${angle}°`) +
           (music ? `, music ${music.left}–${music.right}` : "") +
           (seeded.length ? `, seeded: ${seeded.map((s) => (s ? s.center : "none")).join(" ")}` : ""),
       );
@@ -382,7 +380,7 @@ function contactSheet(): string {
         }
         const b = s.proposal.box;
         body += cell(
-          `<div class="cap"><b>S${k + 1}</b> (staves ${s.staves.join(", ")}) · angle ${s.strip.angle}° · box ${b.left}–${b.right} × ${b.top}–${b.bottom} · ` +
+          `<div class="cap"><b>S${k + 1}</b> (staves ${s.staves.join(", ")}) · box ${b.left}–${b.right} × ${b.top}–${b.bottom} · ` +
             `${s.proposal.barLines.length} bar lines · start ${s.proposal.start}, end ${s.proposal.end}</div>` +
             `<a href="${v.name}/${s.file}"><img src="${v.name}/${s.file}" loading="lazy"></a>`,
         );

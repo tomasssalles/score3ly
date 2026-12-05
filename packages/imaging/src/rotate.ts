@@ -9,41 +9,27 @@ export const ROTATE_VERSION = 1;
 // rotate in are filled with `background`. Keeping the size keeps normalized coordinates simple (docs/images.md §8.2);
 // deskewing angles are small, so little is lost. Bilinear interpolation.
 export function rotate(image: RgbaImage, degrees: number, background: Rgb): RgbaImage {
-  const { width, height } = image;
-  // Pixel centers: the image's center lies between pixels when a side is even.
-  return rotateRegion(image, degrees, { x: (width - 1) / 2, y: (height - 1) / 2 }, { x: 0, y: 0, width, height }, background);
-}
-
-// Rotates the image's content by `degrees` about `center` (in pixels, pixel centers at whole numbers), clockwise as seen
-// on screen, and returns only the part `rect` of the result (in the input's pixels; it may reach beyond the image,
-// where `background` fills it). rotate() is this about the image's center, for the whole image. Bilinear
-// interpolation. Used for a system's crop, straightened about its own staves (layoutDetection.ts).
-export function rotateRegion(
-  image: RgbaImage,
-  degrees: number,
-  center: { x: number; y: number },
-  rect: { x: number; y: number; width: number; height: number },
-  background: Rgb,
-): RgbaImage {
   const { width, height, data } = image;
-  const out = new Uint8ClampedArray(rect.width * rect.height * 4);
+  const out = new Uint8ClampedArray(width * height * 4);
   const cos = cosDeg(degrees);
   const sin = sinDeg(degrees);
-  const { x: cx, y: cy } = center;
+  // Pixel centers: the image's center lies between pixels when a side is even.
+  const cx = (width - 1) / 2;
+  const cy = (height - 1) / 2;
   const [br, bg, bb] = background;
 
   // The value of channel `c` at pixel (x, y) of the input, or the background outside it.
   const at = (x: number, y: number, c: number) =>
     x < 0 || y < 0 || x >= width || y >= height ? background[c] : data[(y * width + x) * 4 + c];
 
-  for (let oy = 0; oy < rect.height; oy++) {
-    const dy = rect.y + oy - cy;
-    for (let ox = 0; ox < rect.width; ox++) {
-      const dx = rect.x + ox - cx;
+  for (let y = 0; y < height; y++) {
+    const dy = y - cy;
+    for (let x = 0; x < width; x++) {
+      const dx = x - cx;
       // Where the output pixel comes from: the inverse rotation.
       const sx = cx + cos * dx + sin * dy;
       const sy = cy - sin * dx + cos * dy;
-      const o = (oy * rect.width + ox) * 4;
+      const o = (y * width + x) * 4;
       const x0 = Math.floor(sx);
       const y0 = Math.floor(sy);
       if (x0 < -1 || y0 < -1 || x0 >= width || y0 >= height) {
@@ -67,7 +53,7 @@ export function rotateRegion(
       out[o + 3] = 255;
     }
   }
-  return { width: rect.width, height: rect.height, data: out };
+  return { width, height, data: out };
 }
 
 // Straightens a page whose content is skewed by `skew` degrees (as measured by findSkew): rotates it back.

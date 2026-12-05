@@ -14,7 +14,7 @@ import {
   systemInk,
   unstraightenPoint,
 } from "./layoutDetection.ts";
-import { rotate } from "./rotate.ts";
+import { deskew, rotate } from "./rotate.ts";
 import { fillRect, musicPage } from "./testPages.ts";
 
 const paper: Rgb = [250, 247, 238];
@@ -128,7 +128,7 @@ test("a system's strip and code's proposal: the box from the start stroke and br
   const strip = cutSystem(page, staves.slice(2, 4), staves[1], staves[4]);
   assert.equal(strip.image.width, page.width);
   assert.equal(strip.staves.length, 2);
-  const proposal = proposeSystem(strip);
+  const proposal = proposeSystem(systemInk(page, null, strip));
   assert.equal(proposal.start, "stroke");
   assert.equal(proposal.end, "stroke");
   const w = strip.image.width;
@@ -136,28 +136,28 @@ test("a system's strip and code's proposal: the box from the start stroke and br
   near(proposal.box.left, 120 / w, 1.5 / w, "left, through the brace");
   near(proposal.box.right, 1250 / w, 1.5 / w, "right, past the final bar line");
   const y0 = 700; // the upper staff's top line, on the page
-  near(proposal.box.top, (y0 - 3 * 14 - strip.top * page.height) / h, 2 / h, "top, at the high note");
+  near(proposal.box.top, (y0 - 3 * 14 - strip.y) / h, 2 / h, "top, at the high note");
   assert.equal(proposal.barLines.length, 3);
   proposal.barLines.forEach((x, i) => near(x, ([420, 700, 980][i] + 1) / w, 1.5 / w, `bar line ${i + 1}`));
 });
 
 test("a stem through the whole system that goes on past its outer lines isn't a bar-line candidate", () => {
   const { page, staves } = pianoPage({ longStem: true });
-  const proposal = proposeSystem(cutSystem(page, staves.slice(2, 4), staves[1], staves[4]));
+  const proposal = proposeSystem(systemInk(page, null, cutSystem(page, staves.slice(2, 4), staves[1], staves[4])));
   assert.equal(proposal.barLines.length, 3);
   assert.equal(proposal.strokes.length, 6); // the start, three bar lines, the stem, the final bar line
 });
 
 test("bar lines drawn through each staff but not between them are candidates too", () => {
   const { page, staves } = pianoPage({ splitBars: true });
-  const proposal = proposeSystem(cutSystem(page, staves.slice(2, 4), staves[1], staves[4]));
+  const proposal = proposeSystem(systemInk(page, null, cutSystem(page, staves.slice(2, 4), staves[1], staves[4])));
   assert.equal(proposal.barLines.length, 3);
 });
 
 test("without a start stroke or a final bar line, the staff lines are followed to their ends", () => {
   const { page, staves } = pianoPage({ startStroke: false, brace: false, finalBar: false });
   const strip = cutSystem(page, staves.slice(0, 2), null, staves[2]);
-  const proposal = proposeSystem(strip);
+  const proposal = proposeSystem(systemInk(page, null, strip));
   const w = strip.image.width;
   assert.equal(proposal.start, "lines");
   assert.equal(proposal.end, "lines");
@@ -166,22 +166,50 @@ test("without a start stroke or a final bar line, the staff lines are followed t
   assert.equal(proposal.barLines.length, 3);
 });
 
-test("a skewed system is straightened by its staves' angle", () => {
+test("where the staves lean (deskewing skipped), the ink is read along them, at right angles to them", () => {
   const { page, staves } = pianoPage();
-  const turned = rotate(page, 0.8, paper);
-  // The staves as found on the turned page: centres at the middle unchanged (to well under a pixel), the angle 0.8°.
-  const tilted = staves.map((s) => ({ ...s, angle: 0.8 }));
-  const strip = cutSystem(turned, tilted.slice(2, 4), tilted[1], tilted[4]);
-  assert.equal(strip.angle, 0.8);
-  const proposal = proposeSystem(strip);
-  assert.equal(proposal.barLines.length, 3);
+  const turned = rotate(page, 0.6, paper);
+  // The staves as found on the turned page: centres at the middle unchanged (to well under a pixel), the angle 0.6°.
+  const leaning = staves.map((s) => ({ ...s, angle: 0.6 }));
+  const strip = cutSystem(turned, leaning.slice(2, 4), leaning[1], leaning[4]);
+  const proposal = proposeSystem(systemInk(turned, null, strip));
+  assert.equal(proposal.start, "stroke");
   assert.equal(proposal.end, "stroke");
+  assert.equal(proposal.barLines.length, 3);
+  // Each bar line where it crosses the system's middle (row 751 on the page, 149 rows above its centre): moved right
+  // by 149 × sin 0.6° by the rotation, and a little left by cos.
+  const w = strip.image.width;
+  proposal.barLines.forEach((x, i) => {
+    const dx = [421, 701, 981][i] - 700;
+    near(x, (700 + dx * Math.cos((0.6 * Math.PI) / 180) + 149 * Math.sin((0.6 * Math.PI) / 180)) / w, 2 / w, `bar line ${i + 1}`);
+  });
+});
+
+test("on a straightened page, the ink is read on the page as rasterized and the results moved into the strip", () => {
+  const { page, staves } = pianoPage();
+  const scanned = rotate(page, 0.6, paper);
+  const straight = deskew(scanned, 0.6);
+  // The staves on the straightened page: where they were drawn, level.
+  const strip = cutSystem(straight, staves.slice(2, 4), staves[1], staves[4]);
+  const si = systemInk(scanned, 0.6, strip);
+  const proposal = proposeSystem(si);
+  const w = strip.image.width;
+  const h = strip.image.height;
+  assert.equal(proposal.start, "stroke");
+  assert.equal(proposal.end, "stroke");
+  near(proposal.box.left, 120 / w, 2.5 / w, "left, through the brace");
+  near(proposal.box.right, 1250 / w, 2.5 / w, "right, past the final bar line");
+  near(proposal.box.top, (700 - 3 * 14 - strip.y) / h, 2.5 / h, "top, at the high note");
+  assert.equal(proposal.barLines.length, 3);
+  proposal.barLines.forEach((x, i) => near(x, ([420, 700, 980][i] + 1) / w, 2.5 / w, `bar line ${i + 1}`));
+  near(snapBarLine(si, 712 / w) ?? -1, 701 / w, 2.5 / w, "snapped");
+  near(snapRightEdge(si, 1240 / w) ?? -1, 1250 / w, 2.5 / w, "the right edge");
 });
 
 test("snapping: a bar line onto the stroke nearby, a right edge onto the final bar line's right side", () => {
   const { page, staves } = pianoPage();
   const strip = cutSystem(page, staves.slice(2, 4), staves[1], staves[4]);
-  const si = systemInk(strip);
+  const si = systemInk(page, null, strip);
   const w = strip.image.width;
   near(snapBarLine(si, 712 / w) ?? -1, 701 / w, 1.5 / w, "snapped");
   assert.equal(snapBarLine(si, 560 / w), null, "no stroke within 0.01");
