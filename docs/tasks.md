@@ -521,6 +521,19 @@ A redesign of `layout` (`docs/stages/layout.md`), discussed with the project own
     - **Shuffled** (labelled A–E in random order): system 4 good (chose 0.7445, exact 0.7425, 0.002 loose); system 2 wrong (chose 0.22, exact 0.23): the model believed the highest marks reached 0.24 and never saw the accent at 0.197.
     - **In order, saying the edge moves by a fixed step from image to image** (the project owner: the point is that the model sees what each coordinate looks like on paper): system 2 now right in substance (chose 0.20, exact 0.205, which still clips about 3 px off the accent's tip, though its note said 0.20 holds it); system 4 about the same (chose 0.7445, exact 0.743, about 5 px loose). The system 4 subagent opened only images 1, 3 and 5, and said so.
     - **What it shows:** comparing copies of one image that differ only in the drawing works: "this one cuts the bar line, that one clears it" was judged right, and the model interpolated between candidates. The ordered sequence helped it find a mark the shuffled set let it miss. The final number is still a few pixels off. A prompt would have to make it look at every image.
+- **Rounds today grow the conversation, uncached:** each check round of `layout` (`apps/web/src/runLayout.ts`) appends the drawn page and the check's text to the same request, after the model's answer, and sends it all again, with no prompt caching. The cello fixture's input tokens show it: 5,865, 11,487, 17,157, each round adding about one page image paid in full again.
+- **Prompt caching or fresh calls is required** (decided, the project owner, 2026-12-05), even if the stage's algorithm doesn't change: either cache breakpoints, so that earlier rounds' images are read back at a twentieth of the price (each image written once at 1.25 times), or a fresh call per round, with only the latest drawing and a short summary of the previous answer. Both pay for each image about once, so the choice is about what the model needs to see: with fresh calls it no longer sees its earlier drawings. Only the shared instructions (about 1,500 tokens) could be cached across fresh calls.
+- **Cost estimates for one piano page** (2026-12-05; Opus 5.5 at $4 and $20 per million input and output tokens, about 750 pixels per image token; 5–6 systems of 2 staves; a whole page sent as about 5,000 image tokens, a phase-2 crop, full width and staff to staff of the neighbours, as about 2,500; 300–600 output tokens per call; every round resending what came before, uncached, as today). Rough, to within about a factor of 1.5:
+
+  | Per page | 2 rounds | 3 rounds |
+  |---|---|---|
+  | Current `layout` (whole page) | ≈ $0.10 | ≈ $0.20 (the cello fixture's page: $0.21) |
+  | New, phase 1 (whole page with rulers) | ≈ $0.08 | ≈ $0.15 |
+  | Phase 2, 1 image per round | ≈ $0.30 | ≈ $0.55 |
+  | Phase 2, 3 images per round | ≈ $0.60 | ≈ $1.15 |
+  | Phase 2, 5 images per round | ≈ $0.95 | ≈ $1.80 |
+
+  So the two phases together cost about $0.40–0.70 per page with one image per round (2–3.5 times today's `layout`), and up to about $2 with five. With caching or fresh calls, phase 2 with 3 rounds drops to about half (about $0.30 with one image, $0.80 with five).
 - **Not to overfit:** the detection behind code's proposals was tuned on this page while it was being built. The ink threshold, the side checks (a start stroke needs staff lines to its right, an end stroke to its left) and the 90% rule must be tried unchanged on other pages, ideally of other scores, before anything is built on them.
 
 **Considered and dropped (2026-12-04):**
