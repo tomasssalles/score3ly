@@ -423,7 +423,61 @@ Today the request key and the stage key include the model config's provider (§5
 ### Layout in two phases
 `#next` `#experiment` `#decision`
 
-A redesign of `layout` (`docs/stages/layout.md`), discussed with the project owner on 2026-12-03 and 2026-12-04. It is to be tried as an experiment first, then built if it does better.
+A redesign of `layout` (`docs/stages/layout.md`), discussed with the project owner from 2026-12-03 to 2026-12-05, tried in experiments, and **decided to be built** (2026-12-05). The decisions for building it come first; the notes after them are the discussion and the experiments they came from.
+
+**Decided for the implementation** (the project owner, 2026-12-05):
+- **The principle:** the model is the authority. Code's tricks (detection, proposals, snapping) are there to get the model to the right answer in as few calls as possible; whatever code computes is a suggestion the model sees and can overrule.
+- **A new step version, `layout@2`** (§11); the old step stays for old projects. Re-runs of `layout` pay again.
+- **`skew_analysis` stays:** it's free, and with the page already nearly straight the model's positions for missing staves are more meaningful. Both phases work on the page straightened as today; phase 2 adds a local deskew per system on top.
+- **Phase 1, the staves:**
+  - Code finds the staves on overlapping full-width strips, then again within the music's width (as `npm run staves -w packages/imaging` does), and draws each as a numbered band from its top line to its bottom line, with rulers on both sides.
+  - The model judges every band (`good`, `notStaff`, `off`), lists the missing staves by y, gives each staff's number of lines, and groups the staves into systems (lists of staff numbers).
+  - **A staff with other than 5 lines fails the stage:** the score can't be transcribed (task "Staves with other numbers of lines than five").
+  - Code drops what isn't a staff and searches again near each missing or off staff, with looser thresholds. A staff it can't confirm keeps the model's position, at the usual height, marked unconfirmed.
+- **Phase 2, per system:**
+  - The crop runs the full width of the page, from the system above's lower staff to the system below's upper staff (or the page's edge), plus a margin. It is deskewed locally by the system's staves' mean angle.
+  - Code proposes the box (left from the stroke joining the staves at the start, through the brace; right on the final bar line's ink; top and bottom from the ink attached to the staves) and bar-line candidates (strokes spanning the system).
+  - The model gives the box's edges, a verdict per bar line (`good`, `notBarLine`, `off` with its x), and the missing bar lines. When it moves an edge past a printed bar line, it lists that line; code also checks an old edge the box has moved more than 0.02 past.
+  - Code snaps vertical lines by the rules under "How snapping follows the model", the right edge included.
+- **Both phases:**
+  - Up to 3 rounds. Round 1 may be satisfied, since it already judges a drawing (code's). Prompt and drawings will be tuned if that leads to bad results.
+  - A system or page still unsatisfied after round 3 is flagged with the model's note.
+- **Fresh calls, not prompt caching:** each round is a new call with the instructions, the latest drawing, and a history in text.
+  - **The history** holds every earlier round's answer with the model's own note for itself (e.g. "the line was cutting through the accent in the 3rd measure"), against jumping back and forth.
+  - **It also holds code's actions,** in the model's terms, so that it can tell why the drawing differs from its answer. For example: "Bar line 3: you gave x = 0.208. Code found a vertical line spanning the whole system at x = 0.207 and moved the bar line onto it. If that line is not the bar line you meant, give your position again: code won't snap to that line again." The same for an edge snapped to the final bar line, a position kept as given (marked exact, or no line nearby), and a missing staff found or not found.
+- **The prompts:**
+  - **Inclusion:** every element of the system, tightly, nothing of the neighbours. **When unsure whether an element belongs to this system or a neighbour, include it:** later stages that read the music can ignore a neighbour's element, but can't guess one missing from the crop. Titles, headers, page numbers and piece numbers stay out.
+  - **Conditions the model can see,** never imagined middle lines: a staff band shows white paper above its top line and below its bottom line, with the lines on its edges; a bar line lies inside its band; the system's content lies inside the frame, inside the bands' inner edges.
+- **The drawings:**
+  - Light magenta bands by multiply, about (255, 130, 255), their thickness proportional to the image's long edge.
+  - The frame lies outside the box, its inner edges on the box's edges. Bar lines are centred on their positions.
+  - Rulers on the sides, stubs of every line on them, and the bar lines' numbers on the rulers, not in the crop.
+  - No stripes or scales (they seemed to confuse the model), and no several copies of an image (comparing worked, but it's expensive and probably not needed).
+- **The output:**
+  - **Per page:** the staves (centre, height, angle, number of lines, system, confirmed or not).
+  - **Per system:** its local angle, the box and bar lines in its own straightened frame, a flag and the model's note.
+  - **What the rest of the pipeline reads** is today's format: per system, the upright bounding box of the box on the page, and the bar lines on the page (each one's x where it crosses the system's vertical middle). **Everything downstream stays unchanged:** the artifact "Layout" and its colours, `fix_layout`, `analyze`, `extract`, `engrave`.
+- **Artifacts:** "Staves" (each page as the model last saw it in phase 1), "Systems" (each system's strip as the model last saw it in phase 2, a filmstrip), then "Layout" as today.
+  - Only the last drawing, no history text for now.
+  - An unconfirmed staff is drawn as the model saw it, with its number labelled like "7?" and a line under the view saying code didn't find it.
+  - A system that ended unsatisfied gets the flag badge with the model's note.
+  - The views are made from the stored outputs with `layout`'s own drawing code, cached on the device like any image.
+- **Places of the calls:** phase 1 as `p3` with its rounds, phase 2 as `p3/s2` with its rounds (§12).
+- **Replay tests:**
+  - **A skip mechanism:** a file `fixtures/replay/<name>/SKIP` with the reason; the replay lists the fixture as skipped. The cello fixture is skipped until the project owner records a new one.
+  - **The fake fixture** is made again (`npm run fixture:fake`), once the fake provider answers the new calls.
+- **Tuning the detection** (the staves, phase 2's proposals): on test-set pages, hard ones (Kinderscenen, Für Elise's first edition, the Consolations, Clair de lune's last page) and clean ones. Variants are shown side by side to the project owner, whose judgement is the ground truth, one change at a time, and the chosen one is checked on all pages. Not tuned to one scan.
+- **Docs:** `docs/stages/layout.md` gets the new design with its reasons, and a section "How we got here" with the lessons from the experiments that still teach something. The decisions here go there, and the task is deleted when done.
+- **Open:** the colour config. The new artifacts "Staves" and "Systems" show the user the drawings in the chosen colour, so the user can judge it; its info text still needs writing.
+
+**Implementation plan** (unlike the rest of this file, with checkboxes, at the project owner's request):
+- [ ] **Detection, tuned with the project owner:** the staves by overlapping strips and the seeded search (`packages/imaging`), then phase 2's proposals (box, bar-line candidates, the right edge on the final bar line), each shown on test-set pages and adjusted until judged good.
+- [ ] **Drawings and prompts:** the bands by multiply, the rulers with stubs and labels, the staff bands and the frames (`packages/imaging`); the two phases' prompts, schemas and history texts (`packages/prompts`), with their version tests.
+- [ ] **The stage, `layout@2`:** both phases' loops with fresh calls and their places, the snapping and its memory, the old-edge check, the failure on staves without 5 lines, the outputs and the conversion to the upright format, the flags; the fake provider's answers; unit tests.
+- [ ] **The artifacts** "Staves" and "Systems", with the unconfirmed staves and the badges.
+- [ ] **Replay:** the skip mechanism, the cello fixture skipped, the fake fixture made again and its snapshots.
+- [ ] **Docs:** `docs/stages/layout.md` with "How we got here", the overview's summary (§6), `docs/manual-tests.md` where a story is out of date; this task deleted, and whatever is left (the colour config) as tasks of its own.
+- [ ] **A real run** with Opus 5.5 on test-set pages, by the project owner.
 
 **Why.** In the Cello Suite's fixture (one page, Opus 5.5), `fix_layout` changed only two box tops. System 2's top cut through high notes in measure 7, and system 6's cut off a fermata and the tops of slurs. The crops' margins would have saved system 2 but not system 6. The model said `satisfied: true` with no note, so these were confident mistakes. What went wrong:
 - the first round's y positions drifted further down the page system by system (system 12 off by almost 0.09);
