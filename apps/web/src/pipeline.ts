@@ -53,6 +53,9 @@ export type Artifact = {
   // `item` and `parentId` (the output a manual stage corrects) are there for an editor.
   pages?: { page: number; recipe: PageRecipe; linesSha256?: string; layoutSha256?: string; item?: string; parentId?: string }[];
   editor?: { stageId: string; step: string }; // a WIP manual stage's artifact: shown as its step's editor
+  // `layout@2`'s drawings as the model last saw them (`pages` with their stored layouts): each page's staves (phase 1),
+  // or each system's strip (phase 2).
+  layoutDrawings?: "staves" | "systems";
   // `analyze`'s metadata or observations: the stored JSON, shown as a view with links into the pages (`pages`).
   // `parents`: for the forms of `fix_metadata` and `fix_observations`, the outputs of `analyze` they correct.
   analysis?: { view: "metadata" | "observations"; sha256: string; parents?: { metadata?: string; pieces?: string; observations?: string } };

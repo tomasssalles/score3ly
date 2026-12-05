@@ -14,7 +14,7 @@ import { FIX_SKEW_VERSION } from "./fixSkew.ts";
 import { MAX_MAX_ANGLE, MIN_MAX_ANGLE, skewConfigError, skewConfigOf } from "./skewAnalysis.ts";
 import { DEFAULT_ENGRAVE_CONFIG, engraveConfigOf, PAGE_SIZES } from "./engravePage.ts";
 import { fixMeiStart } from "./fixMei.ts";
-import { bandColorError, layout2ConfigOf } from "./layoutConfig.ts";
+import { bandColorError, layout2ConfigOf, runsFirstLayout } from "./layoutConfig.ts";
 import { humanReviewStart } from "./humanReview.ts";
 import { latestOutput, latestProducer, latestStage, musicSources, pageCountOf, reviewInputIds, scoreOutput } from "./stageInputs.ts";
 
@@ -204,9 +204,17 @@ const layoutStep: StepDeclaration = {
         return page === null || !recipe ? [] : [{ page, recipe, layoutSha256: output.contentSha256! }];
       })
       .sort((a, b) => a.page - b.page);
-    return pages.length === 0
-      ? []
-      : [{ id: `${stage.id}.layout`, title: "Layout", kind: "images", count: pages.length, item: "Page", pages }];
+    if (pages.length === 0) return [];
+    const layout: Artifact = { id: `${stage.id}.layout`, title: "Layout", kind: "images", count: pages.length, item: "Page", pages };
+    if (runsFirstLayout(stage.stepVersion)) return [layout];
+    // layout@2's (docs/tasks.md, "Layout in two phases"): first the drawings the model last saw, the staves per page
+    // and the systems' strips. The systems are counted only once their layouts are loaded: like the Transcription's
+    // tile, Systems' has no count.
+    return [
+      { id: `${stage.id}.staves`, title: "Staves", kind: "images", count: pages.length, item: "Page", pages, layoutDrawings: "staves" },
+      { id: `${stage.id}.systems`, title: "Systems", kind: "images", count: 1, item: "System", pages, layoutDrawings: "systems" },
+      layout,
+    ];
   },
 };
 

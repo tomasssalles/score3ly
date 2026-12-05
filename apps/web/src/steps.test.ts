@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { STEP_KINDS } from "@score3ly/core";
 import { STEPS } from "./steps.ts";
 import type { ApiStage } from "./api.ts";
-import { pdfRecipe } from "./recipes.ts";
+import { pageRecipe, pdfRecipe } from "./recipes.ts";
 
 // The kinds are declared once, in core (`STEP_KINDS`, which the Worker reads too: it gives LLM stages their model config
 // and adds, carries and drops manual stages by them); the web's steps are those steps, with those kinds.
@@ -61,4 +61,25 @@ test("engrave's artifact: the PDF of its stored recipe", () => {
   assert.deepEqual(engraving(pdfRecipe(mei, { pageSize: "letter" })), { view: "pdf", meiSha256: mei, config: { pageSize: "letter" } });
   assert.deepEqual(engraving({ mei, config: { pageSize: "letter" }, verovio: "4.0.0", rendering: 1, pdf: 1 }), { view: "pdf", meiSha256: mei, config: { pageSize: "letter" } });
   assert.equal(engraving({ config: { pageSize: "a4" } }), undefined);
+});
+
+// `layout`'s artifacts: layout@2's stages (version 4 on) show the model's last drawings before the layout, "Staves"
+// and "Systems"; the first design's only the layout. Each names its pages with their stored layouts.
+test("layout's artifacts: Staves and Systems before Layout from layout@2 on", () => {
+  const recipe = pageRecipe("ab".repeat(32), 1, 300, "5.0.0");
+  const rasterize = { id: "s2", step: "rasterize", status: "done", config: {}, outputs: [{ id: "o1", item: "p1", type: "page_image", contentSha256: null, recipe }] };
+  const layout = (stepVersion: number) =>
+    ({ id: "s5", step: "layout", stepVersion, status: "done", config: {}, outputs: [{ id: "o2", item: "p1", type: "layout", contentSha256: "cd".repeat(32), recipe: null }] }) as unknown as ApiStage;
+  const artifacts = (version: number) => STEPS.layout.artifacts(layout(version), [rasterize as unknown as ApiStage]);
+  assert.deepEqual(
+    artifacts(4).map((a) => [a.id, a.title, a.layoutDrawings]),
+    [
+      ["s5.staves", "Staves", "staves"],
+      ["s5.systems", "Systems", "systems"],
+      ["s5.layout", "Layout", undefined],
+    ],
+  );
+  for (const a of artifacts(4)) assert.deepEqual(a.pages, [{ page: 1, recipe, layoutSha256: "cd".repeat(32) }]);
+  assert.deepEqual(artifacts(3).map((a) => a.title), ["Layout"]);
+  assert.deepEqual(artifacts(1).map((a) => a.title), ["Layout"]);
 });

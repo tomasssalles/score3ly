@@ -1,29 +1,12 @@
-// `layout@2`'s images and its work on a page's pixels in the page image worker (docs/tasks.md, "Layout in two phases";
-// pageImages.ts for the images, layout2Detect.ts for the work). A module of its own, loaded with the stage's code.
+// `layout@2`'s work on a page's pixels in the page image worker (docs/tasks.md, "Layout in two phases"; layout2Detect.ts;
+// its drawings are in pageImages.ts, with the other images by recipe). A module of its own, loaded with the stage's code.
 
 import { errorText } from "@score3ly/core";
 import type { SystemAction, SystemAnswer } from "@score3ly/prompts";
 import { NOT_OPEN, type FoundStaff, type SystemState } from "./layout2.ts";
 import type { PreparedSystem } from "./layout2Detect.ts";
-import { cachedOr, images, pageImage, straightPage } from "./pageImages.ts";
-import type { PageRecipe, StavesDrawingRecipe, SystemDrawingRecipe } from "./recipes.ts";
-
-// `layout@2`'s drawings (docs/tasks.md, "Layout in two phases"), made from the straightened page.
-export async function stavesDrawing(recipe: StavesDrawingRecipe): Promise<Blob> {
-  return cachedOr(recipe, async () => {
-    const bytes = await (await straightPage(recipe.straight)).arrayBuffer();
-    const { staves, from, to, limit, color } = recipe;
-    return images.ask("layoutDrawing", { png: bytes, staves, from, to, limit, color }, [bytes]);
-  });
-}
-
-export async function systemDrawing(recipe: SystemDrawingRecipe): Promise<Blob> {
-  return cachedOr(recipe, async () => {
-    const bytes = await (await straightPage(recipe.straight)).arrayBuffer();
-    const { strip, layout, limit, color } = recipe;
-    return images.ask("layoutDrawing", { png: bytes, strip, layout, limit, color }, [bytes]);
-  });
-}
+import { images, pageImage } from "./pageImages.ts";
+import type { PageRecipe } from "./recipes.ts";
 
 // `layout@2`'s work on one page's pixels, in the worker (layout2Detect.ts): the page is opened there once (decoded,
 // straightened, its staves found), and the seeded searches, the systems' proposals and the snapping run on it. If the

@@ -155,12 +155,25 @@
   margin: 0 0 6px;
 }
 
+/* Over the whole app (narrow), the first item's badges stop short of the close button floating at the top right. */
+.artifact-view.overlay .film-items > :first-child .layout-flags {
+  margin-right: 44px;
+}
+
 .layout-flag {
   padding: 2px 8px;
   border-radius: 4px;
   background: var(--danger);
   color: var(--on-danger);
   font-size: 12px;
+}
+
+/* layout@2's "Staves": a line under a page about the staves drawn where the model put them. */
+.layout-drawing-note {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
 }
 
 .line-label.failed {

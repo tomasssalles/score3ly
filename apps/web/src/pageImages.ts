@@ -22,7 +22,9 @@ import type {
   MarkedCropRecipe,
   ModelPageRecipe,
   PageRecipe,
+  StavesDrawingRecipe,
   StraightRecipe,
+  SystemDrawingRecipe,
 } from "./recipes";
 import type { Skew } from "@score3ly/imaging";
 
@@ -247,6 +249,24 @@ export async function layoutPage(recipe: LayoutPageRecipe): Promise<Blob> {
       gray: recipe.gray,
     }),
   );
+}
+
+// `layout@2`'s drawings (docs/tasks.md, "Layout in two phases"), made from the straightened page: what the model is
+// shown in each round, and the artifacts "Staves" and "Systems" show again, from the same recipes.
+export async function stavesDrawing(recipe: StavesDrawingRecipe): Promise<Blob> {
+  return cachedOr(recipe, async () => {
+    const bytes = await (await straightPage(recipe.straight)).arrayBuffer();
+    const { staves, from, to, limit, color } = recipe;
+    return images.ask("layoutDrawing", { png: bytes, staves, from, to, limit, color }, [bytes]);
+  });
+}
+
+export async function systemDrawing(recipe: SystemDrawingRecipe): Promise<Blob> {
+  return cachedOr(recipe, async () => {
+    const bytes = await (await straightPage(recipe.straight)).arrayBuffer();
+    const { strip, layout, limit, color } = recipe;
+    return images.ask("layoutDrawing", { png: bytes, strip, layout, limit, color }, [bytes]);
+  });
 }
 
 // A PNG's size, from its header.

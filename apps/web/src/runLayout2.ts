@@ -50,8 +50,8 @@ import { modelKeyOf, pageOfItem, systemItem, type LayoutSystem } from "@score3ly
 import { layoutNote } from "./layout";
 import { ask, requestImage, llmStart, type PlannedRequest } from "./llm";
 import { imageLimit } from "./requestLimits";
-import { pageImage, pngSize } from "./pageImages";
-import { LayoutSession, stavesDrawing, systemDrawing } from "./layoutImages";
+import { pageImage, pngSize, stavesDrawing, systemDrawing } from "./pageImages";
+import { LayoutSession } from "./layoutImages";
 import { imageVersions, stavesDrawingRecipe, straightRecipe, systemDrawingRecipe, type PageRecipe, type StraightRecipe } from "./recipes";
 import { CannotStart, contentsOf, runPlan, type StageRun } from "./stageRunner";
 import { latestProducer, pageCountBefore } from "./stageInputs";

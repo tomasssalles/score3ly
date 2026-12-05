@@ -13,15 +13,10 @@ import type { SizeLimit, StaffToDraw, SystemToDraw } from "@score3ly/imaging";
 import { LAYOUT2_ROUNDS, type CheckedStaves, type StaffAction, type SystemAction, type SystemAnswer, type SystemLine } from "@score3ly/prompts";
 import { llmStageKey, type LlmStageConfig } from "./llmStageKey.ts";
 import type { PageLayout } from "./layout.ts";
+import { LAYOUT2_VERSION } from "./layoutConfig.ts";
 
-// The step's version for the two-phase design. The design calls it `layout@2`, but versions 2 and 3 of the step were
-// taken by the first design's changes (layout.ts, LAYOUT_VERSION), and a stored version must mean one thing: so 4.
-// Stages run under 1 to 3 keep running the first design (runners.ts), new and re-run stages this one.
-export const LAYOUT2_VERSION = 4;
-
-// Whether a stage runs the first design: it was started under one of its versions (a failed or interrupted run resumed,
-// or retried). A planned stage has no version yet, and runs this one.
-export const runsFirstLayout = (stepVersion: number | null) => stepVersion !== null && stepVersion < LAYOUT2_VERSION;
+// The step's version and which design a stage runs: in layoutConfig.ts, which steps.ts reads for the artifacts.
+export { LAYOUT2_VERSION, runsFirstLayout } from "./layoutConfig.ts";
 
 // The stage key (§5.2, llmStageKey.ts): the step, its version, the band colour (a setting beside the model config), the
 // prompts' version, the model, the images' recipe (the operations' versions, the drawings', the detection's, and the
