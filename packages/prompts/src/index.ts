@@ -10,3 +10,6 @@ export * from "./music.ts";
 export * from "./lensForm.ts";
 export * from "./review.ts";
 export * from "./applyReview.ts";
+export { LAYOUT2_MAX_OUTPUT_TOKENS, LAYOUT2_PROMPT_VERSION, LAYOUT2_ROUNDS, layoutPosition } from "./layout2.ts";
+export * from "./layoutStaves.ts";
+export * from "./layoutSystem.ts";

@@ -9,3 +9,4 @@ export * from "./scale.ts";
 export * from "./draw.ts";
 export * from "./fingerprint.ts";
 export * from "./layoutDetection.ts";
+export * from "./layoutDrawing.ts";

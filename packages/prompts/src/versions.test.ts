@@ -29,6 +29,18 @@ import {
   LAYOUT_ROUNDS,
   LAYOUT_SCHEMA,
   LAYOUT_SYSTEM,
+  LAYOUT2_PROMPT_VERSION,
+  LAYOUT2_ROUNDS,
+  STAVES_SCHEMA,
+  STAVES_SYSTEM,
+  SYSTEM_LAYOUT_SYSTEM,
+  SYSTEM_SCHEMA,
+  type StaffAction,
+  type StavesAnswer,
+  type SystemAction,
+  type SystemAnswer,
+  stavesText,
+  systemText,
   REVIEW_PROMPT_VERSION,
   REVIEW_SCHEMA,
   REVIEW_SYSTEM,
@@ -47,6 +59,43 @@ import {
 
 type Prompt = { version: number; parts: unknown };
 
+// layout@2's texts on fixed inputs: every round, with a history holding every kind of code's action.
+const STAVES_ANSWER: StavesAnswer = {
+  staves: [{ n: 1, verdict: "good", y: -1, lines: 5 }, { n: 2, verdict: "off", y: 0.5, lines: 5 }, { n: 3, verdict: "notStaff", y: -1, lines: 0 }],
+  missing: [{ y: 0.7, lines: 5 }],
+  systems: [["1", "2"], ["m1"]],
+  satisfied: false,
+  note: "<note>",
+};
+const STAFF_ACTIONS: StaffAction[] = [
+  { kind: "kept", staff: "1", now: 1 },
+  { kind: "found", staff: "2", given: 0.5, found: 0.501, now: 2 },
+  { kind: "removed", staff: "3" },
+  { kind: "notFound", staff: "m1", given: 0.7, now: 3 },
+];
+const SYSTEM_ANSWER: SystemAnswer = {
+  box: { left: 0.1, right: 0.9, top: 0.2, bottom: 0.8 },
+  rightExact: false,
+  barLines: [{ n: 1, verdict: "good", x: -1, exact: false }, { n: 2, verdict: "off", x: 0.5, exact: true }, { n: 3, verdict: "notBarLine", x: -1, exact: false }],
+  missing: [{ x: 0.6, exact: false }],
+  satisfied: false,
+  note: "<note>",
+};
+const SYSTEM_ACTIONS: SystemAction[] = [
+  { kind: "removed", barLine: 3, x: 0.7 },
+  { kind: "snapped", line: { barLine: 1 }, given: 0.3, to: 0.301, now: 1 },
+  { kind: "snapped", line: { edge: "right" }, given: 0.9, to: 0.902 },
+  { kind: "corrected", line: { missing: 1 }, snapped: 0.6, given: 0.59, to: 0.585, now: 3 },
+  { kind: "corrected", line: { barLine: 1 }, snapped: 0.301, given: 0.299, to: null, now: 1 },
+  { kind: "kept", line: { barLine: 2 }, given: 0.5, why: "exact", now: 2 },
+  { kind: "kept", line: { edge: "right" }, given: 0.9, why: "noLine" },
+  { kind: "oldEdge", edge: "right", from: 0.8, to: 0.9, at: 0.801, now: 4 },
+];
+const BANDS = [{ center: 0.3, confirmed: true }, { center: 0.7, confirmed: false }];
+const LAYOUT2_DRAWN = { box: { left: 0.1, right: 0.9, top: 0.2, bottom: 0.8 }, barLines: [0.3, 0.5] };
+const rounds = <T,>(text: (round: number, history: T[]) => string, entry: T) =>
+  Array.from({ length: LAYOUT2_ROUNDS }, (_, i) => text(i + 1, Array.from({ length: i }, () => entry)));
+
 const R = { request: ["<request>"] };
 const ENTRY = { entry: "<entry>" };
 
@@ -55,6 +104,18 @@ const PROMPTS: Record<string, Prompt> = {
   layout: {
     version: LAYOUT_PROMPT_VERSION,
     parts: [LAYOUT_SYSTEM, LAYOUT_FIRST, Array.from({ length: LAYOUT_ROUNDS }, (_, i) => layoutCheck(i + 1)), LAYOUT_SCHEMA],
+  },
+  layout2: {
+    version: LAYOUT2_PROMPT_VERSION,
+    parts: [
+      STAVES_SYSTEM,
+      rounds((round, history) => stavesText(round, BANDS, history), { answer: STAVES_ANSWER, actions: STAFF_ACTIONS }),
+      STAVES_SCHEMA,
+      SYSTEM_LAYOUT_SYSTEM,
+      rounds((round, history) => systemText(round, { above: true, below: true }, LAYOUT2_DRAWN, history), { answer: SYSTEM_ANSWER, actions: SYSTEM_ACTIONS }),
+      [systemText(1, { above: false, below: true }, LAYOUT2_DRAWN, []), systemText(1, { above: true, below: false }, { ...LAYOUT2_DRAWN, barLines: [] }, [])],
+      SYSTEM_SCHEMA,
+    ],
   },
   analyze: {
     version: ANALYZE_PROMPT_VERSION,
@@ -78,6 +139,7 @@ const PROMPTS: Record<string, Prompt> = {
 // version and pin both here (the failure prints the new hash).
 const PINNED: Record<string, { version: number; sha256: string }> = {
   layout: { version: 4, sha256: "8f0cb80515f87811a6e120ed0c33276d0ae1430271cd1cdd2417ac9aafb225e1" },
+  layout2: { version: 1, sha256: "243feb913d2437aee0b21771b8b79999966e51bc2738aa5cbf233b97f8e0d03f" },
   analyze: { version: 8, sha256: "1dfd77a49270180a76f8ad3de8e1a5edb9a57945de4d3702cb9fd83c064f01da" },
   extract: { version: 8, sha256: "f218615bce9ef85e15b6387fdf1f0dab65aa39e3e12775f31ba42712ae30cacf" },
   review: { version: 8, sha256: "d46c215fc5aff00335f59d6c5dc456397858fd0eae34205b22938a7c6ce44788" },
