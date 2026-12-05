@@ -470,6 +470,8 @@ A redesign of `layout` (`docs/stages/layout.md`), discussed with the project own
 - **Docs:** `docs/stages/layout.md` gets the new design with its reasons, and a section "How we got here" with the lessons from the experiments that still teach something. The decisions here go there, and the task is deleted when done.
 - **Open:** the colour config. The new artifacts "Staves" and "Systems" show the user the drawings in the chosen colour, so the user can judge it; its info text still needs writing.
 
+**The experiments' code and prompts,** as they were run (throwaway, not maintained): `packages/imaging/scripts/layout-experiment/` and its README. The parameters that worked are there: ink darker than the paper's median by 35, strokes covering 90% of the system's height, the side checks of a start or end stroke, a blank gap of 0.7 staff heights for top and bottom, the crop margin of 0.01, the seeded search's thresholds. So is the prompts' wording that tested well.
+
 **Implementation plan** (unlike the rest of this file, with checkboxes, at the project owner's request):
 - [ ] **Detection, tuned with the project owner:** the staves by overlapping strips and the seeded search (`packages/imaging`), then phase 2's proposals (box, bar-line candidates, the right edge on the final bar line), each shown on test-set pages and adjusted until judged good.
 - [ ] **Drawings and prompts:** the bands by multiply, the rulers with stubs and labels, the staff bands and the frames (`packages/imaging`); the two phases' prompts, schemas and history texts (`packages/prompts`), with their version tests.

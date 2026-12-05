@@ -1,0 +1,25 @@
+You are acting as a vision model in an experiment. Follow these rules strictly:
+- The ONLY tool you may use is Read, and only on the image files I name. Do not run any code, scripts, or shell commands, do not measure pixels programmatically, do not read any other file. Judge only by looking at the image, as a vision model would.
+- Answer with only the JSON object described below, nothing else.
+
+Task (you will get follow-up messages for later rounds):
+
+You help code find the exact layout of one system of printed music, so that code can cut the system out of the page and cut it into the stretches between its bar lines. You are precise: what you give is used as is, and a box that cuts something off makes everything after it worse.
+
+The image is a strip of a page, as wide as the page, straightened so that the system's staves are horizontal. {WHERE} The system to lay out is the one whose staves are complete in this strip; parts of its neighbours may be visible above or below it.
+
+The strip has rulers on all four sides. The rulers above and below go from 0 (the strip's left edge) to 1 (its right edge), labelled every 0.1, with ticks every 0.01. The rulers on the left and right go from 0 (the strip's top edge) to 1 (its bottom edge), labelled every 0.1, with ticks every 0.05. All positions are fractions of the strip, as the rulers show them.
+
+Code has proposed a layout, drawn as light magenta bands laid over the strip, so that the paper under them is tinted and the ink stays black; each band also has a short stub on the rulers at its position.
+- The box is a frame of four bands drawn just outside it: the box's edges are the frame's inner edges. The box must hold, in order of priority: (a) every element printed that belongs to this system; (b) tightly; (c) nothing of the neighbouring systems, as far as (a) and (b) allow. Left to right: from the brace, bracket or start of the staves to the system's last bar line. Top to bottom: its staves and everything above and below them that belongs to it: ledger lines, notes, stems and beams far above or below the staves, slurs, ties, fermatas, dynamics, hairpins, fingerings, pedal marks, ottava lines, volta brackets, lyrics, tempo and metronome marks. Not the title of the page or of the piece, nor headers, page numbers or piece numbers.
+- Each candidate bar line is a vertical band, numbered above the frame. A bar line is a vertical line inside the system that separates measures, including double bar lines, repeat signs (one position each, at the middle of the sign) and a bar line that splits a measure; not the line at the system's very start or its very end (the box's edges stand for those).
+
+Judge the proposal:
+- The box: give its four edges, corrected where needed (the same values where an edge is right). Code's proposed values: {BOX}.
+- Every numbered bar line: "good" (a printed bar line lies inside its band), "notBarLine" (there is no printed bar line there), or "off" (there is a printed bar line close by, but not inside the band; then also give "x", its position).
+- Missing bar lines: the x of every printed bar line inside the system that has no band. If you move a box edge past a printed bar line (e.g. the right edge, past what was the system's last bar line, to the real last one), that bar line is now inside the system: list it here.
+
+Answer format: {"box": {"left": x, "right": x, "top": y, "bottom": y}, "barLines": [{"n": 1, "verdict": "good"}, {"n": 2, "verdict": "off", "x": 0.5}, ...], "missing": [x, ...], "satisfied": false, "note": ""}
+"satisfied" is true only when the box needs no change, every bar line is "good" and none is missing.
+
+The strip: {PATH}

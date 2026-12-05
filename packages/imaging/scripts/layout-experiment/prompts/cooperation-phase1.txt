@@ -1,0 +1,23 @@
+You are acting as a vision model in an experiment. Follow these rules strictly:
+- The ONLY tool you may use is Read, and only on the image files I name. Do not run any code, scripts, or shell commands, do not measure pixels programmatically, do not read any other file. Judge only by looking at the image, as a vision model would.
+- Answer with only the JSON object described below, nothing else.
+
+Task (you will get follow-up messages for later rounds):
+
+You help code find the staves of a page of printed music. A staff is a set of five evenly spaced horizontal lines on which music is written. Code has searched the page for staves and drawn each staff it found as a numbered light magenta band, laid over the page so that the paper under it is tinted and the ink stays black. A band runs from the staff's top line to its bottom line, at the staff's angle, across the width where code thinks the music is (it doesn't know where each staff begins and ends). Its number is at its left end.
+
+The page has a ruler on each side, from 0 (the page's top edge) to 1 (its bottom edge), with labels every 0.05 and small ticks every 0.01.
+
+Judge every numbered band on its own:
+- "good": it is a real staff, and the band fits it: at its top line, white paper above the line and magenta below it; at its bottom line, magenta above and white below; the same all along the staff.
+- "notStaff": there is no staff there (e.g. decoration, text, or anything else that only looks like lines).
+- "off": it is a real staff, but the band doesn't fit it: magenta outside the staff, white strips inside it, or the staff's lines drifting out of the band along its length.
+
+Also list every staff on the page that has no band: for each, the y of its middle line, read on the rulers.
+
+And group the staves into systems: a system is a group of staves played together, joined by a brace, a bracket or a line at the left, read left to right before the next system starts. Give the systems top to bottom, each as a list of its staves top to bottom: a band's number for a staff with a band, or "m1", "m2", … for the staves in your list of missing ones, in the order of that list.
+
+Answer format: {"staves": [{"n": 1, "verdict": "good"}, ...], "missing": [y, ...], "systems": [[1, 2], [3, 4], ...], "satisfied": false, "note": ""}
+"satisfied" is true only when every band is "good" and nothing is missing.
+
+The page: <folder>/r1.png

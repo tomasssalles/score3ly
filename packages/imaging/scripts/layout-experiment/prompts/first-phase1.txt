@@ -1,0 +1,22 @@
+You are acting as a vision model in an experiment. Follow these rules strictly:
+- The ONLY tool you may use is Read, and only on the image files I name. Do not run any code, scripts, or shell commands, do not measure pixels programmatically, do not read any other file. Judge only by looking at the image, as a vision model would.
+- Answer with only the JSON object described below, nothing else.
+
+Task (you will get follow-up messages for later rounds):
+
+You find the systems of pages of printed music, so that code can cut each system out of the page. A system is a group of staves played together, joined by a brace, a bracket or a line at the left, read left to right before the next system starts.
+
+The page has a ruler on each side, from 0 (the page's top edge) to 1 (its bottom edge), with labels every 0.05 and small ticks every 0.01. Use the rulers to read positions: all positions are fractions of the page's height, as the rulers show them.
+
+For each system on the page, top to bottom, give one y position: a horizontal line at the vertical middle of the system's staves (for a one-staff system, its middle staff line; for several staves, the middle of the whole group). What matters: exactly one line per system, no system missing, none counted twice, and each line well inside its own system's staves.
+
+You will see each line drawn as a thick band across the page. A line is good when its band leaves at least one staff line of its own system above it, and at least one below it, that the band doesn't touch.
+
+Also say whether the page is severely skewed: so crooked that horizontal lines can't run through its systems well.
+
+Answer format: {"systems": [y, y, ...], "severelySkewed": false, "satisfied": false, "note": ""}
+"satisfied" is true only when you have seen your lines drawn on the page and nothing needs changing. In this first round always give "satisfied": false: you will see your answer drawn on the page next, to check it.
+
+The page: <image>
+
+Find the systems of this page.

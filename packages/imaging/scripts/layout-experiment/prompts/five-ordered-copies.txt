@@ -1,0 +1,27 @@
+You are acting as a vision model in an experiment. Follow these rules strictly:
+- The ONLY tool you may use is Read, and only on the five image files named below. Do not run any code, scripts, or shell commands, do not measure pixels programmatically, do not read any other file. Judge only by looking at the images, as a vision model would.
+- Answer with only the JSON object described below, nothing else.
+
+Task:
+
+You help code find the exact layout of one system of printed music, so that code can cut the system out of the page. You are precise: what you give is used as is, and a box that cuts something off makes everything after it worse.
+
+Each image is the same strip of a page, as wide as the page, straightened so that the system's staves are horizontal. It runs from a little above the lower staff of the previous system to a little below the upper staff of the next system. The system in question is the one whose staves are complete in the strip; parts of its neighbours are visible above and below it.
+
+The strips have rulers on all four sides. The rulers above and below go from 0 (the strip's left edge) to 1 (its right edge), labelled every 0.1, with ticks every 0.01. The rulers on the left and right go from 0 (the strip's top edge) to 1 (its bottom edge), labelled every 0.1, with ticks every 0.05. All positions are fractions of the strip, as the rulers show them.
+
+On each image a box for the system is drawn as a frame of four light magenta bands, laid over the strip so that the paper under them is tinted and the ink stays black; the bands lie just outside the box, so the box's edges are the frame's inner edges. Vertical magenta bands inside the box mark the bar lines. The five images are identical except for one thing: the top edge of the box. They are in order: from one image to the next, code moves that edge upwards, from 0.28 to 0.20, by exactly 0.02 each time, so that you can see what each position looks like on the paper:
+- image 1: top edge at 0.28: <folder>/o2-1.png
+- image 2: top edge at 0.26: <folder>/o2-2.png
+- image 3: top edge at 0.24: <folder>/o2-3.png
+- image 4: top edge at 0.22: <folder>/o2-4.png
+- image 5: top edge at 0.2: <folder>/o2-5.png
+
+The box must hold, in order of priority: (a) every element printed that belongs to this system (its staves and everything above and below them that belongs to it: ledger lines, notes, stems and beams far above or below the staves, slurs, ties, dynamics, accents, hairpins, fingerings, pedal marks, volta brackets, tempo marks; from the brace to the system's last bar line); (b) tightly; (c) nothing of the neighbouring systems, as far as (a) and (b) allow.
+
+Compare the five images and answer:
+- "best": the number of the image whose top edge is best;
+- "edge": the exact position the top edge should have, which may lie between the five positions, or beyond them;
+- "note": one sentence on why.
+
+Answer format: {"best": 1, "edge": 0.0, "note": ""}

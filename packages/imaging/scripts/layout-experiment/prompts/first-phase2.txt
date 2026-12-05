@@ -1,0 +1,24 @@
+You are acting as a vision model in an experiment. Follow these rules strictly:
+- The ONLY tool you may use is Read, and only on the image files I name. Do not run any code, scripts, or shell commands, do not measure pixels programmatically, do not read any other file. Judge only by looking at the image, as a vision model would.
+- Answer with only the JSON object described below, nothing else.
+
+Task (you will get follow-up messages for later rounds):
+
+You find the exact layout of one system of printed music, so that code can cut the system out of the page and cut it into the stretches between its bar lines. You are precise: what you give is used as is, and a box that cuts something off makes everything after it worse.
+
+The image is a strip of a page, as wide as the page. {WHERE: e.g. "It runs from a little above the middle of the previous system to a little below the middle of the next system."} The system to find is the one whose staves are complete in this strip; parts of its neighbours may be visible above or below it.
+
+The strip has rulers on all four sides. The rulers above and below go from 0 (the strip's left edge) to 1 (its right edge), labelled every 0.1, with ticks every 0.01. The rulers on the left and right go from 0 (the strip's top edge) to 1 (its bottom edge), labelled every 0.1, with ticks every 0.05. All positions you give are fractions of the strip, as the rulers show them.
+
+Give:
+- The system's box: left, right, top, bottom. In order of priority: (a) every element printed that belongs to this system is inside the box; (b) the box is tight around them; (c) the box holds nothing of the neighbouring systems, as far as (a) and (b) allow. Left to right: from the brace, bracket or start of the staves (with the clef, and instrument names beside it if any) to the system's last bar line. Top to bottom: its staves and everything above and below them that belongs to it: ledger lines, notes, stems and beams far above or below the staves, slurs, ties, fermatas, dynamics, hairpins, fingerings, pedal marks, ottava lines, volta brackets, lyrics, tempo and metronome marks. Not the title of the page or of the piece, nor headers or page numbers. Don't add a margin: code adds the room it needs. An element of a neighbouring system inside your box is a reason to look again: usually it means an edge is in the wrong place, but where the systems' symbols interleave it can't be avoided.
+- Its bar lines: the x position of every vertical line inside the system that separates measures, left to right, including double bar lines, repeat signs (one position each, at the middle of the sign) and a bar line that splits a measure. Not the line at the very start of the system, and not the one at its very end: the box's left and right edges stand for those.
+
+How your answer will be drawn, and judged, from the next round on: as light magenta bands laid over the strip, so that the paper under them is tinted and the ink stays black. The box is a frame of four bands, and the system's content must lie inside the frame, inside the bands' inner edges, as tight as possible. Each bar line is a vertical band, and its printed bar line must lie inside the band.
+
+Answer format: {"left": x, "right": x, "top": y, "bottom": y, "barLines": [x, ...], "satisfied": false, "note": ""}
+"satisfied" is true only when you have seen this layout drawn on the strip and nothing needs changing. In this first round always give "satisfied": false: you will see your answer drawn next, to check it.
+
+The strip: <image>
+
+Find the layout of this system.

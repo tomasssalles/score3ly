@@ -1,0 +1,31 @@
+The follow-up messages of the experiments, as sent (with the image paths replaced by <image>).
+
+== Cooperation, phase 1, round 2 ==
+Round 2 of the same task (same rules: only Read on the named image, no code, answer with only the JSON object). Code acted on your answer: it dropped what wasn't a staff and searched for the staves you listed as missing near the positions you gave. The result, drawn the same way, with the bands numbered afresh from top to bottom (the numbers differ from round 1): <image>
+
+Judge every band again, list any staff still missing, and give the systems again with this round's numbers. Look closely at the edges of each band, especially the new ones. Same answer format. "satisfied" is true only when every band is "good" and nothing is missing.
+
+== Cooperation, phase 2, round 2 ==
+Round 2 of the same task (same rules: only Read on the image named here, no code, answer with only the JSON object). Code acted on your answer: it took your box, kept the bar lines you judged good, dropped the ones that were not bar lines, and snapped the ones you moved or added to the nearest clear vertical stroke. The result, drawn the same way, with the bar lines numbered afresh from left to right (the numbers may differ from the last round): <image>
+
+Judge it again in the same way and answer in the same format, giving the box edges as the frame's inner edges now stand. Look closely at the box's edges against the highest, lowest, leftmost and rightmost ink of the system, and at each bar line band against its printed bar line. "satisfied" is true only when the box needs no change, every bar line is "good" and none is missing.
+
+== Cooperation, phase 2, round 3 ==
+Round 3, the last check, of the same task (same rules: only Read on the image named here, no code, answer with only the JSON object). Code applied your answer the same way; the result, drawn the same way: <image>
+
+Judge it the same way and answer in the same format. This is the last check: if the layout still isn't right, give your best version, "satisfied": false, and say in the note what is wrong with it, for a person to fix.
+
+== First two-phase experiment (Kinderscenen p. 6), phase 1, round 2 ==
+Round 2 of the same task (same rules: only Read on the named image, no code, answer with only the JSON object). Here is your answer drawn on the page: each line is a light magenta band, continued into the rulers on both sides. The page under the band is unchanged (the paper is tinted, the ink stays black). Image: <image>
+
+Check it: is there exactly one band per system, none missing, none extra? For each band: does it leave at least one staff line of its own system above it, and at least one below it, that the band doesn't touch? Look closely where a band runs near a staff line. If anything needs changing, answer with the whole corrected list and "satisfied": false: you will see it drawn again. If nothing needs changing, answer with the same list and "satisfied": true.
+
+== First two-phase experiment (Kinderscenen p. 6), phase 2, round 2 ==
+Round 2 of the same task (same rules: only Read on the named image, no code, answer with only the JSON object). Your answer, drawn as light magenta bands laid over the strip (the paper under them is tinted, the ink stays black), with a short stub of each band on the rulers at its position: <image>
+
+Check it: does everything of this system lie inside the frame, inside the bands' inner edges (look closely at the highest and lowest elements: notes with ledger lines, slurs, dynamics, beams, brackets), and is the frame tight around it? Does the frame hold anything of the neighbouring systems that could be avoided? Is every bar line inside the system marked, with its printed bar line lying inside its band, none missing, none extra, none at the system's start or end? Read positions against the rulers. If anything needs changing, answer with the whole corrected layout and "satisfied": false: you will see it drawn again. If nothing needs changing, answer with the same layout and "satisfied": true.
+
+== First two-phase experiment, round 3 (both phases) ==
+Round 3, the last check, of the same task (same rules: only Read on the named image, no code, answer with only the JSON object). Your corrected answer, drawn the same way: <image>
+
+Check it the same way. If anything needs changing, answer with the whole corrected layout and "satisfied": false. If nothing needs changing, answer with the same layout and "satisfied": true. This is the last check: if the layout still isn't right, give your best version, "satisfied": false, and say in the note what is wrong with it, for a person to fix.
