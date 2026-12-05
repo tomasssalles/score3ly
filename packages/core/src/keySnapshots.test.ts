@@ -58,26 +58,31 @@ test("canonical JSON and keys of valid JSON of every kind are as they were", asy
 // The replay fixture's requests (fixtures/replay/fake/requests: built by the app's prompts, schemas and stages), keyed.
 // Changed once on purpose by the paid release (batch 33): the requests name their images by new recipe keys, and
 // nothing else in them changed. Changed once more by batch 34 (the prompts): the 16 requests of analyze, extract, review
-// and apply_review (their texts, schemas and issues, each diff read); layout's two unchanged.
+// and apply_review (their texts, schemas and issues, each diff read); layout's two unchanged. Made again with the fake
+// fixture for the two-phase `layout` (version 4): its page's systems and crops differ, so every request did.
 const REQUESTS: [string, string][] = [
-  ["analyze-1-all-round1.json", "cd83d8ee9d5f95453b16a6675e5034e2fb4946451eae8665798ff37e0af4b5ea"],
-  ["analyze-1-p1-round1.json", "05d5cf693a14843cf7f9ea115c9fecc5713e18440ad1e26fc7c2403f58367d96"],
-  ["apply_review-1-p1-s1-round1.json", "35d430cc3fe11994cdd4c05e3da71427749c3a07c270ce05e240cecb4d9b637e"],
-  ["apply_review-1-p1-s2-round1.json", "747c850bfc25c940b7a1d5444cb0efbf9eee0540ae694b48375f67aa0b66e76b"],
-  ["extract-1-p1-s1-round1.json", "eef83fa77e45c0796ebcafa0d74fb28ad0d34c87303bee92c4d5284d57f4438e"],
-  ["extract-1-p1-s2-round1.json", "8e025df3f609047b8608a9944b6800630a6bfab3ee2a76ac0e07acc299a84382"],
-  ["extract-1-p1-s3-round1.json", "d3633a02131a5028d2ece02cae52433c3dbedca48b06a509bec5246baa9283c9"],
-  ["extract-1-p1-s4-round1.json", "a281a9cd39208d2207c6df2972dc162e58d141705a5daefb684a6f93fd0a83df"],
-  ["extract-1-p1-s5-round1.json", "b9264c491e906496730b7d836342a79ecb9dcace6619266ac7ed5470b93a7791"],
-  ["extract-1-p1-s6-round1.json", "3803be8b741c8038eddb712555cf52955882370c8fc72a75accf9b2563fc4e10"],
-  ["layout-1-p1-round1.json", "39f1834db0a3e49842dd0dce7a6b1665a0e3aa0bc3498ad5b54f7a6627b2731d"],
-  ["layout-1-p1-round2.json", "3c872093f2ef26d315eae75079754acf97037d0144835f1d95dedf51c2d05c2a"],
-  ["review-1-p1-s1-round1.json", "58d844f69f16bf94add697c15d4dc327c97efbcc0d13740b4a44a52493ddaa9b"],
-  ["review-1-p1-s2-round1.json", "ee7d5749a90bcb5c517e5e311ea0a672af34183a5d4f4274886ca61b557af25d"],
-  ["review-1-p1-s3-round1.json", "443c3cacedbf80ac672003f42b1916dbc1cf7e5456c7971d96598563e0d33c46"],
-  ["review-1-p1-s4-round1.json", "a69a5a3994935980a377716cc423570b12d7bcb43b8c4297f5f839562026609f"],
-  ["review-1-p1-s5-round1.json", "ced4444f8487cb551bf3e8485928bf5ed27e358a16d8959ea53a3c85a8b936da"],
-  ["review-1-p1-s6-round1.json", "bf45ebc2fa6dd29282fc990037de4fc0ad83f4240312d0cf92fa7433f0fe9e94"],
+  ["analyze-1-all-round1.json", "429694b71e5d0be94a5833bcaac4759dc338167c20fdc6106585680881a804ec"],
+  ["analyze-1-p1-round1.json", "c6f2adeab0141d224d2b9697c0e04695fb5e655b367de74534a0ba953864baec"],
+  ["apply_review-1-p1-s1-round1.json", "a9b1ae700e40aaa7ca2d17a89bdc58a1560c31806a1dae2060a8dc42b1eb2455"],
+  ["apply_review-1-p1-s2-round1.json", "d4854043c6cb9a418f5bd1d33dd8b93c63c15e172091f2635c1f1968a21a463d"],
+  ["extract-1-p1-s1-round1.json", "c0153b561d9d204aff244e4fbeaf7b0f1d53c395b3e4f80dca70aad2b0dc8b49"],
+  ["extract-1-p1-s2-round1.json", "b044259ff50f3f51bb1594ffe920cada2868b3a02a1b76cbba86301d33768cb7"],
+  ["extract-1-p1-s3-round1.json", "9c2fc1a8b608a44080fc87327d525251e2d445a143adfe267bc68f4aaea1d283"],
+  ["extract-1-p1-s4-round1.json", "21ffbe179c16863433e8781f22864bc05001391e25156258283b2f6ee6edbd4c"],
+  ["extract-1-p1-s5-round1.json", "5fbd4567569f1ef9a601912c42149ddf49578ab7cc0b88f212b9ddde69566c91"],
+  ["layout-1-p1-round1.json", "6322f061b83ff0f2a0bd960330f3aa10795ecf72b3a5bc8fc021ed3562e2ad88"],
+  ["layout-1-p1-s1-round1.json", "ddeaffa7ac61aedfb24a6547fba5381947174f6aa48345a1707ff977989b726d"],
+  ["layout-1-p1-s2-round1.json", "e93f57d7501ebcf6674f5958a51a291d55960ad9359f799dc51964dce81c5111"],
+  ["layout-1-p1-s3-round1.json", "eb0e93d50e6d5d4c464942413e39d5668a9c4606de669a8fad97dd3092d70de8"],
+  ["layout-1-p1-s4-round1.json", "81de39565ed2c636e3b059b2637293417b076fdbf01dab1ec76173babb621fb7"],
+  ["layout-1-p1-s4-round2.json", "b46b7eaddb58e622847e23bf6f88fc5af930de996ce0a9fab56c15a41ffcf7b5"],
+  ["layout-1-p1-s5-round1.json", "e0f641d28d7c7c0bf4e86bc53eb5c0bf7324a6845e5ddc93e1b3ad1d1cea3db7"],
+  ["layout-1-p1-s5-round2.json", "84d5ee0cc350632639de831b73306ac3adc814eb67fc003514b3e0a7dc43ba8f"],
+  ["review-1-p1-s1-round1.json", "c3a8c4b7a3b0202e559936860ef52f270a114410680351f176359b7226cda9a7"],
+  ["review-1-p1-s2-round1.json", "bfd92a9dd09de0f2af2c19f0f0595c2398bff89a36fd58b67e999cea1c27df69"],
+  ["review-1-p1-s3-round1.json", "f0de30aae670ec2b9120930563b509fe119a4764714689b38f5867660d17b219"],
+  ["review-1-p1-s4-round1.json", "48ff6aa3e96f72da1ec113011e529f26c702b8cbdd9ad4ba244b2a6e580b3023"],
+  ["review-1-p1-s5-round1.json", "79c3a27afaff49f68c51317553f8a0857b8eccff1c4207a3ba9400bc0b7657d9"],
 ];
 
 test("the replay fixture's requests have the keys they had", async () => {

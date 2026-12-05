@@ -16,10 +16,10 @@
         "boxes": [
           {
             "box": {
-              "bottom": 0.13119999999999998,
-              "left": 0.28,
-              "right": 0.43999999999999995,
-              "top": 0.0688
+              "bottom": 0.2004852,
+              "left": 0.20573999999999998,
+              "right": 0.32972,
+              "top": 0.0889348
             },
             "page": 1
           }
@@ -32,7 +32,7 @@
           }
         ],
         "class": "reading",
-        "id": 8,
+        "id": 7,
         "lilypond": null,
         "location": "The second note of the upper staff",
         "question": "Is this note a D or an E? (A made-up correction from the fake model.)",

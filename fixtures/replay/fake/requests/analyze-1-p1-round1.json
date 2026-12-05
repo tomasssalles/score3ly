@@ -286,16 +286,16 @@
       "content": [
         {
           "mediaType": "image/png",
-          "recipeKey": "63add2e92035442242c5a46a71d217088be1de18de4e219a5bf707fb3a60dcf2",
+          "recipeKey": "626c784cc6303fb8bd6a33f7cfd51edba945c94337b84040ccd385be85e0b8e3",
           "type": "image"
         },
         {
           "mediaType": "image/png",
-          "recipeKey": "7dec69626ab35e9bb92102892bf5fe18788d548ab1000de84d62718b270e85b1",
+          "recipeKey": "458a23b04e4365d6eb88494bac3b823e88db095114f435f7a194a562ebd18088",
           "type": "image"
         },
         {
-          "text": "This is page 1 of the PDF. Its systems are numbers 1 to 6. Analyse it.",
+          "text": "This is page 1 of the PDF. Its systems are numbers 1 to 5. Analyse it.",
           "type": "text"
         }
       ],

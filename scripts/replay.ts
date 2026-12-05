@@ -18,6 +18,9 @@
 //    of the snapshots shows what it did. A patched fixture's PATCHES.md, in the same folder, is kept.
 // The replay answers each call with the answer recorded at its place (stage, item, round), so the prompts can change
 // without making the recordings stale; a place without a recording fails its stage.
+// A fixture whose recording can't be replayed any more (the pipeline now asks questions it can't answer), until it is
+// recorded again, is skipped: a file `SKIP` in its folder (fixtures/replay/<name>/SKIP) says why. It is listed as
+// skipped with that reason and not replayed, with `--update` too, and `--only` on it says so.
 //
 // Needs Playwright's Chromium, as the screenshots do (scripts/screenshots.ts). About a minute per fixture.
 
@@ -273,15 +276,23 @@ async function main() {
     .filter((n) => !ONLY || n === ONLY);
   if (names.length === 0) throw new Error(`no fixtures in ${relative(ROOT, FIXTURES)}${ONLY ? ` named ${ONLY}` : ""}`);
   let failed = 0;
+  let skipped = 0;
   for (const name of names) {
+    const skip = join(FIXTURES, name, "SKIP");
+    if (existsSync(skip)) {
+      console.log(`${name}: skipped: ${readFileSync(skip, "utf8").trim()}`);
+      skipped++;
+      continue;
+    }
     console.log(`${name}…`);
     const problems = await replay(name);
     for (const p of problems) console.log(`  ${p}`);
     if (problems.length > 0) failed++;
     else if (!UPDATE) console.log("  as before");
   }
+  if (skipped > 0) console.log(`\n${skipped} of ${names.length} fixtures skipped.`);
   if (failed > 0) {
-    console.log(`\n${failed} of ${names.length} fixtures differ. If a change was made on purpose: \`npm run replay -- --update\`, and look at the snapshots' diff.`);
+    console.log(`\n${failed} of ${names.length - skipped} fixtures replayed differ. If a change was made on purpose: \`npm run replay -- --update\`, and look at the snapshots' diff.`);
     process.exit(1);
   }
 }

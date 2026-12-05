@@ -354,7 +354,7 @@
         },
         {
           "mediaType": "image/png",
-          "recipeKey": "c7e8068dd5b1cbf2af227953ffb6ec12680b4650b946e3494bb84d2d251c50b0",
+          "recipeKey": "4019063d1d955566bf06e7121c743df523172d60190b1b4d2f317ab23b09706e",
           "type": "image"
         },
         {
@@ -363,7 +363,7 @@
         },
         {
           "mediaType": "image/png",
-          "recipeKey": "3875a22c96a725d00c808f189dc0a95f1a0c51e948f44f65a6c14728d2411135",
+          "recipeKey": "344a5b04dae5f960eeeb81b9859e0ec6b29d7e8478be52e95e7d9f0e80c842a5",
           "type": "image"
         },
         {
@@ -372,7 +372,7 @@
         },
         {
           "mediaType": "image/png",
-          "recipeKey": "2752d1560c3a021cb848ca6e82689b659e06ab9a44a46679fa3b22f17d51c21c",
+          "recipeKey": "fd075189a0662251e4e42b91a543860bd0c9182e1e9790d3ac77b03663590429",
           "type": "image"
         },
         {
@@ -381,7 +381,7 @@
         },
         {
           "mediaType": "image/png",
-          "recipeKey": "a2fd3d96c88716281de596858cd113ff5febf9bf6339e4785ff60c902f203e73",
+          "recipeKey": "2b1f415e5a55aadd96b7d19d97007b221632a1c9f260beb45325c60047853bec",
           "type": "image"
         },
         {
@@ -390,7 +390,16 @@
         },
         {
           "mediaType": "image/png",
-          "recipeKey": "c85098d6fe5f9fc27df90a29004dee8e0e37b2011961796cf77d42b17524fd26",
+          "recipeKey": "c8cd81235cfa0490256d18e90cc444a56da1bd6732456e6a6c19cda884181fce",
+          "type": "image"
+        },
+        {
+          "text": "System 2, stretch 5:",
+          "type": "text"
+        },
+        {
+          "mediaType": "image/png",
+          "recipeKey": "3b9201f03b9898dda872080be1404b51f0b4281d2ab33cf556fba5a8549e26e9",
           "type": "image"
         },
         {
@@ -399,7 +408,7 @@
         },
         {
           "mediaType": "image/png",
-          "recipeKey": "e2927559522701915b6ccf626ddc6dc7df795ca36b922fd53fc6b0213040e3aa",
+          "recipeKey": "dc8231b88ea3f51a151f36897c2c05214d6c479ebde877b492948b8f54096325",
           "type": "image"
         },
         {
@@ -408,11 +417,11 @@
         },
         {
           "mediaType": "image/png",
-          "recipeKey": "e9cf584a43d56bf9624cf5152a8f502f546b5d2035918771b4d8776f40b2686d",
+          "recipeKey": "5f1064a85d96d1dd0e52737de6612fb5fc750d677ad31c4322764ba3644b471d",
           "type": "image"
         },
         {
-          "text": "Transcribe this system. The request:\n\n{\n \"system\": 2,\n \"page\": 1,\n \"stretches\": 4,\n \"firstOfPiece\": false,\n \"lastOfPiece\": false,\n \"previousMeasureContinues\": false,\n \"staves\": [\n  {\n   \"staff\": 1,\n   \"description\": \"staff 1\",\n   \"lastSeen\": 1\n  },\n  {\n   \"staff\": 2,\n   \"description\": \"staff 2\",\n   \"lastSeen\": 1\n  }\n ],\n \"voices\": [\n  {\n   \"voice\": 1,\n   \"description\": \"voice on staff 1\",\n   \"lastSeen\": 1\n  },\n  {\n   \"voice\": 2,\n   \"description\": \"voice on staff 2\",\n   \"lastSeen\": 1\n  }\n ],\n \"signatures\": [\n  {\n   \"staff\": 1,\n   \"clef\": \"treble\",\n   \"key\": \"0\",\n   \"time\": \"4/4\"\n  },\n  {\n   \"staff\": 2,\n   \"clef\": \"bass\",\n   \"key\": \"0\",\n   \"time\": \"4/4\"\n  }\n ],\n \"openMarks\": [],\n \"openEnding\": false,\n \"hints\": {\n  \"staves\": null,\n  \"onThisSystem\": [],\n  \"spans\": [],\n  \"pageNotes\": []\n },\n \"observations\": {\n  \"pages\": [\n   {\n    \"changes\": [],\n    \"directions\": [],\n    \"endings\": [],\n    \"notes\": [],\n    \"ottavas\": [],\n    \"page\": 1,\n    \"specialBarLines\": [],\n    \"systems\": []\n   }\n  ],\n  \"score\": {\n   \"form\": [],\n   \"instrumentation\": [],\n   \"notesForTranscription\": [],\n   \"recurringMaterial\": [],\n   \"style\": []\n  }\n }\n}",
+          "text": "Transcribe this system. The request:\n\n{\n \"system\": 2,\n \"page\": 1,\n \"stretches\": 5,\n \"firstOfPiece\": false,\n \"lastOfPiece\": false,\n \"previousMeasureContinues\": false,\n \"staves\": [\n  {\n   \"staff\": 1,\n   \"description\": \"staff 1\",\n   \"lastSeen\": 1\n  },\n  {\n   \"staff\": 2,\n   \"description\": \"staff 2\",\n   \"lastSeen\": 1\n  }\n ],\n \"voices\": [\n  {\n   \"voice\": 1,\n   \"description\": \"voice on staff 1\",\n   \"lastSeen\": 1\n  },\n  {\n   \"voice\": 2,\n   \"description\": \"voice on staff 2\",\n   \"lastSeen\": 1\n  }\n ],\n \"signatures\": [\n  {\n   \"staff\": 1,\n   \"clef\": \"treble\",\n   \"key\": \"0\",\n   \"time\": \"4/4\"\n  },\n  {\n   \"staff\": 2,\n   \"clef\": \"bass\",\n   \"key\": \"0\",\n   \"time\": \"4/4\"\n  }\n ],\n \"openMarks\": [],\n \"openEnding\": false,\n \"hints\": {\n  \"staves\": null,\n  \"onThisSystem\": [],\n  \"spans\": [],\n  \"pageNotes\": []\n },\n \"observations\": {\n  \"pages\": [\n   {\n    \"changes\": [],\n    \"directions\": [],\n    \"endings\": [],\n    \"notes\": [],\n    \"ottavas\": [],\n    \"page\": 1,\n    \"specialBarLines\": [],\n    \"systems\": []\n   }\n  ],\n  \"score\": {\n   \"form\": [],\n   \"instrumentation\": [],\n   \"notesForTranscription\": [],\n   \"recurringMaterial\": [],\n   \"style\": []\n  }\n }\n}",
           "type": "text"
         }
       ],

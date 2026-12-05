@@ -177,6 +177,54 @@
             "voice": 2
           }
         ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 5,
+        "voices": [
+          {
+            "description": null,
+            "music": "R1",
+            "staff": 1,
+            "voice": 1
+          },
+          {
+            "description": null,
+            "music": "R1",
+            "staff": 2,
+            "voice": 2
+          }
+        ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 6,
+        "voices": [
+          {
+            "description": null,
+            "music": "R1",
+            "staff": 1,
+            "voice": 1
+          },
+          {
+            "description": null,
+            "music": "R1",
+            "staff": 2,
+            "voice": 2
+          }
+        ]
       }
     ]
   },
@@ -202,10 +250,10 @@
       "boxes": [
         {
           "box": {
-            "bottom": 0.11560000000000001,
-            "left": 0.121,
-            "right": 0.21400000000000002,
-            "top": 0.0532
+            "bottom": 0.1725976,
+            "left": 0.05439,
+            "right": 0.14196,
+            "top": 0.0610472
           },
           "page": 1
         }
@@ -252,10 +300,10 @@
       "boxes": [
         {
           "box": {
-            "bottom": 0.11560000000000001,
-            "left": 0.17200000000000001,
-            "right": 0.41800000000000004,
-            "top": 0.0532
+            "bottom": 0.1725976,
+            "left": 0.11986000000000001,
+            "right": 0.40384000000000003,
+            "top": 0.0610472
           },
           "page": 1
         }
@@ -304,10 +352,10 @@
       "boxes": [
         {
           "box": {
-            "bottom": 0.13119999999999998,
-            "left": 0.28,
-            "right": 0.43999999999999995,
-            "top": 0.0688
+            "bottom": 0.2004852,
+            "left": 0.20573999999999998,
+            "right": 0.32972,
+            "top": 0.0889348
           },
           "page": 1
         }
@@ -320,7 +368,7 @@
         }
       ],
       "class": "reading",
-      "id": 8,
+      "id": 7,
       "lilypond": null,
       "location": "The second note of the upper staff",
       "question": "Is this note a D or an E? (A made-up correction from the fake model.)",

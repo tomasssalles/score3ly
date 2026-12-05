@@ -177,6 +177,54 @@
             "voice": 2
           }
         ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 5,
+        "voices": [
+          {
+            "description": null,
+            "music": "R1",
+            "staff": 1,
+            "voice": 1
+          },
+          {
+            "description": null,
+            "music": "R1",
+            "staff": 2,
+            "voice": 2
+          }
+        ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 6,
+        "voices": [
+          {
+            "description": null,
+            "music": "R1",
+            "staff": 1,
+            "voice": 1
+          },
+          {
+            "description": null,
+            "music": "R1",
+            "staff": 2,
+            "voice": 2
+          }
+        ]
       }
     ]
   },
@@ -202,10 +250,10 @@
       "boxes": [
         {
           "box": {
-            "bottom": 0.11560000000000001,
-            "left": 0.121,
-            "right": 0.21400000000000002,
-            "top": 0.0532
+            "bottom": 0.1725976,
+            "left": 0.05439,
+            "right": 0.14196,
+            "top": 0.0610472
           },
           "page": 1
         }
@@ -246,10 +294,10 @@
       "boxes": [
         {
           "box": {
-            "bottom": 0.11560000000000001,
-            "left": 0.17200000000000001,
-            "right": 0.41800000000000004,
-            "top": 0.0532
+            "bottom": 0.1725976,
+            "left": 0.11986000000000001,
+            "right": 0.40384000000000003,
+            "top": 0.0610472
           },
           "page": 1
         }

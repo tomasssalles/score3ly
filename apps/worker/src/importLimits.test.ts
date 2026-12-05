@@ -1,7 +1,7 @@
 // The import of a large project within D1's limits and a Worker's CPU (the code review's batch 11, E1): on the Node
 // host, whose limits mode refuses a statement or a request over D1's limits (testPlatform.ts). The project is the size
 // of the owner's test on the deployed instance (2026-11-24) or larger: Liszt's Consolations, 22 pages and 132 systems,
-// run with the fake model, a 15.8 MB project.json. Here the replay fixture's page (six systems) is made 32 pages, 192
+// run with the fake model, a 15.8 MB project.json. Here the replay fixture's page (five systems) is made 32 pages, 160
 // systems: the fixture's rows per system are fewer than a real score's, and 22 pages make only 10.9 MB.
 
 import { after, before, test } from "node:test";
@@ -35,6 +35,15 @@ const PAGES = 32;
 function largeExport(pages: number): { rows: ProjectExport; files: Record<string, Uint8Array> } {
   const files = unzipSync(new Uint8Array(readFileSync(FIXTURE)));
   const rows = JSON.parse(new TextDecoder().decode(files["project.json"])) as ProjectExport;
+  // A file exported before `inputsOnStage` (docs/database.md, "What a stage read") also linked those steps' outputs to
+  // their inputs, which the import leaves out (checked below). The fixture, made since, has no such links: they are
+  // added as an older file had them, each such output linked to its stage's inputs.
+  const stepOfStage = new Map(rows.stages.map((st) => [st.id, st.step]));
+  const linked = new Set(rows.output_inputs.map((oi) => oi.output_id));
+  for (const o of rows.outputs) {
+    if (!inputsOnStage(String(stepOfStage.get(o.stage_id))) || linked.has(o.id)) continue;
+    for (const si of rows.stage_inputs) if (si.stage_id === o.stage_id) rows.output_inputs.push({ output_id: o.id, input_id: si.output_id });
+  }
   const perPage = (item: unknown) => typeof item === "string" && item.startsWith("p1");
   const onPage = (item: string, k: number) => item.replace(/^p1/, `p${k}`);
   const copyId = (id: unknown, k: number) => (k === 1 ? id : `${id}~${k}`);
@@ -82,7 +91,7 @@ test("a project larger than the owner's test (15.8 MB) imports in requests that 
   const text = JSON.stringify(rows, null, 2) + "\n"; // as the file holds it
   t.diagnostic(`project.json: ${(text.length / 1e6).toFixed(1)} MB, ${rows.outputs.length} outputs, ${rows.output_inputs.length} output inputs, ${rows.llm_calls.length} calls, ${rows.image_fingerprints.length} fingerprints`);
   assert.ok(text.length > 15e6, `${text.length} bytes`);
-  assert.equal(new Set(rows.outputs.map((o) => String(o.item)).filter((item) => /^p\d+\/s\d+$/.test(item))).size, PAGES * 6);
+  assert.equal(new Set(rows.outputs.map((o) => String(o.item)).filter((item) => /^p\d+\/s\d+$/.test(item))).size, PAGES * 5);
 
   const pdf = rows.project.pdf_sha256;
   assert.equal((await app.request(`/api/pdfs/${pdf}`, { method: "PUT", body: files[`pdf/${pdf}.pdf`] as Uint8Array<ArrayBuffer> }, env)).status, 204);
@@ -108,7 +117,7 @@ test("a project larger than the owner's test (15.8 MB) imports in requests that 
   // All of it arrived.
   const n = async (sql: string) => (await env.DB.prepare(sql).bind(id).first<{ n: number }>())!.n;
   assert.equal(await n("SELECT COUNT(*) AS n FROM outputs o JOIN stages s ON s.id = o.stage_id WHERE s.created_in = ?"), rows.outputs.length);
-  // Every link but those of review and apply_review outputs, which an older file like this one has, and whose stage's
+  // Every link but those of review and apply_review outputs, which an older file has (added above), and whose stage's
   // inputs hold them (docs/database.md, "What a stage read").
   const stepOf = new Map(rows.stages.map((st) => [st.id, st.step]));
   const stageOf = new Map(rows.outputs.map((o) => [o.id, o.stage_id]));

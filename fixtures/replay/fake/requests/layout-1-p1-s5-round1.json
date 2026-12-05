@@ -1,0 +1,134 @@
+{
+  "jsonSchema": {
+    "additionalProperties": false,
+    "properties": {
+      "barLines": {
+        "description": "Every numbered bar line, once each.",
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "exact": {
+              "description": "For \"off\": true if x must stay exactly as you give it. Else false.",
+              "type": "boolean"
+            },
+            "n": {
+              "description": "The bar line's number, as drawn.",
+              "type": "integer"
+            },
+            "verdict": {
+              "description": "good, notBarLine or off.",
+              "enum": [
+                "good",
+                "notBarLine",
+                "off"
+              ],
+              "type": "string"
+            },
+            "x": {
+              "description": "For \"off\": x of the printed bar line, from 0 to 1. Else -1.",
+              "type": "number"
+            }
+          },
+          "required": [
+            "n",
+            "verdict",
+            "x",
+            "exact"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "box": {
+        "additionalProperties": false,
+        "description": "The box's edges, the frame's inner edges: tight around everything of the system.",
+        "properties": {
+          "bottom": {
+            "description": "y of the box's bottom edge, from 0 to 1: the lowest element of the system.",
+            "type": "number"
+          },
+          "left": {
+            "description": "x of the box's left edge, from 0 to 1.",
+            "type": "number"
+          },
+          "right": {
+            "description": "x of the box's right edge, from 0 to 1: the system's last bar line.",
+            "type": "number"
+          },
+          "top": {
+            "description": "y of the box's top edge, from 0 to 1: the highest element of the system.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ],
+        "type": "object"
+      },
+      "missing": {
+        "description": "Every printed bar line inside the system that has no band, left to right.",
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "exact": {
+              "description": "true if x must stay exactly as you give it.",
+              "type": "boolean"
+            },
+            "x": {
+              "description": "x of the printed bar line, from 0 to 1.",
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "exact"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "note": {
+        "description": "For yourself in the next round, which won't see this drawing: what you saw and what you changed or would watch, briefly. In the last round, if not satisfied: what is still wrong, for a person to fix. \"\" if there is nothing to say.",
+        "type": "string"
+      },
+      "rightExact": {
+        "description": "true if the right edge must stay exactly where you give it.",
+        "type": "boolean"
+      },
+      "satisfied": {
+        "description": "true only when the box needs no change, every bar line is good and none is missing.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "box",
+      "rightExact",
+      "barLines",
+      "missing",
+      "satisfied",
+      "note"
+    ],
+    "type": "object"
+  },
+  "maxOutputTokens": 16000,
+  "messages": [
+    {
+      "content": [
+        {
+          "mediaType": "image/png",
+          "recipeKey": "6e7aa2ed85e664bf00b1bc0a3d1ed507360bf1492d6c57d0f00d3ee44c0d91a9",
+          "type": "image"
+        },
+        {
+          "text": "This strip runs from just above the middle of the lowest staff of the system above to the bottom of the page.\n\nThis is round 1 of 3. The drawing shows code's proposal for the system's layout.\n\nThe layout as drawn now: the box left 0.0365, right 0.9622, top 0.4052, bottom 0.9717; no bar lines.",
+          "type": "text"
+        }
+      ],
+      "role": "user"
+    }
+  ],
+  "system": "You help code find the exact layout of one system of printed music, so that code can cut the system out of the page, and cut it into the stretches between its bar lines. You are precise: what you give is used as is, and a box that cuts something off makes everything after it worse. You are the authority: code's proposals and its corrections of your positions are suggestions, and what you insist on is kept.\n\nThe image is a strip of a page, as wide as the page, with the page's other systems above and below cut off at their staves. The system to lay out is the one whose staves are complete in this strip; parts of its neighbours may be visible above or below it.\n\nThe strip has rulers on all four sides. The rulers above and below go from 0 (the strip's left edge) to 1 (its right edge), labelled every 0.1, with ticks every 0.01. The rulers on the left and right go from 0 (the strip's top edge) to 1 (its bottom edge), labelled every 0.1, with ticks every 0.05. All positions are fractions of the strip, as the rulers show them.\n\nCode draws on the image with light coloured bands, laid over it by multiplying: the paper under a band takes its colour, and the ink stays black, so a printed line inside a band can still be seen. Each line has a short stub of its band on the rulers, at its position.\n- The box is a frame of four bands drawn just outside it: the box's edges are the frame's inner edges.\n- Each bar line is a vertical band centred on its position, numbered on the ruler above the strip, beside its stub.\n\nThe box must hold, in this order of priority:\n1. every element printed that belongs to this system. Left to right: from the brace, bracket or start of the staves (with the instrument names beside them, if any) to the system's last bar line. Top to bottom: its staves and everything above and below them that belongs to it: ledger lines, notes, stems and beams far above or below the staves, slurs, ties, fermatas, accents, dynamics, hairpins, fingerings, pedal marks, ottava lines, volta brackets, lyrics, tempo and metronome marks. Not the title of the page or of the piece, nor headers, page numbers or piece numbers. When unsure whether an element belongs to this system or a neighbour, include it: later stages that read the music can ignore a neighbour's element, but can't guess one missing from the crop.\n2. tightly: don't add a margin, code adds the room it needs when it cuts the system out.\n3. nothing of the neighbouring systems, as far as 1 and 2 allow. A neighbour's element inside the box is a reason to look again, since usually an edge is in the wrong place; where the systems' symbols interleave, it can't be avoided.\nJudge it by what you can see: everything of the system lies inside the frame, inside the bands' inner edges, and the frame is tight around it. Look closely at the highest, lowest, leftmost and rightmost ink of the system.\n\nA bar line is a vertical line inside the system that separates measures, including double bar lines, repeat signs (one position each, at the middle of the sign) and a bar line that splits a measure; not the line at the system's very start or its very end, for which the box's edges stand.\n\nGive:\n- The box's four edges, corrected where needed (the same values where an edge is right).\n- Every numbered bar line: \"good\" (a printed bar line lies inside its band), \"notBarLine\" (there is no printed bar line there), or \"off\" (a printed bar line is close by, but not inside the band; then also give \"x\", its position).\n- \"missing\": the x of every printed bar line inside the system that has no band. If you move a box edge past a printed bar line (the right edge past what was taken for the system's last bar line, to the real last one), that bar line is now inside the system: list it here.\n\nCode moves the positions you give onto the printed lines it finds near them: a bar line onto a vertical line spanning the whole system, the right edge onto the right side of the final bar line. Where you are sure of a position as you give it, mark it \"exact\", and code keeps it as it is.\n\n\"satisfied\" is true only when the box needs no change, every bar line is \"good\" and none is missing. You may be satisfied in the first round already, if code's proposal is right."
+}

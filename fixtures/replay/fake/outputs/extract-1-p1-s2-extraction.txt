@@ -147,6 +147,30 @@
             "voice": 2
           }
         ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 5,
+        "voices": [
+          {
+            "description": null,
+            "music": "R1",
+            "staff": 1,
+            "voice": 1
+          },
+          {
+            "description": null,
+            "music": "R1",
+            "staff": 2,
+            "voice": 2
+          }
+        ]
       }
     ]
   },
@@ -172,10 +196,10 @@
       "boxes": [
         {
           "box": {
-            "bottom": 0.2756,
-            "left": 0.121,
-            "right": 0.21400000000000002,
-            "top": 0.2132
+            "bottom": 0.3598076,
+            "left": 0.055535,
+            "right": 0.14984,
+            "top": 0.2583192
           },
           "page": 1
         }

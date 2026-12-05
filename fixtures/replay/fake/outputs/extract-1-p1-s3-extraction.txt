@@ -147,6 +147,54 @@
             "voice": 2
           }
         ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 5,
+        "voices": [
+          {
+            "description": null,
+            "music": "R1",
+            "staff": 1,
+            "voice": 1
+          },
+          {
+            "description": null,
+            "music": "R1",
+            "staff": 2,
+            "voice": 2
+          }
+        ]
+      },
+      {
+        "changes": [],
+        "class": "new",
+        "ending": null,
+        "kind": "normal",
+        "measureNumber": null,
+        "printedNumber": null,
+        "rightBarLine": "single",
+        "stretch": 6,
+        "voices": [
+          {
+            "description": null,
+            "music": "R1",
+            "staff": 1,
+            "voice": 1
+          },
+          {
+            "description": null,
+            "music": "R1",
+            "staff": 2,
+            "voice": 2
+          }
+        ]
       }
     ]
   },
@@ -172,10 +220,10 @@
       "boxes": [
         {
           "box": {
-            "bottom": 0.4356,
-            "left": 0.121,
-            "right": 0.21400000000000002,
-            "top": 0.37320000000000003
+            "bottom": 0.5380342,
+            "left": 0.05391,
+            "right": 0.14154,
+            "top": 0.4390574
           },
           "page": 1
         }

@@ -391,16 +391,16 @@
     {
       "content": [
         {
-          "text": "Page 1 (systems 1–6):",
+          "text": "Page 1 (systems 1–5):",
           "type": "text"
         },
         {
           "mediaType": "image/png",
-          "recipeKey": "6b3909b5cee59f698c463862bee00894127e40c3f9d81b30f01d9193a5ca59fe",
+          "recipeKey": "8991bbf90d31e7498c6800b979a6329ac462f67e37ae4b2f7008af2d8898c388",
           "type": "image"
         },
         {
-          "text": "These were the results of the pages, one by one (JSON; every metadata item has the page it was found on, every system and observation item its id). Combine them, looking at the pages above where you need to.\n\n[{\"page\":1,\"systems\":[1,2,3,4,5,6],\"metadata\":[],\"observations\":{\"systems\":[],\"items\":[]}}]",
+          "text": "These were the results of the pages, one by one (JSON; every metadata item has the page it was found on, every system and observation item its id). Combine them, looking at the pages above where you need to.\n\n[{\"page\":1,\"systems\":[1,2,3,4,5],\"metadata\":[],\"observations\":{\"systems\":[],\"items\":[]}}]",
           "type": "text"
         }
       ],

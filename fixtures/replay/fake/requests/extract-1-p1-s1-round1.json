@@ -354,7 +354,7 @@
         },
         {
           "mediaType": "image/png",
-          "recipeKey": "e2927559522701915b6ccf626ddc6dc7df795ca36b922fd53fc6b0213040e3aa",
+          "recipeKey": "dc8231b88ea3f51a151f36897c2c05214d6c479ebde877b492948b8f54096325",
           "type": "image"
         },
         {
@@ -363,7 +363,7 @@
         },
         {
           "mediaType": "image/png",
-          "recipeKey": "e67dff8eaf3d9cd174dd680371c1665d4b6d1c192b7255649ab39cc33f6fbd74",
+          "recipeKey": "4b22cde66240e6be5343edd6091ea90528aa9e94bcba01f8ba95c1780e6992bc",
           "type": "image"
         },
         {
@@ -372,7 +372,7 @@
         },
         {
           "mediaType": "image/png",
-          "recipeKey": "bffc62f4d86643fb92c0f95eb5537bd32dad83137df0c46ba0397086c56f99d3",
+          "recipeKey": "c43334a5f4fd87271b21f326b9dbe9a2c47402033fa66c799190d37f3efd5e75",
           "type": "image"
         },
         {
@@ -381,7 +381,7 @@
         },
         {
           "mediaType": "image/png",
-          "recipeKey": "40b2e41b4311ab87bc63bf03bc12035cfc73fc636391a60ad5821ee848f8c66d",
+          "recipeKey": "881e8e49c640cacf67c701f118895136f704ad0f0cf083fd05eddd5b4e7d8e0b",
           "type": "image"
         },
         {
@@ -390,7 +390,25 @@
         },
         {
           "mediaType": "image/png",
-          "recipeKey": "dd3c2051ad0441038a96cacfb4b202dc89355ead2364b1a5ce0498f6d981c3a7",
+          "recipeKey": "b4dc923004e77372c4a56b56d6e957e2eeea0de06ba63ab27443e7010c866d33",
+          "type": "image"
+        },
+        {
+          "text": "System 1, stretch 5:",
+          "type": "text"
+        },
+        {
+          "mediaType": "image/png",
+          "recipeKey": "d50f5320be803e5d21f1b40427117f7e54cbeb58cf4732a3b90d51260c22e3b7",
+          "type": "image"
+        },
+        {
+          "text": "System 1, stretch 6:",
+          "type": "text"
+        },
+        {
+          "mediaType": "image/png",
+          "recipeKey": "17b59d62a9826064325c36a0eb77a922e6444975c9206a6cc986e53041e0431d",
           "type": "image"
         },
         {
@@ -399,11 +417,11 @@
         },
         {
           "mediaType": "image/png",
-          "recipeKey": "c7e8068dd5b1cbf2af227953ffb6ec12680b4650b946e3494bb84d2d251c50b0",
+          "recipeKey": "4019063d1d955566bf06e7121c743df523172d60190b1b4d2f317ab23b09706e",
           "type": "image"
         },
         {
-          "text": "Transcribe this system. The request:\n\n{\n \"system\": 1,\n \"page\": 1,\n \"stretches\": 4,\n \"firstOfPiece\": true,\n \"lastOfPiece\": false,\n \"previousMeasureContinues\": false,\n \"staves\": [],\n \"voices\": [],\n \"signatures\": [],\n \"openMarks\": [],\n \"openEnding\": false,\n \"hints\": {\n  \"staves\": null,\n  \"onThisSystem\": [],\n  \"spans\": [],\n  \"pageNotes\": []\n },\n \"observations\": {\n  \"pages\": [\n   {\n    \"changes\": [],\n    \"directions\": [],\n    \"endings\": [],\n    \"notes\": [],\n    \"ottavas\": [],\n    \"page\": 1,\n    \"specialBarLines\": [],\n    \"systems\": []\n   }\n  ],\n  \"score\": {\n   \"form\": [],\n   \"instrumentation\": [],\n   \"notesForTranscription\": [],\n   \"recurringMaterial\": [],\n   \"style\": []\n  }\n }\n}",
+          "text": "Transcribe this system. The request:\n\n{\n \"system\": 1,\n \"page\": 1,\n \"stretches\": 6,\n \"firstOfPiece\": true,\n \"lastOfPiece\": false,\n \"previousMeasureContinues\": false,\n \"staves\": [],\n \"voices\": [],\n \"signatures\": [],\n \"openMarks\": [],\n \"openEnding\": false,\n \"hints\": {\n  \"staves\": null,\n  \"onThisSystem\": [],\n  \"spans\": [],\n  \"pageNotes\": []\n },\n \"observations\": {\n  \"pages\": [\n   {\n    \"changes\": [],\n    \"directions\": [],\n    \"endings\": [],\n    \"notes\": [],\n    \"ottavas\": [],\n    \"page\": 1,\n    \"specialBarLines\": [],\n    \"systems\": []\n   }\n  ],\n  \"score\": {\n   \"form\": [],\n   \"instrumentation\": [],\n   \"notesForTranscription\": [],\n   \"recurringMaterial\": [],\n   \"style\": []\n  }\n }\n}",
           "type": "text"
         }
       ],

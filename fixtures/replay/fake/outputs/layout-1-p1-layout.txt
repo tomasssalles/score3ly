@@ -1,86 +1,334 @@
 {
   "angle": -0.065,
+  "bandColor": "#ff82ff",
   "flagged": false,
+  "limit": {
+    "maxLongEdge": 2576,
+    "maxPixels": 3750000
+  },
+  "music": null,
   "note": "",
-  "rounds": 2,
+  "rounds": 8,
   "severelySkewed": false,
+  "staves": [
+    {
+      "angle": 0.066,
+      "center": 0.1161,
+      "confirmed": true,
+      "height": 0.0263,
+      "lines": 5,
+      "system": 1
+    },
+    {
+      "angle": 0.065,
+      "center": 0.1929,
+      "confirmed": true,
+      "height": 0.0258,
+      "lines": 5,
+      "system": 1
+    },
+    {
+      "angle": -0.147,
+      "center": 0.2965,
+      "confirmed": true,
+      "height": 0.026,
+      "lines": 5,
+      "system": 2
+    },
+    {
+      "angle": -0.066,
+      "center": 0.373,
+      "confirmed": true,
+      "height": 0.026,
+      "lines": 5,
+      "system": 2
+    },
+    {
+      "angle": -0.071,
+      "center": 0.4773,
+      "confirmed": true,
+      "height": 0.0259,
+      "lines": 5,
+      "system": 3
+    },
+    {
+      "angle": -0.057,
+      "center": 0.5532,
+      "confirmed": true,
+      "height": 0.026,
+      "lines": 5,
+      "system": 3
+    },
+    {
+      "angle": 0.061,
+      "center": 0.6509,
+      "confirmed": true,
+      "height": 0.0262,
+      "lines": 5,
+      "system": 4
+    },
+    {
+      "angle": 0.062,
+      "center": 0.7329,
+      "confirmed": true,
+      "height": 0.026,
+      "lines": 5,
+      "system": 4
+    },
+    {
+      "angle": -0.039,
+      "center": 0.9141,
+      "confirmed": true,
+      "height": 0.026,
+      "lines": 5,
+      "system": 5
+    }
+  ],
+  "stavesDrawn": [
+    {
+      "angle": 0.066,
+      "center": 0.1161,
+      "confirmed": true,
+      "height": 0.0263
+    },
+    {
+      "angle": 0.065,
+      "center": 0.1929,
+      "confirmed": true,
+      "height": 0.0258
+    },
+    {
+      "angle": -0.147,
+      "center": 0.2965,
+      "confirmed": true,
+      "height": 0.026
+    },
+    {
+      "angle": -0.066,
+      "center": 0.373,
+      "confirmed": true,
+      "height": 0.026
+    },
+    {
+      "angle": -0.071,
+      "center": 0.4773,
+      "confirmed": true,
+      "height": 0.0259
+    },
+    {
+      "angle": -0.057,
+      "center": 0.5532,
+      "confirmed": true,
+      "height": 0.026
+    },
+    {
+      "angle": 0.061,
+      "center": 0.6509,
+      "confirmed": true,
+      "height": 0.0262
+    },
+    {
+      "angle": 0.062,
+      "center": 0.7329,
+      "confirmed": true,
+      "height": 0.026
+    },
+    {
+      "angle": -0.039,
+      "center": 0.9141,
+      "confirmed": true,
+      "height": 0.026
+    }
+  ],
+  "stavesFlagged": false,
+  "stavesNote": "",
+  "stavesRounds": 1,
+  "systemDetails": [
+    {
+      "drawn": {
+        "barLines": [
+          0.2523,
+          0.3819,
+          0.5255,
+          0.6745,
+          0.8407
+        ],
+        "box": {
+          "bottom": 0.8209,
+          "left": 0.0352,
+          "right": 0.9618,
+          "top": 0.122
+        }
+      },
+      "flagged": false,
+      "note": "",
+      "rounds": 1,
+      "strip": {
+        "bottom": 0.306647,
+        "top": 0.000302
+      }
+    },
+    {
+      "drawn": {
+        "barLines": [
+          0.2751,
+          0.4018,
+          0.537,
+          0.8404
+        ],
+        "box": {
+          "bottom": 0.8178,
+          "left": 0.0341,
+          "right": 0.9623,
+          "top": 0.1782
+        }
+      },
+      "flagged": false,
+      "note": "",
+      "rounds": 1,
+      "strip": {
+        "bottom": 0.487311,
+        "top": 0.182779
+      }
+    },
+    {
+      "drawn": {
+        "barLines": [
+          0.2607,
+          0.3729,
+          0.5282,
+          0.661,
+          0.7974
+        ],
+        "box": {
+          "bottom": 0.8239,
+          "left": 0.0347,
+          "right": 0.962,
+          "top": 0.1862
+        }
+      },
+      "flagged": false,
+      "note": "",
+      "rounds": 1,
+      "strip": {
+        "bottom": 0.660725,
+        "top": 0.36284
+      }
+    },
+    {
+      "drawn": {
+        "barLines": [
+          0.2588,
+          0.4929,
+          0.7269
+        ],
+        "box": {
+          "bottom": 0.7057,
+          "left": 0.0247,
+          "right": 0.961,
+          "top": 0.1377
+        }
+      },
+      "flagged": false,
+      "note": "",
+      "rounds": 2,
+      "strip": {
+        "bottom": 0.924169,
+        "top": 0.5429
+      }
+    },
+    {
+      "drawn": {
+        "barLines": [
+          0.2679,
+          0.4994,
+          0.7308
+        ],
+        "box": {
+          "bottom": 0.9717,
+          "left": 0.0365,
+          "right": 0.9622,
+          "top": 0.4052
+        }
+      },
+      "flagged": false,
+      "note": "",
+      "rounds": 2,
+      "strip": {
+        "bottom": 0.999698,
+        "top": 0.722961
+      }
+    }
+  ],
   "systems": [
     {
       "barLines": [
-        0.3,
-        0.5,
-        0.7
+        0.2523,
+        0.3819,
+        0.5255,
+        0.6745,
+        0.8407
       ],
       "box": {
-        "bottom": 0.16,
-        "left": 0.1,
-        "right": 0.9,
-        "top": 0.04
+        "bottom": 0.25197,
+        "left": 0.0352,
+        "right": 0.9618,
+        "top": 0.03745
       }
     },
     {
       "barLines": [
-        0.3,
-        0.5,
-        0.7
+        0.2751,
+        0.4018,
+        0.537,
+        0.8404
       ],
       "box": {
-        "bottom": 0.32,
-        "left": 0.1,
-        "right": 0.9,
-        "top": 0.2
+        "bottom": 0.43202,
+        "left": 0.0341,
+        "right": 0.9623,
+        "top": 0.23685
       }
     },
     {
       "barLines": [
-        0.3,
-        0.5,
-        0.7
+        0.2607,
+        0.3729,
+        0.5282,
+        0.661,
+        0.7974
       ],
       "box": {
-        "bottom": 0.48,
-        "left": 0.1,
-        "right": 0.9,
-        "top": 0.36
+        "bottom": 0.60846,
+        "left": 0.0347,
+        "right": 0.962,
+        "top": 0.41812
       }
     },
     {
       "barLines": [
-        0.3,
-        0.5,
-        0.7
+        0.2588,
+        0.4929,
+        0.7269
       ],
       "box": {
-        "bottom": 0.64,
-        "left": 0.1,
-        "right": 0.9,
-        "top": 0.52
+        "bottom": 0.81209,
+        "left": 0.0247,
+        "right": 0.961,
+        "top": 0.59518
       }
     },
     {
       "barLines": [
-        0.3,
-        0.5,
-        0.7
+        0.2679,
+        0.4994,
+        0.7308
       ],
       "box": {
-        "bottom": 0.8,
-        "left": 0.1,
-        "right": 0.9,
-        "top": 0.68
-      }
-    },
-    {
-      "barLines": [
-        0.3,
-        0.5,
-        0.7
-      ],
-      "box": {
-        "bottom": 0.96,
-        "left": 0.1,
-        "right": 0.9,
-        "top": 0.84
+        "bottom": 0.99215,
+        "left": 0.0365,
+        "right": 0.9622,
+        "top": 0.83504
       }
     }
   ]

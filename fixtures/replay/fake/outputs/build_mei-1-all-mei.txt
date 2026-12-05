@@ -31,30 +31,31 @@
   <music>
     <facsimile>
       <surface xml:id="surface-1" n="1" ulx="0" uly="0" lrx="10000" lry="10000">
-        <zone xml:id="z1t1-1" ulx="1000" uly="400" lrx="3000" lry="1600"/>
-        <zone xml:id="z1t2-2" ulx="3000" uly="400" lrx="5000" lry="1600"/>
-        <zone xml:id="z1t3-3" ulx="5000" uly="400" lrx="7000" lry="1600"/>
-        <zone xml:id="z1t4-4" ulx="7000" uly="400" lrx="9000" lry="1600"/>
-        <zone xml:id="z2t1-1" ulx="1000" uly="2000" lrx="3000" lry="3200"/>
-        <zone xml:id="z2t2-2" ulx="3000" uly="2000" lrx="5000" lry="3200"/>
-        <zone xml:id="z2t3-3" ulx="5000" uly="2000" lrx="7000" lry="3200"/>
-        <zone xml:id="z2t4-4" ulx="7000" uly="2000" lrx="9000" lry="3200"/>
-        <zone xml:id="z3t1-1" ulx="1000" uly="3600" lrx="3000" lry="4800"/>
-        <zone xml:id="z3t2-2" ulx="3000" uly="3600" lrx="5000" lry="4800"/>
-        <zone xml:id="z3t3-3" ulx="5000" uly="3600" lrx="7000" lry="4800"/>
-        <zone xml:id="z3t4-4" ulx="7000" uly="3600" lrx="9000" lry="4800"/>
-        <zone xml:id="z4t1-1" ulx="1000" uly="5200" lrx="3000" lry="6400"/>
-        <zone xml:id="z4t2-2" ulx="3000" uly="5200" lrx="5000" lry="6400"/>
-        <zone xml:id="z4t3-3" ulx="5000" uly="5200" lrx="7000" lry="6400"/>
-        <zone xml:id="z4t4-4" ulx="7000" uly="5200" lrx="9000" lry="6400"/>
-        <zone xml:id="z5t1-1" ulx="1000" uly="6800" lrx="3000" lry="8000"/>
-        <zone xml:id="z5t2-2" ulx="3000" uly="6800" lrx="5000" lry="8000"/>
-        <zone xml:id="z5t3-3" ulx="5000" uly="6800" lrx="7000" lry="8000"/>
-        <zone xml:id="z5t4-4" ulx="7000" uly="6800" lrx="9000" lry="8000"/>
-        <zone xml:id="z6t1-1" ulx="1000" uly="8400" lrx="3000" lry="9600"/>
-        <zone xml:id="z6t2-2" ulx="3000" uly="8400" lrx="5000" lry="9600"/>
-        <zone xml:id="z6t3-3" ulx="5000" uly="8400" lrx="7000" lry="9600"/>
-        <zone xml:id="z6t4-4" ulx="7000" uly="8400" lrx="9000" lry="9600"/>
+        <zone xml:id="z1t1-1" ulx="352" uly="375" lrx="2523" lry="2520"/>
+        <zone xml:id="z1t2-2" ulx="2523" uly="375" lrx="3819" lry="2520"/>
+        <zone xml:id="z1t3-3" ulx="3819" uly="375" lrx="5255" lry="2520"/>
+        <zone xml:id="z1t4-4" ulx="5255" uly="375" lrx="6745" lry="2520"/>
+        <zone xml:id="z1t5-5" ulx="6745" uly="375" lrx="8407" lry="2520"/>
+        <zone xml:id="z1t6-6" ulx="8407" uly="375" lrx="9618" lry="2520"/>
+        <zone xml:id="z2t1-1" ulx="341" uly="2369" lrx="2751" lry="4320"/>
+        <zone xml:id="z2t2-2" ulx="2751" uly="2369" lrx="4018" lry="4320"/>
+        <zone xml:id="z2t3-3" ulx="4018" uly="2369" lrx="5370" lry="4320"/>
+        <zone xml:id="z2t4-4" ulx="5370" uly="2369" lrx="8404" lry="4320"/>
+        <zone xml:id="z2t5-5" ulx="8404" uly="2369" lrx="9623" lry="4320"/>
+        <zone xml:id="z3t1-1" ulx="347" uly="4181" lrx="2607" lry="6085"/>
+        <zone xml:id="z3t2-2" ulx="2607" uly="4181" lrx="3729" lry="6085"/>
+        <zone xml:id="z3t3-3" ulx="3729" uly="4181" lrx="5282" lry="6085"/>
+        <zone xml:id="z3t4-4" ulx="5282" uly="4181" lrx="6610" lry="6085"/>
+        <zone xml:id="z3t5-5" ulx="6610" uly="4181" lrx="7974" lry="6085"/>
+        <zone xml:id="z3t6-6" ulx="7974" uly="4181" lrx="9620" lry="6085"/>
+        <zone xml:id="z4t1-1" ulx="247" uly="5952" lrx="2588" lry="8121"/>
+        <zone xml:id="z4t2-2" ulx="2588" uly="5952" lrx="4929" lry="8121"/>
+        <zone xml:id="z4t3-3" ulx="4929" uly="5952" lrx="7269" lry="8121"/>
+        <zone xml:id="z4t4-4" ulx="7269" uly="5952" lrx="9610" lry="8121"/>
+        <zone xml:id="z5t1-1" ulx="365" uly="8350" lrx="2679" lry="9922"/>
+        <zone xml:id="z5t2-2" ulx="2679" uly="8350" lrx="4994" lry="9922"/>
+        <zone xml:id="z5t3-3" ulx="4994" uly="8350" lrx="7308" lry="9922"/>
+        <zone xml:id="z5t4-4" ulx="7308" uly="8350" lrx="9622" lry="9922"/>
       </surface>
     </facsimile>
     <body>
@@ -115,8 +116,32 @@
                 </layer>
               </staff>
             </measure>
+            <measure xml:id="p1m5" n="5" facs="#z1t5-5">
+              <staff n="1">
+                <layer n="1" label="voice on staff 1">
+                  <mRest xml:id="s1t5v1e0"/>
+                </layer>
+              </staff>
+              <staff n="2">
+                <layer n="1" label="voice on staff 2">
+                  <mRest xml:id="s1t5v2e0"/>
+                </layer>
+              </staff>
+            </measure>
+            <measure xml:id="p1m6" n="6" facs="#z1t6-6">
+              <staff n="1">
+                <layer n="1" label="voice on staff 1">
+                  <mRest xml:id="s1t6v1e0"/>
+                </layer>
+              </staff>
+              <staff n="2">
+                <layer n="1" label="voice on staff 2">
+                  <mRest xml:id="s1t6v2e0"/>
+                </layer>
+              </staff>
+            </measure>
             <sb/>
-            <measure xml:id="p1m5" n="5" facs="#z2t1-1">
+            <measure xml:id="p1m7" n="7" facs="#z2t1-1">
               <staff n="1">
                 <layer n="1" label="voice on staff 1">
                   <mRest xml:id="s2t1v1e0"/>
@@ -128,7 +153,7 @@
                 </layer>
               </staff>
             </measure>
-            <measure xml:id="p1m6" n="6" facs="#z2t2-2">
+            <measure xml:id="p1m8" n="8" facs="#z2t2-2">
               <staff n="1">
                 <layer n="1" label="voice on staff 1">
                   <mRest xml:id="s2t2v1e0"/>
@@ -140,7 +165,7 @@
                 </layer>
               </staff>
             </measure>
-            <measure xml:id="p1m7" n="7" facs="#z2t3-3">
+            <measure xml:id="p1m9" n="9" facs="#z2t3-3">
               <staff n="1">
                 <layer n="1" label="voice on staff 1">
                   <mRest xml:id="s2t3v1e0"/>
@@ -152,7 +177,7 @@
                 </layer>
               </staff>
             </measure>
-            <measure xml:id="p1m8" n="8" facs="#z2t4-4">
+            <measure xml:id="p1m10" n="10" facs="#z2t4-4">
               <staff n="1">
                 <layer n="1" label="voice on staff 1">
                   <mRest xml:id="s2t4v1e0"/>
@@ -164,8 +189,20 @@
                 </layer>
               </staff>
             </measure>
+            <measure xml:id="p1m11" n="11" facs="#z2t5-5">
+              <staff n="1">
+                <layer n="1" label="voice on staff 1">
+                  <mRest xml:id="s2t5v1e0"/>
+                </layer>
+              </staff>
+              <staff n="2">
+                <layer n="1" label="voice on staff 2">
+                  <mRest xml:id="s2t5v2e0"/>
+                </layer>
+              </staff>
+            </measure>
             <sb/>
-            <measure xml:id="p1m9" n="9" facs="#z3t1-1">
+            <measure xml:id="p1m12" n="12" facs="#z3t1-1">
               <staff n="1">
                 <layer n="1" label="voice on staff 1">
                   <mRest xml:id="s3t1v1e0"/>
@@ -177,7 +214,7 @@
                 </layer>
               </staff>
             </measure>
-            <measure xml:id="p1m10" n="10" facs="#z3t2-2">
+            <measure xml:id="p1m13" n="13" facs="#z3t2-2">
               <staff n="1">
                 <layer n="1" label="voice on staff 1">
                   <mRest xml:id="s3t2v1e0"/>
@@ -189,7 +226,7 @@
                 </layer>
               </staff>
             </measure>
-            <measure xml:id="p1m11" n="11" facs="#z3t3-3">
+            <measure xml:id="p1m14" n="14" facs="#z3t3-3">
               <staff n="1">
                 <layer n="1" label="voice on staff 1">
                   <mRest xml:id="s3t3v1e0"/>
@@ -201,7 +238,7 @@
                 </layer>
               </staff>
             </measure>
-            <measure xml:id="p1m12" n="12" facs="#z3t4-4">
+            <measure xml:id="p1m15" n="15" facs="#z3t4-4">
               <staff n="1">
                 <layer n="1" label="voice on staff 1">
                   <mRest xml:id="s3t4v1e0"/>
@@ -213,8 +250,32 @@
                 </layer>
               </staff>
             </measure>
+            <measure xml:id="p1m16" n="16" facs="#z3t5-5">
+              <staff n="1">
+                <layer n="1" label="voice on staff 1">
+                  <mRest xml:id="s3t5v1e0"/>
+                </layer>
+              </staff>
+              <staff n="2">
+                <layer n="1" label="voice on staff 2">
+                  <mRest xml:id="s3t5v2e0"/>
+                </layer>
+              </staff>
+            </measure>
+            <measure xml:id="p1m17" n="17" facs="#z3t6-6">
+              <staff n="1">
+                <layer n="1" label="voice on staff 1">
+                  <mRest xml:id="s3t6v1e0"/>
+                </layer>
+              </staff>
+              <staff n="2">
+                <layer n="1" label="voice on staff 2">
+                  <mRest xml:id="s3t6v2e0"/>
+                </layer>
+              </staff>
+            </measure>
             <sb/>
-            <measure xml:id="p1m13" n="13" facs="#z4t1-1">
+            <measure xml:id="p1m18" n="18" facs="#z4t1-1">
               <staff n="1">
                 <layer n="1" label="voice on staff 1">
                   <mRest xml:id="s4t1v1e0"/>
@@ -226,7 +287,7 @@
                 </layer>
               </staff>
             </measure>
-            <measure xml:id="p1m14" n="14" facs="#z4t2-2">
+            <measure xml:id="p1m19" n="19" facs="#z4t2-2">
               <staff n="1">
                 <layer n="1" label="voice on staff 1">
                   <mRest xml:id="s4t2v1e0"/>
@@ -238,7 +299,7 @@
                 </layer>
               </staff>
             </measure>
-            <measure xml:id="p1m15" n="15" facs="#z4t3-3">
+            <measure xml:id="p1m20" n="20" facs="#z4t3-3">
               <staff n="1">
                 <layer n="1" label="voice on staff 1">
                   <mRest xml:id="s4t3v1e0"/>
@@ -250,7 +311,7 @@
                 </layer>
               </staff>
             </measure>
-            <measure xml:id="p1m16" n="16" facs="#z4t4-4">
+            <measure xml:id="p1m21" n="21" facs="#z4t4-4">
               <staff n="1">
                 <layer n="1" label="voice on staff 1">
                   <mRest xml:id="s4t4v1e0"/>
@@ -263,7 +324,7 @@
               </staff>
             </measure>
             <sb/>
-            <measure xml:id="p1m17" n="17" facs="#z5t1-1">
+            <measure xml:id="p1m22" n="22" facs="#z5t1-1">
               <staff n="1">
                 <layer n="1" label="voice on staff 1">
                   <mRest xml:id="s5t1v1e0"/>
@@ -275,7 +336,7 @@
                 </layer>
               </staff>
             </measure>
-            <measure xml:id="p1m18" n="18" facs="#z5t2-2">
+            <measure xml:id="p1m23" n="23" facs="#z5t2-2">
               <staff n="1">
                 <layer n="1" label="voice on staff 1">
                   <mRest xml:id="s5t2v1e0"/>
@@ -287,7 +348,7 @@
                 </layer>
               </staff>
             </measure>
-            <measure xml:id="p1m19" n="19" facs="#z5t3-3">
+            <measure xml:id="p1m24" n="24" facs="#z5t3-3">
               <staff n="1">
                 <layer n="1" label="voice on staff 1">
                   <mRest xml:id="s5t3v1e0"/>
@@ -299,7 +360,7 @@
                 </layer>
               </staff>
             </measure>
-            <measure xml:id="p1m20" n="20" facs="#z5t4-4">
+            <measure xml:id="p1m25" n="25" facs="#z5t4-4">
               <staff n="1">
                 <layer n="1" label="voice on staff 1">
                   <mRest xml:id="s5t4v1e0"/>
@@ -308,55 +369,6 @@
               <staff n="2">
                 <layer n="1" label="voice on staff 2">
                   <mRest xml:id="s5t4v2e0"/>
-                </layer>
-              </staff>
-            </measure>
-            <sb/>
-            <measure xml:id="p1m21" n="21" facs="#z6t1-1">
-              <staff n="1">
-                <layer n="1" label="voice on staff 1">
-                  <mRest xml:id="s6t1v1e0"/>
-                </layer>
-              </staff>
-              <staff n="2">
-                <layer n="1" label="voice on staff 2">
-                  <mRest xml:id="s6t1v2e0"/>
-                </layer>
-              </staff>
-            </measure>
-            <measure xml:id="p1m22" n="22" facs="#z6t2-2">
-              <staff n="1">
-                <layer n="1" label="voice on staff 1">
-                  <mRest xml:id="s6t2v1e0"/>
-                </layer>
-              </staff>
-              <staff n="2">
-                <layer n="1" label="voice on staff 2">
-                  <mRest xml:id="s6t2v2e0"/>
-                </layer>
-              </staff>
-            </measure>
-            <measure xml:id="p1m23" n="23" facs="#z6t3-3">
-              <staff n="1">
-                <layer n="1" label="voice on staff 1">
-                  <mRest xml:id="s6t3v1e0"/>
-                </layer>
-              </staff>
-              <staff n="2">
-                <layer n="1" label="voice on staff 2">
-                  <mRest xml:id="s6t3v2e0"/>
-                </layer>
-              </staff>
-            </measure>
-            <measure xml:id="p1m24" n="24" facs="#z6t4-4">
-              <staff n="1">
-                <layer n="1" label="voice on staff 1">
-                  <mRest xml:id="s6t4v1e0"/>
-                </layer>
-              </staff>
-              <staff n="2">
-                <layer n="1" label="voice on staff 2">
-                  <mRest xml:id="s6t4v2e0"/>
                 </layer>
               </staff>
             </measure>
