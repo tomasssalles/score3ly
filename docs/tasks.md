@@ -117,6 +117,7 @@ The tasks below, in the file's order.
 - [Test the extraction on two-note tremolos](#test-the-extraction-on-two-note-tremolos)
 - [Test the finished pipeline on the two editions of Für Elise](#test-the-finished-pipeline-on-the-two-editions-of-für-elise)
 - [Measure the prompt lengths](#measure-the-prompt-lengths)
+- [Compare reading a straightened system with a slanted one](#compare-reading-a-straightened-system-with-a-slanted-one)
 - [Compare the symbolic format with plain LilyPond](#compare-the-symbolic-format-with-plain-lilypond)
 - [Pitch guides](#pitch-guides)
 - [Sort the statistics' project lists by name](#sort-the-statistics-project-lists-by-name)
@@ -428,14 +429,16 @@ A redesign of `layout` (`docs/stages/layout.md`), discussed with the project own
 **Decided for the implementation** (the project owner, 2026-12-05):
 - **The principle:** the model is the authority. Code's tricks (detection, proposals, snapping) are there to get the model to the right answer in as few calls as possible; whatever code computes is a suggestion the model sees and can overrule.
 - **A new step version, `layout@2`** (§11); the old step stays for old projects. Re-runs of `layout` pay again.
-- **`skew_analysis` stays:** it's free, and with the page already nearly straight the model's positions for missing staves are more meaningful. Both phases work on the page straightened as today; phase 2 adds a local deskew per system on top.
+- **`skew_analysis` stays:** it's free, and with the page already nearly straight the model's positions for missing staves are more meaningful. **Its rotation is the only one** (decided 2026-12-05): both phases show the page straightened as today, phase 2 as strips cut from it without any further rotation, and every position (staves, strips, boxes, bar lines) is in that one frame, which is also the output's.
+- **Staff detection runs on the page as `rasterize` makes it, never rotated:** rotation's bilinear resampling blurs faint, thin staff lines below what the detection sees (on Kinderscenen p. 6: 8 staves found unrotated, 5 after turning the page by 0.05°, 1 after the real straightening). Staves found there are converted into the straightened frame, and a missing staff's y from the model is converted back for the seeded search.
+- **No local deskew per system** (decided 2026-12-05, after the experiments used one): a system's leftover angle after the page's rotation is tiny (under 0.1° on Kinderscenen, about 2–3 px across a system; about ±0.3° on the warped Consolations page, about 10 px), an upright box absorbs it with the crops' margins, and a second frame per system added conversions, resampling and drawings that depend on which frame the model saw, for nothing downstream used. Straightened system crops throughout the pipeline would be a bigger change, `extract`'s crops included, for which there is no evidence yet (task "Compare reading a straightened system with a slanted one"). Each staff's measured angle is kept in the output anyway, for such an experiment.
 - **Phase 1, the staves:**
   - Code finds the staves on overlapping full-width strips, then again within the music's width (as `npm run staves -w packages/imaging` does), and draws each as a numbered band from its top line to its bottom line, with rulers on both sides.
   - The model judges every band (`good`, `notStaff`, `off`), lists the missing staves by y, gives each staff's number of lines, and groups the staves into systems (lists of staff numbers).
   - **A staff with other than 5 lines fails the stage:** the score can't be transcribed (task "Staves with other numbers of lines than five").
   - Code drops what isn't a staff and searches again near each missing or off staff, with looser thresholds. A staff it can't confirm keeps the model's position, at the usual height, marked unconfirmed.
 - **Phase 2, per system:**
-  - The crop runs the full width of the page, from the system above's lower staff to the system below's upper staff (or the page's edge), plus a margin. It is deskewed locally by the system's staves' mean angle.
+  - The strip runs the full width of the straightened page, from the system above's lower staff to the system below's upper staff (or the page's edge), plus a margin. Its staves may still lean by the small leftover angle; code follows the lean wherever it uses the staff lines' rows.
   - Code proposes the box (left from the stroke joining the staves at the start, through the brace; right on the final bar line's ink; top and bottom from the ink attached to the staves) and bar-line candidates (strokes spanning the system).
   - The model gives the box's edges, a verdict per bar line (`good`, `notBarLine`, `off` with its x), and the missing bar lines. When it moves an edge past a printed bar line, it lists that line; code also checks an old edge the box has moved more than 0.02 past.
   - Code snaps vertical lines by the rules under "How snapping follows the model", the right edge included.
@@ -455,8 +458,8 @@ A redesign of `layout` (`docs/stages/layout.md`), discussed with the project own
   - No stripes or scales (they seemed to confuse the model), and no several copies of an image (comparing worked, but it's expensive and probably not needed).
 - **The output:**
   - **Per page:** the staves (centre, height, angle, number of lines, system, confirmed or not).
-  - **Per system:** its local angle, the box and bar lines in its own straightened frame, a flag and the model's note.
-  - **What the rest of the pipeline reads** is today's format: per system, the upright bounding box of the box on the page, and the bar lines on the page (each one's x where it crosses the system's vertical middle). **Everything downstream stays unchanged:** the artifact "Layout" and its colours, `fix_layout`, `analyze`, `extract`, `engrave`.
+  - **Per system:** the box and bar lines, a flag and the model's note.
+  - **What the rest of the pipeline reads** is today's format, unchanged: the boxes and bar lines on the straightened page. **Everything downstream stays unchanged:** the artifact "Layout" and its colours, `fix_layout`, `analyze`, `extract`, `engrave`.
 - **Artifacts:** "Staves" (each page as the model last saw it in phase 1), "Systems" (each system's strip as the model last saw it in phase 2, a filmstrip), then "Layout" as today.
   - Only the last drawing, no history text for now.
   - An unconfirmed staff is drawn as the model saw it, with its number labelled like "7?" and a line under the view saying code didn't find it.
@@ -475,7 +478,7 @@ A redesign of `layout` (`docs/stages/layout.md`), discussed with the project own
 **Implementation plan** (unlike the rest of this file, with checkboxes, at the project owner's request):
 - [ ] **Detection, tuned with the project owner:** the staves by overlapping strips and the seeded search (`packages/imaging`), then phase 2's proposals (box, bar-line candidates, the right edge on the final bar line), each shown on test-set pages and adjusted until judged good.
 - [ ] **Drawings and prompts:** the bands by multiply, the rulers with stubs and labels, the staff bands and the frames (`packages/imaging`); the two phases' prompts, schemas and history texts (`packages/prompts`), with their version tests.
-- [ ] **The stage, `layout@2`:** both phases' loops with fresh calls and their places, the snapping and its memory, the old-edge check, the failure on staves without 5 lines, the outputs and the conversion to the upright format, the flags; the fake provider's answers; unit tests.
+- [ ] **The stage, `layout@2`:** both phases' loops with fresh calls and their places, the snapping and its memory, the old-edge check, the failure on staves without 5 lines, the outputs, the flags; the fake provider's answers; unit tests.
 - [ ] **The artifacts** "Staves" and "Systems", with the unconfirmed staves and the badges.
 - [ ] **Replay:** the skip mechanism, the cello fixture skipped, the fake fixture made again and its snapshots.
 - [ ] **Docs:** `docs/stages/layout.md` with "How we got here", the overview's summary (§6), `docs/manual-tests.md` where a story is out of date; this task deleted, and whatever is left (the colour config) as tasks of its own.
@@ -873,6 +876,11 @@ Test set, for memorization (`docs/evaluation.md`, "Baselines"): where the editio
 `#experiment`
 
 When the pipeline is finished: run it on most of the test set with a real model, and get statistics of the prompts' lengths per stage. They decide whether prices that change above a prompt length (Haiku 5.5 above 100,000 tokens, Gemini Pro above 200,000) must be modelled (`docs/llm.md`, "Supported models, prices and the config form").
+
+### Compare reading a straightened system with a slanted one
+`#experiment`
+
+Today a page is straightened once, by `skew_analysis`'s decision (§8.4), and `extract`, `review` and `apply_review` get upright crops of that page, whose systems may still lean a little: by the page's leftover angle, and, on a warped scan, by more towards the top or bottom (the Consolations: from −1.05° at the top to −0.50° at the bottom of one page). The two-phase `layout` measures each staff's angle and keeps it ("Layout in two phases"), so each system could be cut straightened by its own staves' angle, with one rotation from the rasterized page (the page's angle and the system's together: rotating twice would resample twice and blur more). The question: does a straightened system read better (pitches on the right lines and spaces, fewer misreadings), or does the rotation's blur (bilinear resampling, which spreads a thin line over two rows) cost more than the slant? Faint scans with a slant (Kinderscenen) and warped ones (the Consolations) are where it would show. The same systems, both ways, sent to `extract`, and the readings compared (`docs/evaluation.md`). Only if it helps: straightened crops in `extract` and the stages after it, which changes the crops' recipes, the facsimile zones and the issues' boxes on the pages.
 
 ### Compare the symbolic format with plain LilyPond
 `#experiment`
