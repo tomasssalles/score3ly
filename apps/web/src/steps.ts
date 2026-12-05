@@ -14,6 +14,7 @@ import { FIX_SKEW_VERSION } from "./fixSkew.ts";
 import { MAX_MAX_ANGLE, MIN_MAX_ANGLE, skewConfigError, skewConfigOf } from "./skewAnalysis.ts";
 import { DEFAULT_ENGRAVE_CONFIG, engraveConfigOf, PAGE_SIZES } from "./engravePage.ts";
 import { fixMeiStart } from "./fixMei.ts";
+import { bandColorError, layout2ConfigOf } from "./layoutConfig.ts";
 import { humanReviewStart } from "./humanReview.ts";
 import { latestOutput, latestProducer, latestStage, musicSources, pageCountOf, reviewInputIds, scoreOutput } from "./stageInputs.ts";
 
@@ -23,7 +24,8 @@ export type ConfigField = {
   label: string;
   // "modelConfig": an LLM stage's model config, picked from the configs, with "Apply to the remaining stages planned in
   // this pipeline" grouped under it (docs/llm.md, "Which config a stage uses").
-  kind: "text" | "number" | "choice" | "modelConfig";
+  // "color": a colour, as "#rrggbb".
+  kind: "text" | "number" | "choice" | "modelConfig" | "color";
   options?: { value: string; label: string }[]; // a choice's
   hint?: string;
   placeholder?: string;
@@ -73,6 +75,22 @@ export const LLM_CONFIG: StepConfig = {
     if (picked.deleted) return `"${picked.name}" was deleted: pick another model config.`;
     return picked.unsupported ? `The app no longer supports "${picked.name}": pick another model config.` : null;
   },
+};
+
+// `layout`'s config (layout@2, docs/tasks.md, "Layout in two phases"): its model config, and the colour of the bands
+// its drawings are made with. Part of the stage key like any setting: a change runs the stage again.
+export const LAYOUT_CONFIG: StepConfig = {
+  fields: [
+    ...LLM_CONFIG.fields,
+    {
+      key: "bandColor",
+      label: "Colour of the drawings",
+      kind: "color",
+      hint: "Code draws the staves, boxes and bar lines it shows the model as bands in this colour, laid over the page. Pick a light colour that stands out from everything printed on the pages, so the model can tell the bands from the music and still read the ink under them.",
+    },
+  ],
+  read: (stored) => layout2ConfigOf(stored),
+  check: (values, context) => LLM_CONFIG.check(values, context) ?? bandColorError(String(values.bandColor)),
 };
 
 // The page images of the latest `rasterize` before a stage: what each page is made from, by page number.
@@ -175,7 +193,7 @@ const FIRST_STEPS = {
 const layoutStep: StepDeclaration = {
   title: "Layout",
   fixes: ["fix_layout"],
-  config: LLM_CONFIG,
+  config: LAYOUT_CONFIG,
   artifacts: (stage, earlier) => {
     const recipes = pageRecipes(earlier);
     const pages = stage.outputs

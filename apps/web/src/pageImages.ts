@@ -15,7 +15,15 @@ import { noteImage } from "./itemTiming.ts";
 import { errorText, keyOf } from "@score3ly/core";
 import type { DeriveOptions, MadeImage, PageImageCalls } from "./pageImageWorker";
 import { oneAtATime, workerClient } from "./workerClient.ts";
-import type { CropRecipe, DrawnPageRecipe, LayoutPageRecipe, MarkedCropRecipe, ModelPageRecipe, PageRecipe, StraightRecipe } from "./recipes";
+import type {
+  CropRecipe,
+  DrawnPageRecipe,
+  LayoutPageRecipe,
+  MarkedCropRecipe,
+  ModelPageRecipe,
+  PageRecipe,
+  StraightRecipe,
+} from "./recipes";
 import type { Skew } from "@score3ly/imaging";
 
 // The PDFs opened in the worker: what pdf.js says about them, the most recently used last. Gone with the worker, when
@@ -26,7 +34,8 @@ const opened = new Map<string, Promise<{ pageCount: number; pdfjsVersion: string
 // and the one before, the least recently used closed.
 const OPEN_PDFS = 2;
 
-const images = workerClient<PageImageCalls>(() => new Worker(new URL("./pageImageWorker.ts", import.meta.url), { type: "module" }), {
+// The worker, and the calls of layoutImages.ts (`layout@2`'s) too.
+export const images = workerClient<PageImageCalls>(() => new Worker(new URL("./pageImageWorker.ts", import.meta.url), { type: "module" }), {
   failure: (detail) => detail || "The page image worker failed.",
   onReset: () => opened.clear(),
 });
@@ -86,7 +95,7 @@ async function derive(png: Blob, options: DeriveOptions): Promise<MadeImage> {
 const making = oneAtATime<Blob>();
 
 // An image from the cache, or made now (`make`), cached, and its fingerprint kept and checked.
-async function cachedOr(recipe: unknown, make: () => Promise<MadeImage>): Promise<Blob> {
+export async function cachedOr(recipe: unknown, make: () => Promise<MadeImage>): Promise<Blob> {
   const key = await keyOf(recipe);
   let lookedUp = false;
   const image = await making(key, async () => {

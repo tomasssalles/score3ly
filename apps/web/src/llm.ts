@@ -24,13 +24,19 @@ export async function stageModelConfig(stageConfig: Record<string, unknown> | nu
   return config;
 }
 
-// An LLM stage's start: its model config; its config as its step reads it, for the stage key (llmStageKey.ts); and what
-// `runPlan` records with the stage: its config as it is (it names the model config) and the model config's id.
+// An LLM stage's start: its model config; its config as its step reads it (`read`, LLM_CONFIG's by default), for the
+// stage key (llmStageKey.ts); and what `runPlan` records with the stage: its config as it is (it names the model
+// config), with the settings its step read added (what it ran with: a setting left at its default isn't stored
+// before), and the model config's id.
 export async function llmStart(
   stage: ApiStage,
+  read: (stored: Record<string, unknown> | null) => LlmStageConfig = LLM_CONFIG.read,
 ): Promise<{ config: ModelConfig; stageConfig: LlmStageConfig; start: { config: ApiStage["config"]; modelConfigId: string } }> {
   const config = await stageModelConfig(stage.config);
-  return { config, stageConfig: LLM_CONFIG.read(stage.config), start: { config: stage.config, modelConfigId: config.id } };
+  const stageConfig = read(stage.config);
+  const { modelConfigId: _, ...settings } = stageConfig;
+  const recorded = Object.keys(settings).length > 0 ? { ...stage.config, ...settings } : stage.config;
+  return { config, stageConfig, start: { config: recorded, modelConfigId: config.id } };
 }
 
 async function pngContent(png: Blob): Promise<{ mediaType: "image/png"; base64: string }> {

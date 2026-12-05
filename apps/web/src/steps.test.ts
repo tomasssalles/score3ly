@@ -29,7 +29,7 @@ test("every LLM stage's config has its model config: read from the stored config
   for (const [id, info] of Object.entries(STEPS)) {
     if (info.kind === "llm") assert.equal(info.config?.fields.find((f) => f.kind === "modelConfig")?.key, "modelConfigId", id);
   }
-  const { read, check } = STEPS.layout.config!;
+  const { read, check } = STEPS.analyze.config!;
   assert.deepEqual(read({ modelConfigId: "opus" }), { modelConfigId: "opus" });
   assert.deepEqual(read(null), { modelConfigId: "" });
   const context = {

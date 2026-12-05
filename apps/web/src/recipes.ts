@@ -9,10 +9,15 @@ import {
   DESKEW_VERSION,
   DRAW_VERSION,
   FIND_SKEW_VERSION,
+  LAYOUT_DETECTION_VERSION,
+  LAYOUT_DRAWING_VERSION,
   PAGE_IMAGE_VERSION,
   ROTATE_VERSION,
   SCALE_VERSION,
+  type Rgb,
   type SizeLimit,
+  type StaffToDraw,
+  type SystemToDraw,
 } from "@score3ly/imaging";
 import { pageOptions, type EngraveConfig } from "./engravePage.ts";
 import { RASTERIZE_VERSION } from "./rasterize.ts";
@@ -31,6 +36,10 @@ export const IMAGE_VERSIONS = {
   deskew: DESKEW_VERSION,
   rotate: ROTATE_VERSION,
   draw: DRAW_VERSION,
+  // `layout@2`'s: its drawings (imaging's layoutDrawing.ts) and what code detects on the pages (layoutDetection.ts),
+  // which decides what is drawn and so what is asked.
+  layoutDrawing: LAYOUT_DRAWING_VERSION,
+  layoutDetection: LAYOUT_DETECTION_VERSION,
 };
 
 export function imageVersions<K extends keyof typeof IMAGE_VERSIONS>(...operations: K[]): Pick<typeof IMAGE_VERSIONS, K> {
@@ -81,6 +90,41 @@ export type DrawnPageRecipe = { page: ModelPageRecipe; systems: LayoutSystem[]; 
 
 export function drawnPageRecipe(page: ModelPageRecipe, systems: LayoutSystem[]): DrawnPageRecipe {
   return { page, systems, draw: DRAW_VERSION };
+}
+
+// `layout@2`'s phase 1 (docs/tasks.md, "Layout in two phases"): the straightened page, shrunk with its rulers to a
+// model's limits, with each staff drawn as a numbered band from `from` to `to` (fractions of the page's width) in the
+// band colour. `drawing` and `scale` are the drawing code's and the scaling code's versions.
+export type StavesDrawingRecipe = {
+  straight: StraightRecipe;
+  staves: StaffToDraw[];
+  from: number;
+  to: number;
+  limit: SizeLimit;
+  color: Rgb;
+  drawing: number;
+  scale: number;
+};
+
+export function stavesDrawingRecipe(straight: StraightRecipe, staves: StaffToDraw[], music: { from: number; to: number } | null, limit: SizeLimit, color: Rgb): StavesDrawingRecipe {
+  return { straight, staves, from: music?.from ?? 0, to: music?.to ?? 1, limit, color, drawing: LAYOUT_DRAWING_VERSION, scale: SCALE_VERSION };
+}
+
+// `layout@2`'s phase 2: a system's strip (`strip`, a box on the straightened page, its full width), shrunk with its
+// rulers to a model's limits, with a layout drawn on it (fractions of the strip) in the band colour.
+export type SystemDrawingRecipe = {
+  straight: StraightRecipe;
+  strip: Box;
+  layout: SystemToDraw;
+  limit: SizeLimit;
+  color: Rgb;
+  crop: number;
+  drawing: number;
+  scale: number;
+};
+
+export function systemDrawingRecipe(straight: StraightRecipe, strip: Box, layout: SystemToDraw, limit: SizeLimit, color: Rgb): SystemDrawingRecipe {
+  return { straight, strip, layout, limit, color, crop: CROP_VERSION, drawing: LAYOUT_DRAWING_VERSION, scale: SCALE_VERSION };
 }
 
 // A crop sent to a model with boxes drawn on it, each labelled (`review`, `apply_review`: the issues on the crop, by

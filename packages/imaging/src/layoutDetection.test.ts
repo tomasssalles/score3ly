@@ -5,6 +5,7 @@ import {
   cutSystem,
   findPageStaves,
   findStaffNear,
+  linesBesideAt,
   type PageStaff,
   proposeSystem,
   snapBarLine,
@@ -219,4 +220,22 @@ test("snapping: a bar line onto the stroke nearby, a right edge onto the final b
   near(snapBarLine(si, 705 / w, { side: -1 }) ?? -1, 701 / w, 1.5 / w, "the side it moved to");
   near(snapRightEdge(si, 1240 / w) ?? -1, 1250 / w, 1.5 / w, "the right edge");
   assert.equal(snapRightEdge(si, 1100 / w), null);
+});
+
+test("snapping follows the model: rejected strokes skipped, a side counted from where the line was, lines beside a stroke", () => {
+  const { page, staves } = pianoPage();
+  const strip = cutSystem(page, staves.slice(2, 4), staves[1], staves[4]);
+  const si = systemInk(page, null, strip);
+  const w = strip.image.width;
+  // From the bar line at 701, moved a little right: only strokes right of 701 count, and there is none near.
+  assert.equal(snapBarLine(si, 703 / w, { side: 1, from: 701 / w, exclude: [701 / w] }), null);
+  near(snapBarLine(si, 703 / w, { side: -1, from: 710 / w }) ?? -1, 701 / w, 1.5 / w, "left of where it was");
+  // The right edge: the final bar line's right side rejected, nothing else near; or taken only on its side.
+  assert.equal(snapRightEdge(si, 1248 / w, { exclude: [1250 / w] }), null);
+  assert.equal(snapRightEdge(si, 1248 / w, { side: 1, from: 1252 / w }), null);
+  near(snapRightEdge(si, 1248 / w, { side: 1, from: 1245 / w }) ?? -1, 1250 / w, 1.5 / w, "right of where it was");
+  // Staff lines on both sides of an inner bar line; none right of the final one, none left of the start.
+  assert.ok(linesBesideAt(si, 701 / w, 1) && linesBesideAt(si, 701 / w, -1));
+  assert.equal(linesBesideAt(si, 1248 / w, 1), false);
+  assert.equal(linesBesideAt(si, 151 / w, -1), false);
 });

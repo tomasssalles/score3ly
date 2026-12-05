@@ -566,7 +566,8 @@ export type SnapOptions = {
   distance?: number; // how far from the given x a stroke may be, as a share of the strip's width
   coverage?: number; // a stroke covers this share of each staff's rows
   exclude?: number[]; // positions not to snap to again (strip fractions): strokes within half a staff space of one are skipped
-  side?: 1 | -1; // only strokes on this side of x (1: right of it)
+  side?: 1 | -1; // only strokes on this side of x (1: right of it), or of `from` when given
+  from?: number; // the position `side` is counted from (strip fraction), e.g. the snapped position the model moved away from
 };
 
 export const SNAP_DEFAULTS = { distance: 0.01, coverage: 0.6 };
@@ -578,10 +579,11 @@ export function snapBarLine(si: SystemInk, x: number, options: SnapOptions = {})
   const o = { ...SNAP_DEFAULTS, ...options };
   const w = si.ink.width;
   const at = pageColumn(si, x);
+  const ref = o.from === undefined ? at : pageColumn(si, o.from);
   const skip = (c: number) => (o.exclude ?? []).some((e) => Math.abs(c + 0.5 - pageColumn(si, e)) < si.staffHeight / 8);
   let best = -1;
   for (let c = Math.max(0, Math.round(at - o.distance * w)); c <= Math.min(w - 1, Math.round(at + o.distance * w)); c++) {
-    if (o.side && Math.sign(c + 0.5 - at) !== o.side) continue;
+    if (o.side && Math.sign(c + 0.5 - ref) !== o.side) continue;
     if (skip(c)) continue;
     if (best < 0 || si.coverage[c] > si.coverage[best]) best = c;
   }
@@ -609,17 +611,36 @@ function stripFraction(si: SystemInk, x: number): number {
 
 // A right edge at x moved onto the final bar line's right side: when a stroke covering `spanning` of each staff lies
 // within `distance` of x, the column just right of its ink, as a fraction; null when there is none (the system ends
-// without a bar line, and the edge stays as given).
-export function snapRightEdge(si: SystemInk, x: number, options: { distance?: number; spanning?: number } = {}): number | null {
+// without a bar line, and the edge stays as given). The rightmost such stroke, skipping those whose right side lies
+// within half a staff space of an `exclude`d position, and, with `side`, those whose right side isn't on that side of
+// x (or of `from`).
+export function snapRightEdge(
+  si: SystemInk,
+  x: number,
+  options: { distance?: number; spanning?: number; exclude?: number[]; side?: 1 | -1; from?: number } = {},
+): number | null {
   const distance = options.distance ?? SNAP_DEFAULTS.distance;
   const spanning = options.spanning ?? PROPOSAL_DEFAULTS.spanning;
   const w = si.ink.width;
   const at = pageColumn(si, x);
-  let last = -1;
-  for (let c = Math.max(0, Math.round(at - distance * w)); c <= Math.min(w - 1, Math.round(at + distance * w)); c++) {
-    if (si.coverage[c] >= spanning) last = c;
+  const ref = options.from === undefined ? at : pageColumn(si, options.from);
+  const excluded = (options.exclude ?? []).map((e) => pageColumn(si, e));
+  const from = Math.max(0, Math.round(at - distance * w));
+  for (let c = Math.min(w - 1, Math.round(at + distance * w)); c >= from; c--) {
+    if (si.coverage[c] < spanning) continue;
+    const right = rightOfStroke(si, c);
+    const ok = !excluded.some((e) => Math.abs(right - e) < si.staffHeight / 8) && (!options.side || Math.sign(right - ref) === options.side);
+    if (ok) return stripFraction(si, right);
+    // The rest of this stroke has the same right side.
+    while (c - 1 >= from && si.coverage[c - 1] >= spanning) c--;
   }
-  return last < 0 ? null : stripFraction(si, rightOfStroke(si, last));
+  return null;
+}
+
+// Whether the system's staff lines go on beside a position of the strip (a fraction of its width), on one side (1:
+// right of it): a stroke there with staff lines on both sides is a bar line inside the system, not its start or end.
+export function linesBesideAt(si: SystemInk, x: number, side: 1 | -1): boolean {
+  return linesBeside(si, Math.round(pageColumn(si, x)), side);
 }
 
 const round = (fraction: number) => roundTo(fraction, 4);

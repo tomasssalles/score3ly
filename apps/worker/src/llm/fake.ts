@@ -5,8 +5,11 @@
 // answers). "fake-slow" answers as the fake does, but only after FAKE_SLOW_MS, unless its call is stopped first: for
 // trying Stop on a call that is under way (docs/llm.md, "Stopped calls"), and reports a little more of its "thinking"
 // every second meanwhile (docs/llm.md, "A call's progress"). Every fake call reports its answer's length once, at the end.
-// Four steps get more than that, so the pipeline runs end to end: `layout` (six systems on every page, as many as on a
-// real page of piano music, each with three bar lines, so that the later stages have systems to work on), `extract`,
+// Four steps get more than that, so the pipeline runs end to end: `layout` (in its first design, six systems on every
+// page, as many as on a real page of piano music, each with three bar lines, so that the later stages have systems to
+// work on; in its two phases, layout@2, code's staves accepted and grouped in pairs, or, where code found none, twelve
+// staves in six systems given as missing, and each system's proposal accepted, with three bar lines added where it has
+// none), `extract`,
 // whose answer must cover exactly the stretches asked for, with a voice on every staff (the fake reads the request's JSON and answers with whole-measure
 // rests in 4/4, a made-up doubt on every system and a format issue on the first, so their views can be seen), and
 // `review` (a made-up correction on the first system, another answer chosen for the first issue of the second), and
@@ -26,7 +29,7 @@ export class FakeProvider implements LlmProvider {
     if (request.model === "fake-error") throw new LlmError("server", FAKE_ERROR, 500);
     if (request.model === "fake-slow") await slowly(FAKE_SLOW_MS, signal, onProgress);
     const unparseable = request.model === "fake-unparseable" && request.jsonSchema;
-    const answer = unparseable ? "Not JSON, as asked." : request.jsonSchema ? (fakeLayout(request) ?? fakeExtract(request) ?? fakeReview(request) ?? fakeApplyReview(request) ?? simplest(request.jsonSchema)) : "Fake answer.";
+    const answer = unparseable ? "Not JSON, as asked." : request.jsonSchema ? (fakeLayout(request) ?? fakeStaves(request) ?? fakeSystemLayout(request) ?? fakeExtract(request) ?? fakeReview(request) ?? fakeApplyReview(request) ?? simplest(request.jsonSchema)) : "Fake answer.";
     const text = typeof answer === "string" ? answer : JSON.stringify(answer);
     const stop = request.model === "fake-refusal" ? "refusal" : request.model === "fake-cut-off" ? "max_tokens" : "end";
     onProgress?.({ textChars: text.length, thinkingChars: 0, outputTokens: Math.ceil(text.length / 4) });
@@ -208,6 +211,52 @@ function fakeLayout(request: LlmRequest): unknown {
   if (!("systems" in properties && "satisfied" in properties && "severelySkewed" in properties)) return null;
   const system = (top: number) => ({ left: 0.1, right: 0.9, top, bottom: top + 0.12, barLines: [0.3, 0.5, 0.7] });
   return { severelySkewed: false, systems: [0.04, 0.2, 0.36, 0.52, 0.68, 0.84].map(system), satisfied: true, note: "" };
+}
+
+// The text parts of a request's messages.
+const textsOf = (request: LlmRequest) => request.messages.flatMap((m) => m.content.flatMap((c) => (c.type === "text" ? [c.text] : [])));
+
+// layout@2's phase 1 (its schema has "staves", "missing" and "systems"): every band drawn judged good, with five lines,
+// the staves grouped in pairs, top to bottom; where no band is drawn, twelve staves given as missing, in six systems
+// spread over the page as the first design's fake systems were.
+function fakeStaves(request: LlmRequest): unknown {
+  const properties = (request.jsonSchema?.properties ?? {}) as Record<string, unknown>;
+  if (Object.keys(properties).join() !== "staves,missing,systems,satisfied,note") return null;
+  const text = textsOf(request).at(-1) ?? "";
+  const bands = [...text.matchAll(/^- (\d+)\??: [\d.]+$/gm)].map((m) => Number(m[1]));
+  const pairs = <T,>(xs: T[]) => xs.reduce<T[][]>((groups, x, i) => (i % 2 ? groups[groups.length - 1].push(x) : groups.push([x]), groups), []);
+  if (bands.length > 0) {
+    return {
+      staves: bands.map((n) => ({ n, verdict: "good", y: -1, lines: 5 })),
+      missing: [],
+      systems: pairs(bands.map(String)),
+      satisfied: true,
+      note: "",
+    };
+  }
+  const missing = [0.04, 0.2, 0.36, 0.52, 0.68, 0.84].flatMap((top) => [top + 0.03, top + 0.09]).map((y) => ({ y, lines: 5 }));
+  return { staves: [], missing, systems: pairs(missing.map((_, i) => `m${i + 1}`)), satisfied: false, note: "" };
+}
+
+// layout@2's phase 2 (its schema has "box", "rightExact" and "barLines"): the layout as drawn, accepted; a system drawn
+// without bar lines gets three, a quarter of its width apart, and sees them drawn in the next round.
+function fakeSystemLayout(request: LlmRequest): unknown {
+  const properties = (request.jsonSchema?.properties ?? {}) as Record<string, unknown>;
+  if (!("box" in properties && "rightExact" in properties && "barLines" in properties)) return null;
+  const text = textsOf(request).at(-1) ?? "";
+  const drawn = /the box left ([\d.]+), right ([\d.]+), top ([\d.]+), bottom ([\d.]+); (?:the bar lines (.*)\.|no bar lines\.)/.exec(text);
+  if (!drawn) return null;
+  const [left, right, top, bottom] = drawn.slice(1, 5).map(Number);
+  const barLines = drawn[5] ? drawn[5].split(", ").map((b) => Number(b.split(": ")[0])) : [];
+  const missing = barLines.length === 0 ? [0.25, 0.5, 0.75].map((f) => ({ x: Math.round((left + f * (right - left)) * 10_000) / 10_000, exact: true })) : [];
+  return {
+    box: { left, right, top, bottom },
+    rightExact: false,
+    barLines: barLines.map((n) => ({ n, verdict: "good", x: -1, exact: false })),
+    missing,
+    satisfied: missing.length === 0,
+    note: "",
+  };
 }
 
 // A `review` answer (its schema has only "entries"): on system 1 a new issue, a made-up correction; on system 2 a
