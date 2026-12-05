@@ -11,7 +11,8 @@
     "test": "node --test \"src/**/*.test.ts\"",
     "pages": "node scripts/pages.ts",
     "crops": "node scripts/crops.ts",
-    "staves": "node scripts/staves.ts"
+    "staves": "node scripts/staves.ts",
+    "layout-detection": "node scripts/layout-detection.ts"
   },
   "dependencies": {
     "@score3ly/core": "*",
