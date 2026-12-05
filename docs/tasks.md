@@ -88,6 +88,7 @@ The tasks below, in the file's order.
 - [Repeat signs](#repeat-signs)
 - [Harp pedals](#harp-pedals)
 - [Percussion staves](#percussion-staves)
+- [Staves with other numbers of lines than five](#staves-with-other-numbers-of-lines-than-five)
 - [Microtonal accidentals](#microtonal-accidentals)
 - [Older accidental conventions](#older-accidental-conventions)
 - [Transposing instruments](#transposing-instruments)
@@ -657,6 +658,14 @@ The concert harp's seven pedals, one per note name (D, C, B on the left; E, F, G
 `#format`
 
 In scope (§1): unpitched notes, as in orchestral scores from Beethoven's Ninth on (bass drum, cymbals, triangle), on a percussion clef or a one-line staff, which LilyPond writes in a notation of its own (`\drummode`). Until then, format issues.
+
+### Staves with other numbers of lines than five
+`#format`
+
+Decided with the two-phase `layout` (the project owner, 2026-12-05; "Layout in two phases"): the model reports each staff's number of lines, and **if any staff hasn't five lines, the stage fails**: the score can't be transcribed. That covers the one-line percussion staves the scope includes (§1, "Percussion staves"), and staves of two or three lines, also used for percussion; tablature is outside the scope anyway. Supporting them would need:
+- **`layout`:** code's local search for a staff with the model's number of lines, and its report where it finds another number. A one-line staff is weak evidence for code: any long horizontal stroke matches, with no spacing to check, so code can confirm a line, not a staff. The band drawn for a staff needs a rule for a single line, e.g. a fixed height centred on it.
+- **The kind beyond the line count:** a five-line percussion staff looks like a pitched one; only its clef tells them apart, which is `extract`'s reading, not `layout`'s.
+- **The lens and the MEI:** the MEI writes every staff with `lines: 5`; the lens has no percussion clef and no unpitched notes (`docs/notation.md`, "The clef").
 
 ### Microtonal accidentals
 `#format`
