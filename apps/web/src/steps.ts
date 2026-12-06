@@ -58,7 +58,10 @@ export type StepInfo = {
   kind: StageKind; // core's (`STEP_KINDS`): never changes for a step
   fixes: string[]; // the manual steps that can be added after it, by id
   config?: StepConfig; // none: nothing to set
-  // The first is the main one. `earlier` are the stages before it in the pipeline, for its inputs.
+  // The title of its main artifact, the one the artifact view opens by itself (docs/project-view.md, "The artifact
+  // view"): named here for every step, never taken to be the first (a test checks it is among what `artifacts` gives).
+  main: string;
+  // In the order of the tiles. `earlier` are the stages before it in the pipeline, for its inputs.
   artifacts: (stage: ApiStage, earlier: ApiStage[]) => Artifact[];
 };
 
@@ -112,6 +115,7 @@ function pageRecipes(earlier: ApiStage[]): Map<number, PageRecipe> {
 const FIRST_STEPS = {
   ingest: {
     title: "Ingest",
+    main: "Original PDF",
     fixes: [],
     artifacts: (stage) =>
       stage.outputs.some((output) => output.type === "pdf")
@@ -120,6 +124,7 @@ const FIRST_STEPS = {
   },
   rasterize: {
     title: "Rasterize",
+    main: "Page images",
     fixes: [],
     config: {
       fields: [
@@ -160,6 +165,7 @@ const FIRST_STEPS = {
   },
   skew_analysis: {
     title: "Skew detection",
+    main: "Staff lines",
     fixes: ["fix_skew"],
     config: {
       fields: [
@@ -195,6 +201,7 @@ const FIRST_STEPS = {
 
 const layoutStep: StepDeclaration = {
   title: "Layout",
+  main: "Layout",
   fixes: ["fix_layout"],
   config: LAYOUT_CONFIG,
   artifacts: (stage, earlier) => {
@@ -223,6 +230,7 @@ const layoutStep: StepDeclaration = {
 
 const fixLayoutStep: StepDeclaration = {
   title: "Fix layout",
+  main: "Layout",
   fixes: [],
   // The pages of the layout before it, each with its own layout once saved, else the model's. While WIP, the
   // artifact is the editor.
@@ -247,6 +255,7 @@ const fixLayoutStep: StepDeclaration = {
 
 const fixSkewStep: StepDeclaration = {
   title: "Fix skew",
+  main: "Lines",
   fixes: [],
   // The pages of the skew analysis before it, each with its own lines once saved, else the analysis's. While WIP,
   // the artifact is the editor.
@@ -285,6 +294,7 @@ function layoutPages(earlier: ApiStage[]): { page: number; recipe: PageRecipe; l
 
 const analyzeStep: StepDeclaration = {
   title: "Analyze",
+  main: "Metadata",
   fixes: ["fix_metadata", "fix_observations"],
   config: LLM_CONFIG,
   // The metadata, with the pages as they are (to look for a field), and the observations, with the pages as the
@@ -321,6 +331,7 @@ const analyzeStep: StepDeclaration = {
 
 const fixMetadataStep: StepDeclaration = {
   title: "Fix metadata",
+  main: "Metadata",
   fixes: [],
   // The metadata the user saved, else `analyze`'s, with the pages. While WIP, the artifact is the form. The pages
   // carry their layouts, for the systems a piece can start at.
@@ -349,6 +360,7 @@ const fixMetadataStep: StepDeclaration = {
 
 const fixObservationsStep: StepDeclaration = {
   title: "Fix observations",
+  main: "Observations",
   fixes: [],
   // The observations the user saved, else `analyze`'s, with the pages and their layouts (the boxes, and the systems
   // and bar lines places are picked from). While WIP, the artifact is the form.
@@ -396,6 +408,7 @@ function transcription(
 
 const extractStep: StepDeclaration = {
   title: "Extract",
+  main: "Transcription",
   fixes: [],
   config: LLM_CONFIG,
   artifacts: (stage, earlier) => transcription(stage, stage, earlier),
@@ -403,6 +416,7 @@ const extractStep: StepDeclaration = {
 
 const reviewStep: StepDeclaration = {
   title: "Review",
+  main: "Transcription",
   fixes: [],
   config: LLM_CONFIG,
   // The Transcription it reviewed, with its issues as the review leaves them: its calls' entries, and, once it is
@@ -418,6 +432,7 @@ const reviewStep: StepDeclaration = {
 
 const applyReviewStep: StepDeclaration = {
   title: "Apply review",
+  main: "Transcription",
   fixes: [],
   config: LLM_CONFIG,
   // The new transcription, once it is stored (every call in), with what its calls reverted and changed.
@@ -431,6 +446,7 @@ const applyReviewStep: StepDeclaration = {
 // not as a fix. Its artifact is the Transcription it reviews, with its entries; while WIP, the screen for the review.
 const humanReviewStep: StepDeclaration = {
   title: "Human review",
+  main: "Transcription",
   fixes: [],
   artifacts: (stage, earlier) => {
     const transcribed = latestProducer(earlier, "extraction");
@@ -466,6 +482,7 @@ export function choosingChain(stages: ApiStage[]): ChainStage[] {
 
 const buildMeiStep: StepDeclaration = {
   title: "Build MEI",
+  main: "MEI",
   // "Fix MEI manually" is in the "⋮" of the stage that creates the MEI (§6).
   fixes: ["fix_mei"],
   // The MEI file, in the MEI view: the file beside its engraving, on pages of the default size (the PDF with the chosen
@@ -479,6 +496,7 @@ const buildMeiStep: StepDeclaration = {
 
 const engraveStep: StepDeclaration = {
   title: "Engrave",
+  main: "PDF",
   fixes: [],
   config: {
     fields: [
@@ -504,6 +522,7 @@ const engraveStep: StepDeclaration = {
 
 const fixMeiStep: StepDeclaration = {
   title: "Fix MEI",
+  main: "MEI",
   fixes: [],
   // The MEI, as the MEI view: the editor while WIP. Its texts are loaded by the view (fixMei.ts).
   artifacts: (stage, earlier) => {
@@ -573,5 +592,5 @@ export function carriedInputs(stages: ApiStage[], index: number): string[] {
 
 // A step this version of the app doesn't know (e.g. from a newer one) is shown by its id, without artifacts.
 export function stepInfo(step: string): StepInfo {
-  return Object.hasOwn(STEPS, step) ? STEPS[step as StepId] : { title: step, kind: "computed", fixes: [], artifacts: () => [] };
+  return Object.hasOwn(STEPS, step) ? STEPS[step as StepId] : { title: step, kind: "computed", fixes: [], main: "", artifacts: () => [] };
 }

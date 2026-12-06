@@ -161,8 +161,7 @@ export function ProjectView({
     setStored(result.pipeline);
     onChanged();
     const stage = toPipeline(mode, result.pipeline).stages.find((s) => s.id === result.stageId);
-    const artifact = stage?.artifacts[0];
-    if (artifact) onSelectArtifact(artifact.id);
+    if (stage?.main) onSelectArtifact(stage.main);
   }
 
   async function addFix(afterId: string, step: string) {

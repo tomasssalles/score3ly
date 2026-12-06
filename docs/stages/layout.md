@@ -98,7 +98,7 @@ Per page, item `p<n>`, type `layout`, JSON in R2, naming the call of its last an
 - **Made again from the stored outputs** with `layout`'s own drawing code and recipes, so they come from the device's image cache when it has them.
 - **An unconfirmed staff** is drawn as the model saw it ("7?"), with a line under the page: "Staff 7 wasn't found on the page: it is drawn where the model put it."
 - **A page or system that ended unsatisfied** gets the flag badge with the model's note ("Flagged for a check: …"), as "Layout" does.
-- **Which opens first:** the artifact view opens a stage's first artifact, so a project whose latest finished stage is `layout` now opens on "Staves", not "Layout" (open to discussion, task "Questions about the new `layout`").
+- **"Layout" is the main artifact** (decided 2026-12-06): the one the artifact view opens by itself (a project whose latest finished stage is `layout`), though it is the last tile (`docs/project-view.md`, "The layout, the artifact view and progress").
 - **"Layout":** the straightened pages with the boxes and bar lines drawn over them, the boxes in the 7 colours of the tools for manual work ("Our own component" below), each system's bar lines in its box's colour, thicker than the first design's model view and continuous (decided), numbered from page to page, and badges for flagged and severely skewed pages. The card's result: "54 systems on 12 pages · 2 flagged".
 
 ### Costs

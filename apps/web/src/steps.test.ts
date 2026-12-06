@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { STEP_KINDS } from "@score3ly/core";
+import { STEP_KINDS, type StepId } from "@score3ly/core";
 import { STEPS } from "./steps.ts";
-import type { ApiStage } from "./api.ts";
+import type { ApiOutput, ApiStage } from "./api.ts";
+import { defaultArtifactId, toPipeline } from "./pipeline.ts";
 import { pageRecipe, pdfRecipe } from "./recipes.ts";
 
 // The kinds are declared once, in core (`STEP_KINDS`, which the Worker reads too: it gives LLM stages their model config
@@ -82,4 +83,53 @@ test("layout's artifacts: Staves and Systems before Layout from layout@2 on", ()
   for (const a of artifacts(4)) assert.deepEqual(a.pages, [{ page: 1, recipe, layoutSha256: "cd".repeat(32) }]);
   assert.deepEqual(artifacts(3).map((a) => a.title), ["Layout"]);
   assert.deepEqual(artifacts(1).map((a) => a.title), ["Layout"]);
+});
+
+// Every step names its main artifact (decided 2026-12-06, docs/project-view.md, "The artifact view"), the one opened
+// by itself; never "the first". A pipeline with a stage of every step, each with the outputs its artifacts are made of:
+// each stage's artifacts have distinct titles, exactly one of them its step's main, and that is the stage's `main`.
+test("every step names its main artifact: exactly one of a representative stage's artifacts", () => {
+  const sha = (c: string) => c.repeat(64);
+  const out = (item: string, type: string, fields: Partial<ApiOutput> = {}): ApiOutput =>
+    ({ id: `${type}-${item}`, item, type, contentSha256: sha("c"), recipeKey: null, recipe: null, ...fields }) as ApiOutput;
+  let n = 0;
+  const stage = (step: StepId, outputs: ApiOutput[], fields: Partial<ApiStage> = {}): ApiStage =>
+    ({ id: `s${++n}`, step, stepVersion: 1, status: "done", config: {}, pageCount: null, error: null, note: null, startedAt: null, heartbeatAt: null, finishedAt: null, interrupted: false, runMs: null, modelConfig: null, costUsd: null, carried: false, inRecipe: true, outputs, ...fields }) as ApiStage;
+  const system = out("p1/s1", "extraction");
+  const stages = [
+    stage("ingest", [out("", "pdf")]),
+    stage("rasterize", [out("p1", "page_image", { contentSha256: null, recipe: pageRecipe(sha("a"), 1, 300, "5.0.0") })]),
+    stage("skew_analysis", [out("p1", "skew")]),
+    stage("fix_skew", [out("p1", "lines")]),
+    stage("layout", [out("p1", "layout")], { stepVersion: 1 }),
+    stage("layout", [out("p1", "layout")], { stepVersion: 4 }),
+    stage("fix_layout", [out("p1", "layout")]),
+    stage("analyze", [out("", "metadata"), out("", "pieces"), out("", "observations")]),
+    stage("fix_metadata", [out("", "metadata")]),
+    stage("fix_observations", [out("", "observations")]),
+    stage("extract", [system, out("", "score_checks")]),
+    stage("review", [out("p1/s1", "review")]),
+    stage("apply_review", [system, out("p1/s1", "apply_review")]),
+    stage("human_review", [out("", "human_review")]),
+    stage("build_mei", [out("", "mei")]),
+    stage("fix_mei", [out("", "mei")]),
+    stage("engrave", [out("", "pdf", { contentSha256: null, recipe: pdfRecipe(sha("d"), { pageSize: "a4" }) })]),
+  ];
+  assert.deepEqual(new Set(stages.map((s) => s.step)), new Set(Object.keys(STEPS)), "a stage of every step");
+  const pipeline = toPipeline("manual", { dropped: [], stages });
+  for (const s of pipeline.stages) {
+    const titles = s.artifacts.map((a) => a.title);
+    assert.equal(new Set(titles).size, titles.length, s.step);
+    const mains = s.artifacts.filter((a) => a.title === STEPS[s.stepId as StepId].main);
+    assert.equal(mains.length, 1, `${s.step}: ${titles.join(", ")}`);
+    assert.equal(s.main, mains[0].id, s.step);
+  }
+  const byStep = (step: string) => pipeline.stages.filter((s) => s.step === step).map((s) => s.artifacts.find((a) => a.id === s.main)?.title);
+  assert.deepEqual(byStep("layout@4"), ["Layout"]);
+  assert.deepEqual(byStep("analyze@1"), ["Metadata"]);
+  // Opened by itself while nothing is picked: the latest stage's main artifact, here Engrave's PDF.
+  assert.equal(defaultArtifactId(pipeline), `${stages.at(-1)!.id}.pdf`);
+  const upTo = (step: string, version = 1) => toPipeline("manual", { dropped: [], stages: stages.slice(0, stages.findIndex((s) => s.step === step && s.stepVersion === version) + 1) });
+  assert.equal(defaultArtifactId(upTo("layout", 4)), "s6.layout");
+  assert.equal(defaultArtifactId(upTo("analyze")), "s8.metadata");
 });

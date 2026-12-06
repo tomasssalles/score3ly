@@ -110,7 +110,9 @@ export type Stage = {
   interrupted: boolean; // failed because it stopped running unexpectedly (its heartbeat stopped)
   imagesDiffer: boolean; // while running here: an image it made differs from the one a stored result was computed from (§8.3)
   item?: ItemProgress; // while running here: the item it works on, and the characters received for it
-  artifacts: Artifact[]; // the first is the main one; shown once the stage is done (or while a manual one is worked on)
+  artifacts: Artifact[]; // in the order of the tiles; shown once the stage is done (or while a manual one is worked on)
+  // The id of its main artifact, the one its step names (`StepInfo.main`); null without artifacts.
+  main: string | null;
   config: Record<string, string>;
   fixes: { step: string; title: string }[]; // the manual stages that can be added after it, e.g. "Fix skew"
   carried: boolean; // a manual stage carried through a re-run: shown as planned until its turn comes (§5.5)
@@ -181,6 +183,7 @@ function toStage(stored: ApiStage, earlier: ApiStage[], following: ApiStage[]): 
   // `@score3ly/core`.)
   const status: StageStatus = stored.carried ? "planned" : stored.status;
   const seconds = info.kind === "ingest" ? undefined : (runSeconds(stored, info.kind) ?? undefined);
+  const artifacts = stored.carried ? [] : info.artifacts(stored, earlier);
   return {
     id: stored.id,
     stepId: stored.step,
@@ -198,7 +201,8 @@ function toStage(stored: ApiStage, earlier: ApiStage[], following: ApiStage[]): 
     runningHere: false,
     interrupted: false,
     imagesDiffer: false,
-    artifacts: stored.carried ? [] : info.artifacts(stored, earlier),
+    artifacts,
+    main: mainArtifactId(artifacts, info.main),
     config: Object.fromEntries(
       Object.entries(stored.config ?? {}).map(([key, value]) => [key, typeof value === "string" ? value : JSON.stringify(value)]),
     ),
@@ -210,6 +214,12 @@ function toStage(stored: ApiStage, earlier: ApiStage[], following: ApiStage[]): 
     droppable: isDroppable(stored),
     configurable: info.config !== undefined,
   };
+}
+
+// The main artifact's id: the one titled as its step names it, or, should a stage not have that one (a stage of an
+// unknown step, or one that stored only part of its outputs), its first.
+export function mainArtifactId(artifacts: Artifact[], main: string): string | null {
+  return (artifacts.find((a) => a.title === main) ?? artifacts[0])?.id ?? null;
 }
 
 export function hasArtifacts(stage: Stage): boolean {
@@ -282,7 +292,7 @@ export function canRun(pipeline: Pipeline): boolean {
 // What the artifact view shows when the user hasn't picked anything: the latest stage's main artifact.
 export function defaultArtifactId(pipeline: Pipeline): string | null {
   const stage = pipeline.stages.filter(hasArtifacts).at(-1);
-  return stage?.artifacts[0]?.id ?? null;
+  return stage?.main ?? null;
 }
 
 export function findArtifact(pipeline: Pipeline, artifactId: string): { stage: Stage; artifact: Artifact } | null {
