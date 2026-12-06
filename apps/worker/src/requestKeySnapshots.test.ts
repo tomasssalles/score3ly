@@ -53,6 +53,8 @@ function withImages(request: { messages: { content: Content[] }[] }): unknown {
 // further left, so layout's requests for them and every later request but extract's of system 5 changed. Made again for
 // the band colour presets (layout's prompt version 2): the default magenta lighter, and named in layout's instructions,
 // so layout's requests changed (their texts and drawings' recipe keys), nothing else.
+// Made again for the model's severely skewed in layout's phase 1 (prompt version 3): its request of the page (its
+// instructions and schema), at each effort; nothing else.
 const EXPECTED: Record<string, [string, string]> = {
   "analyze-1-all-round1.json high": ["261229820cd60b2220ce203b374725ea0bc7096e54c70bc4f551324d39f457f0", "59b4c76e9925a9b5e8c426c8aaefac758f1813f8f07c14dc1e1a63beb92521b3"],
   "analyze-1-p1-round1.json high": ["6a6cff5ded8cabb013cef51a67378a27a20fba9d692daeb2d5b11d7ec2fa5fd9", "00839fd2d18a98038ed902549e7c53b0f2a25512b07fe4375a734a2bd7d55c81"],
@@ -63,7 +65,7 @@ const EXPECTED: Record<string, [string, string]> = {
   "extract-1-p1-s3-round1.json high": ["8b26b3af3e5cf4ed877a3d11488e0a58e06102b87e2495f897aa466540e14666", "229365a63fb865a9a3a7575cfa6dc0d064334dddfa7c9108085801a78e5f24d0"],
   "extract-1-p1-s4-round1.json high": ["2663f37a4a5d3a65c52a5e07c8f5b17503ead322c38937e5de62a55ef5565589", "1b48101d543ab72d152bf8250b32a375b7986779e857e4f83253384dc3343955"],
   "extract-1-p1-s5-round1.json high": ["7f830086513ab5ab02746f3bc53165381b95d0e6d4b3c87f368011c2d93f476a", "40ec59e285fcd0afa7c2e4f9930884cb745ca0cbabc018788910305b0eba4994"],
-  "layout-1-p1-round1.json high": ["e7399456c98c56e587ba5922aa4a90f3a5bdc8070efed58876b9a797fac676db", "a4abf561f233057f7400d988f986a474aa908d0c6c9b9e7a1a97cf48c774af0e"],
+  "layout-1-p1-round1.json high": ["9420a8575769b351cdef82ba41bf92759644be69c585b2c093bb09eba0accb1f", "8f6d2c99b2fcd901de30e3b6defd694e285673fad758a79ddeecaae0ee8007e9"],
   "layout-1-p1-s1-round1.json high": ["3e1ffb10b04418cf275bfcec11b6bc6da38e9ff5a7612120378ecb896c5934af", "4dbb549f0512bdb674fa9611fabd6ff762b7433ba336a81ddee460facc367c62"],
   "layout-1-p1-s2-round1.json high": ["fb7dfcba326720c58895a810f929f25c570419c8e6cf8cb99cc932b4885715b0", "1ee28417ebce7cd44ed8ded1d2c53e3c81a462f00ea05c2748cc1368f2f3e1bc"],
   "layout-1-p1-s3-round1.json high": ["22aa493b75301ef3cbf2857cf988d5c974f6ff1c51d0a908faf94b01b40442e4", "41cb1f13314c08559dfda13c229286bfc754bac33996ca83968202d0c279ffa1"],
@@ -85,7 +87,7 @@ const EXPECTED: Record<string, [string, string]> = {
   "extract-1-p1-s3-round1.json low": ["788f824cc975de65c713035c1c7574de0f0e5ddcac16847a5bb9f22a636c6cba", "229365a63fb865a9a3a7575cfa6dc0d064334dddfa7c9108085801a78e5f24d0"],
   "extract-1-p1-s4-round1.json low": ["7e528f9d490286d6ceeaf4b64bd0dd8aab228df49dccc4f5feacacbe4906a316", "1b48101d543ab72d152bf8250b32a375b7986779e857e4f83253384dc3343955"],
   "extract-1-p1-s5-round1.json low": ["87a6ab145d0cca2104becb94770efba4e257badf8da656dae5f00ab75ba44c41", "40ec59e285fcd0afa7c2e4f9930884cb745ca0cbabc018788910305b0eba4994"],
-  "layout-1-p1-round1.json low": ["56057a4a24deb00ae5db74fa52fc63c0881a32e275e57623371245100b50411e", "a4abf561f233057f7400d988f986a474aa908d0c6c9b9e7a1a97cf48c774af0e"],
+  "layout-1-p1-round1.json low": ["aa77cfe96377ab7c9f644bee06887c0307dc614333d08906fb163aa065750e74", "8f6d2c99b2fcd901de30e3b6defd694e285673fad758a79ddeecaae0ee8007e9"],
   "layout-1-p1-s1-round1.json low": ["4f8b864093ce00c4c8e20c460ca8b7bfc0e364cd2e997cfbe2710cd677ac2710", "4dbb549f0512bdb674fa9611fabd6ff762b7433ba336a81ddee460facc367c62"],
   "layout-1-p1-s2-round1.json low": ["59d60769addbfe946a2efbedd4b48dca146a8ceb3472350dcf212b9b6cb6cef7", "1ee28417ebce7cd44ed8ded1d2c53e3c81a462f00ea05c2748cc1368f2f3e1bc"],
   "layout-1-p1-s3-round1.json low": ["518d0c01005fa447fe3f0c1ab30fbafb87e5842c9ba22ba61c6fbc689ccfc5e8", "41cb1f13314c08559dfda13c229286bfc754bac33996ca83968202d0c279ffa1"],

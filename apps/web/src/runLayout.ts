@@ -60,7 +60,7 @@ export async function runLayout(run: StageRun): Promise<void> {
     note: async (outputs) => {
       const layouts = await contentsOf(outputs, "layout", made);
       const systems = layouts.reduce((sum, l) => sum + l.systems.length, 0);
-      return layoutNote(systems, pages.length, layouts.filter((l) => l.flagged).length);
+      return layoutNote(systems, pages.length, layouts.filter((l) => l.flagged).length, layouts.filter((l) => l.severelySkewed).length);
     },
     items: pages.map(({ output, page, recipe, lines: pageLines }) => ({
       item: output.item,

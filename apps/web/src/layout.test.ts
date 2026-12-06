@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { keyOf } from "@score3ly/core";
 import { LAYOUT_ROUNDS } from "@score3ly/prompts";
-import { firstNumbers, LAYOUT_VERSION, layoutStageKey, numberSystems } from "./layout.ts";
+import { firstNumbers, LAYOUT_VERSION, layoutNote, layoutStageKey, numberSystems } from "./layout.ts";
 
 const system = (top: number) => ({ box: { left: 0.1, right: 0.9, top, bottom: top + 0.2 }, barLines: [0.5] });
 
@@ -53,4 +53,10 @@ test("layout's stage key holds the number of rounds", async () => {
     await layoutStageKey({ config: { modelConfigId: "c" }, ...input }),
     await keyOf({ step: "layout", version: LAYOUT_VERSION, ...input, rounds: LAYOUT_ROUNDS }),
   );
+});
+
+test("the card's result: the flagged and severely skewed pages, each left out when there are none", () => {
+  assert.equal(layoutNote(54, 12, 2, 2), "54 systems on 12 pages · 2 flagged · 2 severely skewed");
+  assert.equal(layoutNote(34, 6, 0, 2), "34 systems on 6 pages · 2 severely skewed");
+  assert.equal(layoutNote(1, 1, 0, 0), "1 system on 1 page");
 });

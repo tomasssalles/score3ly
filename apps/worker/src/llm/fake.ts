@@ -204,11 +204,12 @@ function fakeExtract(request: LlmRequest): unknown {
   return { startRepeat: false, staves, groups: [], stretches, lastMeasureContinues: false, issues };
 }
 
-// A `layout` answer (its schema has "systems", "satisfied" and "severelySkewed"): six systems (since 2026-11-12; two
+// A `layout` answer (its schema has "systems", "satisfied" and "severelySkewed", and no "staves", which is phase 1's of
+// layout@2): six systems (since 2026-11-12; two
 // before, which made the fake's projects far smaller than real ones), each with three bar lines, satisfied.
 function fakeLayout(request: LlmRequest): unknown {
   const properties = (request.jsonSchema?.properties ?? {}) as Record<string, unknown>;
-  if (!("systems" in properties && "satisfied" in properties && "severelySkewed" in properties)) return null;
+  if (!("systems" in properties && "satisfied" in properties && "severelySkewed" in properties) || "staves" in properties) return null;
   const system = (top: number) => ({ left: 0.1, right: 0.9, top, bottom: top + 0.12, barLines: [0.3, 0.5, 0.7] });
   return { severelySkewed: false, systems: [0.04, 0.2, 0.36, 0.52, 0.68, 0.84].map(system), satisfied: true, note: "" };
 }
@@ -217,11 +218,11 @@ function fakeLayout(request: LlmRequest): unknown {
 const textsOf = (request: LlmRequest) => request.messages.flatMap((m) => m.content.flatMap((c) => (c.type === "text" ? [c.text] : [])));
 
 // layout@2's phase 1 (its schema has "staves", "missing" and "systems"): every band drawn judged good, with five lines,
-// the staves grouped in pairs, top to bottom; where no band is drawn, twelve staves given as missing, in six systems
-// spread over the page as the first design's fake systems were.
+// the staves grouped in pairs, top to bottom, the page not severely skewed; where no band is drawn, twelve staves given
+// as missing, in six systems spread over the page as the first design's fake systems were.
 function fakeStaves(request: LlmRequest): unknown {
   const properties = (request.jsonSchema?.properties ?? {}) as Record<string, unknown>;
-  if (Object.keys(properties).join() !== "staves,missing,systems,satisfied,note") return null;
+  if (Object.keys(properties).join() !== "staves,missing,systems,severelySkewed,satisfied,note") return null;
   const text = textsOf(request).at(-1) ?? "";
   const bands = [...text.matchAll(/^- (\d+)\??: [\d.]+$/gm)].map((m) => Number(m[1]));
   const pairs = <T,>(xs: T[]) => xs.reduce<T[][]>((groups, x, i) => (i % 2 ? groups[groups.length - 1].push(x) : groups.push([x]), groups), []);
@@ -230,12 +231,13 @@ function fakeStaves(request: LlmRequest): unknown {
       staves: bands.map((n) => ({ n, verdict: "good", y: -1, lines: 5 })),
       missing: [],
       systems: pairs(bands.map(String)),
+      severelySkewed: false,
       satisfied: true,
       note: "",
     };
   }
   const missing = [0.04, 0.2, 0.36, 0.52, 0.68, 0.84].flatMap((top) => [top + 0.03, top + 0.09]).map((y) => ({ y, lines: 5 }));
-  return { staves: [], missing, systems: pairs(missing.map((_, i) => `m${i + 1}`)), satisfied: false, note: "" };
+  return { staves: [], missing, systems: pairs(missing.map((_, i) => `m${i + 1}`)), severelySkewed: false, satisfied: false, note: "" };
 }
 
 // layout@2's phase 2 (its schema has "box", "rightExact" and "barLines"): the layout as drawn, accepted; a system drawn

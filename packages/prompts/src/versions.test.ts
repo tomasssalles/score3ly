@@ -64,6 +64,7 @@ const STAVES_ANSWER: StavesAnswer = {
   staves: [{ n: 1, verdict: "good", y: -1, lines: 5 }, { n: 2, verdict: "off", y: 0.5, lines: 5 }, { n: 3, verdict: "notStaff", y: -1, lines: 0 }],
   missing: [{ y: 0.7, lines: 5 }],
   systems: [["1", "2"], ["m1"]],
+  severelySkewed: false,
   satisfied: false,
   note: "<note>",
 };
@@ -139,7 +140,7 @@ const PROMPTS: Record<string, Prompt> = {
 // version and pin both here (the failure prints the new hash).
 const PINNED: Record<string, { version: number; sha256: string }> = {
   layout: { version: 4, sha256: "8f0cb80515f87811a6e120ed0c33276d0ae1430271cd1cdd2417ac9aafb225e1" },
-  layout2: { version: 2, sha256: "b9cd383c098a816e6e6a4923991d84eb2dc737d7570504f88b6206f634a6d8bd" },
+  layout2: { version: 3, sha256: "9393e0e2d7c02ff9e0596c0b18ab2b80bf7b1c746385cd9bd72c9cea40a57b2a" },
   analyze: { version: 8, sha256: "1dfd77a49270180a76f8ad3de8e1a5edb9a57945de4d3702cb9fd83c064f01da" },
   extract: { version: 8, sha256: "f218615bce9ef85e15b6387fdf1f0dab65aa39e3e12775f31ba42712ae30cacf" },
   review: { version: 8, sha256: "d46c215fc5aff00335f59d6c5dc456397858fd0eae34205b22938a7c6ce44788" },

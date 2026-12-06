@@ -32,6 +32,8 @@ Group the staves into systems, top to bottom, each a list of its staves top to b
 
 A page without music (a cover, text, an empty page) has no staves and no systems: judge every band "notStaff", and give no missing staves and no systems.
 
+Also say whether the page is severely skewed: so crooked that upright rectangles can't hold its systems well (staves that slope or curve across the page, a page photographed at an angle). The page you see has already been straightened as well as code could.
+
 "satisfied" is true only when every band is "good", no staff is missing, and you are sure of the systems. You may be satisfied in the first round already, if code's drawing is right.`;
 
 export type StavesBand = { center: number; confirmed: boolean };
@@ -64,6 +66,7 @@ export const STAVES_SCHEMA: JsonSchema = object({
     'Every staff without a band, top to bottom; "m1", "m2", … in the systems.',
   ),
   systems: described(list(list(str)), 'The systems top to bottom, each its staves top to bottom: band numbers ("3") and missing staves ("m1").'),
+  severelySkewed: described(bool, "Whether the page is so crooked that upright rectangles can't hold its systems well."),
   satisfied: described(bool, "true only when every band is good, nothing is missing, and the systems are right."),
   note: described(str, NOTE_DESCRIPTION),
 });
@@ -72,6 +75,7 @@ export type StavesAnswer = {
   staves: { n: number; verdict: StaffVerdict; y: number; lines: number }[];
   missing: { y: number; lines: number }[];
   systems: string[][];
+  severelySkewed: boolean;
   satisfied: boolean;
   note: string;
 };
@@ -91,7 +95,7 @@ const isCount = (v: unknown): v is number => Number.isInteger(v) && (v as number
 // positions), and "satisfied" only when nothing is to change.
 export function checkStavesAnswer(json: unknown, bands: { center: number }[]): CheckedStaves | { problem: string } {
   const a = json as Record<string, unknown> | null;
-  if (typeof a !== "object" || !a || !Array.isArray(a.staves) || !Array.isArray(a.missing) || !Array.isArray(a.systems) || typeof a.satisfied !== "boolean" || typeof a.note !== "string") {
+  if (typeof a !== "object" || !a || !Array.isArray(a.staves) || !Array.isArray(a.missing) || !Array.isArray(a.systems) || typeof a.severelySkewed !== "boolean" || typeof a.satisfied !== "boolean" || typeof a.note !== "string") {
     return { problem: "the answer doesn't have the expected fields" };
   }
   const staves: StavesAnswer["staves"] = [];
@@ -148,7 +152,7 @@ export function checkStavesAnswer(json: unknown, bands: { center: number }[]): C
     ...missing.flatMap((m, i) => (m.lines !== 5 ? [`m${i + 1}`] : [])),
   ];
   const satisfied = a.satisfied && staves.every((s) => s.verdict === "good") && missing.length === 0;
-  return { staves, missing, systems, satisfied, note: a.note, notFiveLines };
+  return { staves, missing, systems, severelySkewed: a.severelySkewed, satisfied, note: a.note, notFiveLines };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

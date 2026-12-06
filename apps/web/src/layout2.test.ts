@@ -10,6 +10,7 @@ import {
   onPage,
   proposedState,
   runsFirstLayout,
+  severelySkewed,
   type Snapper,
   type Staff,
   stavesAsJudged,
@@ -80,6 +81,7 @@ const answer = (fields: Partial<StavesAnswer>): CheckedStaves => {
       staves: DRAWN.map((_, i) => ({ n: i + 1, verdict: "good", y: -1, lines: 5 })),
       missing: [],
       systems: [["1", "2"], ["3", "4"]],
+      severelySkewed: false,
       satisfied: false,
       note: "",
       ...fields,
@@ -284,4 +286,17 @@ test("a system's layout on its strip, moved onto the straightened page", () => {
   // A strip from row 300 to 700 of a page 2000 rows high.
   const layout = onPage({ box: { left: 0.1, right: 0.9, top: 0.25, bottom: 0.75 }, barLines: [0.5, 0.3, 0.101, 0.7] }, { y: 300, height: 400, pageHeight: 2000 });
   assert.deepEqual(layout, { box: { left: 0.1, right: 0.9, top: 0.2, bottom: 0.3 }, barLines: [0.3, 0.5, 0.7] });
+});
+
+test("a page is severely skewed when code or the model says so", () => {
+  const staff = (angle: number, confirmed = true): Staff => ({ center: 0.5, height: 0.05, angle, confirmed, lines: 5 });
+  const lines = { lines: [{}] };
+  assert.equal(severelySkewed([staff(1.5), staff(-2)], lines, false), false, "leaning, but not more than 2°");
+  assert.equal(severelySkewed([staff(2.1)], lines, false), true, "a staff leaning more than 2°");
+  assert.equal(severelySkewed([staff(-2.5, false)], lines, false), false, "an unconfirmed staff's angle isn't measured");
+  assert.equal(severelySkewed([staff(0)], { lines: [] }, false), true, "no lines: not straightened");
+  assert.equal(severelySkewed([staff(0)], { lines: [], atLimit: true }, false), true, "at the search's limit");
+  assert.equal(severelySkewed([], { lines: [] }, false), false, "a page without staves");
+  assert.equal(severelySkewed([staff(0)], null, false), false, "no skew analysis");
+  assert.equal(severelySkewed([staff(0)], lines, true), true, "the model says so");
 });

@@ -67,9 +67,10 @@ export type PageLayout2 = PageLayout & Layout2Fields;
 // Whether a stored page layout is layout@2's.
 export const isLayout2 = (layout: PageLayout): layout is PageLayout2 => "systemDetails" in layout && Array.isArray((layout as PageLayout2).systemDetails);
 
-// A staff leaning more than this on the straightened page (degrees) makes the page severely skewed: upright boxes can't
-// hold its systems well (about 35 px across a system 2000 px wide).
-export const SEVERE_SKEW = 1;
+// A staff code found leaning more than this on the straightened page (degrees) makes the page severely skewed: upright
+// boxes can't hold its systems well (about 70 px across a system 2000 px wide). Clearly more than the drift of a page
+// that isn't flat (docs/stages/pages.md: 0.1° to 0.45° between one page's lines).
+export const SEVERE_SKEW = 2;
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Phase 1: the staves.
@@ -165,9 +166,15 @@ export function storedStaves(staves: Staff[], systems: number[][]): Layout2Staff
   }));
 }
 
-// Whether the page is severely skewed: a staff code found still leans by more than SEVERE_SKEW once the page is
-// straightened (the model isn't asked: the staves' angles are measured).
-export const severelySkewed = (staves: Staff[]) => staves.some((s) => s.confirmed && Math.abs(s.angle) > SEVERE_SKEW);
+// Whether the page is severely skewed (docs/stages/layout.md, "Severely skewed"): when code or the model says so. Code
+// does when a page with staves couldn't be straightened (`skew_analysis` or `fix_skew` gave it no lines, or its angle
+// was at the search's limit, which reports none), or a staff it found still leans by more than SEVERE_SKEW once the
+// page is straightened; the model, in phase 1's last answer. A page without staves (a cover) is never severely skewed
+// by code, nor one without a skew analysis (`skew` null).
+export function severelySkewed(staves: Staff[], skew: { lines: unknown[]; atLimit?: boolean } | null, model: boolean): boolean {
+  const unstraightened = staves.length > 0 && skew !== null && (skew.lines.length === 0 || skew.atLimit === true);
+  return model || unstraightened || staves.some((s) => s.confirmed && Math.abs(s.angle) > SEVERE_SKEW);
+}
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Phase 2: a system's box and bar lines, and how snapping follows the model.

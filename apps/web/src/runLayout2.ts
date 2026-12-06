@@ -96,17 +96,17 @@ export async function runLayout2(run: StageRun): Promise<void> {
     note: async (outputs) => {
       const layouts = await contentsOf(outputs, "layout", made);
       const systems = layouts.reduce((sum, l) => sum + l.systems.length, 0);
-      return layoutNote(systems, pages.length, layouts.filter((l) => l.flagged).length);
+      return layoutNote(systems, pages.length, layouts.filter((l) => l.flagged).length, layouts.filter((l) => l.severelySkewed).length);
     },
     items: pages.map(({ output, page, recipe, lines: pageLines }, index) => ({
       item: output.item,
       type: "layout",
       make: async () => {
         // Straightened by the page's lines (§8.4), as the first design does; the decision needs the page's width.
-        const skew = pageLines ? ((await fetchJsonContent(pageLines.contentSha256!)) as PageLines) : null;
+        const skew = pageLines ? ((await fetchJsonContent(pageLines.contentSha256!)) as PageLines & { atLimit?: boolean }) : null;
         const angle = skew && skew.lines.length > 0 ? deskewAngle(skew.lines, (await pngSize(await pageImage(recipe))).width) : null;
         const progress = (fraction: number) => run.progress((index + fraction) / pages.length);
-        const { callId, ...result } = await layoutPage(run, { page, item: output.item, recipe, angle, config, limit, color, colorName, bandColor, progress });
+        const { callId, ...result } = await layoutPage(run, { page, item: output.item, recipe, angle, skew, config, limit, color, colorName, bandColor, progress });
         made.set(output.item, result);
         const contentSha256 = await putJson(result);
         return { contentSha256, inputIds: [output.id, ...(pageLines ? [pageLines.id] : [])], callId };
@@ -120,6 +120,7 @@ type PageJob = {
   item: string;
   recipe: PageRecipe;
   angle: number | null;
+  skew: (PageLines & { atLimit?: boolean }) | null; // the page's lines, null without a skew analysis
   config: ModelConfig;
   limit: SizeLimit;
   color: Rgb;
@@ -164,7 +165,7 @@ async function layoutPage(run: StageRun, job: PageJob): Promise<PageLayout2 & { 
 
     return {
       angle,
-      severelySkewed: severelySkewed(staves),
+      severelySkewed: severelySkewed(staves, job.skew, phase1.severelySkewed),
       systems: layouts,
       flagged: phase1.flagged || details.some((d) => d.flagged),
       note: pageNote(phase1.flagged ? phase1.note : null, details.map((d, i) => ({ number: i + 1, note: d.note, flagged: d.flagged }))),
@@ -195,6 +196,7 @@ async function stavesPhase({ run, job, session, straight }: PageContext, found: 
   let round = 0;
   let satisfied = false;
   let note = "";
+  let skewed = false; // the model's view, from its last answer
   let callId = "";
   let drawn = stavesToDraw(staves);
   while (round < LAYOUT2_ROUNDS) {
@@ -221,6 +223,7 @@ async function stavesPhase({ run, job, session, straight }: PageContext, found: 
     });
     callId = answer.callId;
     note = checked.note;
+    skewed = checked.severelySkewed;
     if (checked.notFiveLines.length > 0) throw new Error(notFiveLinesError(page, checked));
     if (checked.satisfied) {
       ({ staves, systems } = stavesAsJudged(staves, checked));
@@ -232,7 +235,7 @@ async function stavesPhase({ run, job, session, straight }: PageContext, found: 
     staves = applied.staves;
     systems = applied.systems;
   }
-  return { staves, systems, drawn, rounds: round, flagged: !satisfied, note, callId };
+  return { staves, systems, drawn, rounds: round, flagged: !satisfied, note, severelySkewed: skewed, callId };
 }
 
 // Phase 2: the rounds on one system (`number`: its number on the page, from 1), from code's proposal. Ends with its

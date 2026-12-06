@@ -64,6 +64,8 @@ test("canonical JSON and keys of valid JSON of every kind are as they were", asy
 // request changed but layout's of the page and of systems 4 and 5, and extract's of system 5. Made again for the band
 // colour presets (layout's prompt version 2): the default magenta lighter, and named in layout's instructions, so
 // layout's 8 requests changed (their texts and drawings' recipe keys) and nothing else.
+// Made again for the model's severely skewed in layout's phase 1 (prompt version 3): its request of the page changed
+// (instructions and schema), nothing else.
 const REQUESTS: [string, string][] = [
   ["analyze-1-all-round1.json", "aa3a550b9d9f8879a01387f1492010c5f0b037130fc10ee2cce1c1930d80d1c4"],
   ["analyze-1-p1-round1.json", "75d66b8bce3da8544cd26070d57104eac018db0fe96a711b5cf023d634308e21"],
@@ -74,7 +76,7 @@ const REQUESTS: [string, string][] = [
   ["extract-1-p1-s3-round1.json", "f3dfb5ca5810ecea5b2bda1617001b16ce9a271e2496b45b2ef583a179182271"],
   ["extract-1-p1-s4-round1.json", "91ef6615dd4a82ce1de46dc523044315b1dde350fac89a5cd5aab218f312ab65"],
   ["extract-1-p1-s5-round1.json", "5fbd4567569f1ef9a601912c42149ddf49578ab7cc0b88f212b9ddde69566c91"],
-  ["layout-1-p1-round1.json", "134310215fd4989fe35313f4a9d4ba6c4acb9631b4cabe4b8a041e480bff0262"],
+  ["layout-1-p1-round1.json", "a09d9626bd155d8afcaeed1f593b5254bc4200b655d86cac891068e07ccb801b"],
   ["layout-1-p1-s1-round1.json", "88a62a24c621993f0483029286a0e86b35664f74c5f8a4ee377f9cf4450b0207"],
   ["layout-1-p1-s2-round1.json", "abd29861496cbbe7c682711bf564fa3e8ae3c9431d52b1d8c70be93d5ac80293"],
   ["layout-1-p1-s3-round1.json", "b2213f21f17d7974749cdcf993e7d2db8edb2138367d9f60ba0517553faa1f16"],

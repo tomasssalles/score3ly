@@ -18,6 +18,7 @@ const staves = (fields: Partial<StavesAnswer> = {}): StavesAnswer => ({
   ],
   missing: [{ y: 0.41, lines: 5 }],
   systems: [["1", "2"], ["m1", "3"]],
+  severelySkewed: false,
   satisfied: false,
   note: "band 3 is a little high",
   ...fields,
@@ -62,7 +63,7 @@ test("phase 1: a page without music has no staves and no systems", () => {
   assert.ok(!("problem" in checked));
   assert.deepEqual(checked.systems, []);
   assert.equal(checked.satisfied, false, "bands were dropped");
-  const none = checkStavesAnswer({ staves: [], missing: [], systems: [], satisfied: true, note: "" }, []);
+  const none = checkStavesAnswer({ staves: [], missing: [], systems: [], severelySkewed: false, satisfied: true, note: "" }, []);
   assert.ok(!("problem" in none) && none.satisfied && none.systems.length === 0);
 });
 

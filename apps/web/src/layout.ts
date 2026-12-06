@@ -32,10 +32,13 @@ export function layoutStageKey(input: {
   return llmStageKey("layout", LAYOUT_VERSION, { ...input, rounds: LAYOUT_ROUNDS });
 }
 
-// The card's short result, e.g. "54 systems on 12 pages · 2 flagged".
-export function layoutNote(systems: number, pages: number, flagged: number): string {
-  const text = `${count(systems, "system")} on ${count(pages, "page")}`;
-  return flagged > 0 ? `${text} · ${flagged} flagged` : text;
+// The card's short result, e.g. "54 systems on 12 pages · 2 flagged · 2 severely skewed", each count after the first
+// left out when 0.
+export function layoutNote(systems: number, pages: number, flagged: number, severelySkewed: number): string {
+  const parts = [`${count(systems, "system")} on ${count(pages, "page")}`];
+  if (flagged > 0) parts.push(`${flagged} flagged`);
+  if (severelySkewed > 0) parts.push(`${severelySkewed} severely skewed`);
+  return parts.join(" · ");
 }
 
 // A system of the score, numbered (docs/overview.md §6): its number, its page, its item (`p<page>/s<index>`) and its
