@@ -171,7 +171,7 @@ Models trained on LilyPond write `fis`, `bes`, `ees` despite the prompt (Opus 5.
 ### British or American English in the app
 `#decision` `#style`
 
-The app's texts mix the two today: in `apps/web/src`, "colour" about 35 times and "color" about 95 (most of the latter in code identifiers, but not all), and the new `layout` field is "Overlay color" (the project owner, 2026-12-06) while the style guide writes "colour". Decide on one, write it into `docs/style.md`, and go through every text the user sees (labels, hints, messages, dialogs, the About and Help pages, the docs for users) to make them consistent. Code identifiers may stay as they are where changing them would only churn.
+**Only the texts users see** (the project owner, 2026-12-06): everything the app shows, from buttons, labels and hints to dialogs, toasts and error messages, the About and Help pages, and the docs for users (the READMEs on installing). **Not the code:** identifiers, comments and the developers' docs are out of scope. Today the user-facing texts mix the two: the new `layout` field is "Overlay color" (the project owner, 2026-12-06), while other texts write "colour". Decide on one, write it into `docs/style.md`, and go through every user-facing text to make them consistent.
 
 ### British or American English in the prompts
 `#decision` `#experiment`
