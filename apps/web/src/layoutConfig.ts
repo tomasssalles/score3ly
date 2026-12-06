@@ -18,7 +18,7 @@ export const runsFirstLayout = (stepVersion: number | null) => stepVersion !== n
 // everything after it come from the cache), the prompts can name the colour the model sees, and each was checked once.
 // Light, so that the paper under a band isn't darkened much. No yellow: yellowed paper is common. The config stores the
 // preset's id; a page's output stores the colour drawn ("#rrggbb"), which its artifacts' drawings are made again with.
-// `name`: how the prompts call it ("light magenta bands"). `hint`: when to pick it, shown under the picker.
+// `name`: how the prompts call it ("light magenta bands"). `hint`: when to pick it, shown under the swatches ("Overlay color" in the config form).
 export const BAND_COLORS = {
   magenta: { label: "Magenta", rgb: [255, 185, 255], hint: "Magenta suits almost every score, but not pink or purple paper, or red ink." },
   cyan: { label: "Cyan", rgb: [185, 255, 255], hint: "Cyan suits reddish or pink paper and red markings, but not blue ornaments, or blue or green paper." },
@@ -47,7 +47,7 @@ export function layout2ConfigOf(stored: Record<string, unknown> | null): Layout2
   };
 }
 
-export const bandColorError = (id: string): string | null => (isBandColor(id) ? null : "Pick a colour for the bands.");
+export const bandColorError = (id: string): string | null => (isBandColor(id) ? null : "Pick an overlay color.");
 
 // "#rrggbb" as a colour, or null.
 export function rgbOf(hex: string): Rgb | null {

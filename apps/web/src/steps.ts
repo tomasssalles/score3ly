@@ -14,7 +14,7 @@ import { FIX_SKEW_VERSION } from "./fixSkew.ts";
 import { MAX_MAX_ANGLE, MIN_MAX_ANGLE, skewConfigError, skewConfigOf } from "./skewAnalysis.ts";
 import { DEFAULT_ENGRAVE_CONFIG, engraveConfigOf, PAGE_SIZES } from "./engravePage.ts";
 import { fixMeiStart } from "./fixMei.ts";
-import { BAND_COLORS, bandColorError, layout2ConfigOf, runsFirstLayout } from "./layoutConfig.ts";
+import { BAND_COLORS, bandColorError, hexOf, layout2ConfigOf, runsFirstLayout } from "./layoutConfig.ts";
 import { humanReviewStart } from "./humanReview.ts";
 import { latestOutput, latestProducer, latestStage, musicSources, pageCountOf, reviewInputIds, scoreOutput } from "./stageInputs.ts";
 
@@ -24,8 +24,10 @@ export type ConfigField = {
   label: string;
   // "modelConfig": an LLM stage's model config, picked from the configs, with "Apply to the remaining stages planned in
   // this pipeline" grouped under it (docs/llm.md, "Which config a stage uses").
-  kind: "text" | "number" | "choice" | "modelConfig";
-  options?: { value: string; label: string; hint?: string }[]; // a choice's; an option's hint shows under the field while it is picked
+  // "swatches": a choice among colours, all shown at once as swatches (ui/Swatches.tsx), each option with its `color`.
+  kind: "text" | "number" | "choice" | "swatches" | "modelConfig";
+  // A choice's or swatches'; an option's hint shows under the field while it is picked; `color`, a swatch's, "#rrggbb".
+  options?: { value: string; label: string; hint?: string; color?: string }[];
   hint?: string;
   placeholder?: string;
   min?: number;
@@ -77,16 +79,17 @@ export const LLM_CONFIG: StepConfig = {
 };
 
 // `layout`'s config (layout@2, docs/stages/layout.md): its model config, and the colour of the bands
-// its drawings are made with, one of the presets. Part of the stage key like any setting: a change runs the stage again.
+// its drawings are made with, one of the presets ("Overlay color", picked from swatches of the presets as they look on
+// white paper). Part of the stage key like any setting: a change runs the stage again.
 export const LAYOUT_CONFIG: StepConfig = {
   fields: [
     ...LLM_CONFIG.fields,
     {
       key: "bandColor",
-      label: "Colour of the bands",
-      kind: "choice",
-      options: Object.entries(BAND_COLORS).map(([value, { label, hint }]) => ({ value, label, hint })),
-      hint: "Code draws the staves, boxes and bar lines it shows the model as bands in this colour, over the page. Pick another only when the bands are hard to tell from the paper or the print.",
+      label: "Overlay color",
+      kind: "swatches",
+      options: Object.entries(BAND_COLORS).map(([value, { label, rgb, hint }]) => ({ value, label, hint, color: hexOf(rgb) })),
+      hint: "Code draws the staves, boxes and bar lines it shows the model as thick lines over the page. Pick another only when the lines are hard to tell from the paper or the print.",
     },
   ],
   read: (stored) => layout2ConfigOf(stored),

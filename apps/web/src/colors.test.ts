@@ -6,7 +6,8 @@ import { cssRules } from "./cssRules.ts";
 
 // Every colour of the app is a token of the themes (themes.css, docs/style.md), so that a new theme covers everything.
 // Out of reach of this test: the app icon (public/icon.svg, with its own test), the manifest (public/), and the layout's
-// box colours, which are drawn on the pages for the models too (packages/imaging, LAYOUT_COLORS).
+// box colours, which are drawn on the pages for the models too (packages/imaging, LAYOUT_COLORS), and `layout`'s overlay
+// presets (layoutConfig.ts, BAND_COLORS, as rgb triples, shown by their swatches at run time).
 
 const SRC = import.meta.dirname;
 const LITERAL = /#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{1,5})?\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(/;

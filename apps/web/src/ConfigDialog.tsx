@@ -4,6 +4,7 @@ import { FieldPicker } from "./fieldList";
 import type { ConfigContext, ConfigField, ConfigValues, StepConfig } from "./steps";
 import { Dialog, useDialog } from "./ui/Dialog";
 import { selectOnFocus } from "./ui/selectOnFocus";
+import { Swatches } from "./ui/Swatches";
 
 // A stage's config (docs/project-view.md, "Change config"): the form its step declares (steps.ts). An LLM stage's form
 // has its model config, with "Apply to the remaining stages planned in this pipeline" grouped under it: ticked, the LLM
@@ -74,6 +75,17 @@ export function ConfigDialog({
                 </label>
               )}
             </div>
+          ) : field.kind === "swatches" ? (
+            <div className="field">
+              <span id={`config-${field.key}-label`}>{field.label}</span>
+              <Swatches
+                options={(field.options ?? []).map((o) => ({ value: o.value, label: o.label, color: o.color ?? "" }))}
+                value={texts[field.key]}
+                onChange={(value) => setTexts((t) => ({ ...t, [field.key]: value }))}
+                labelledBy={`config-${field.key}-label`}
+                describedBy={fieldHint(field, texts[field.key]) ? `config-${field.key}-hint` : undefined}
+              />
+            </div>
           ) : field.kind === "choice" ? (
             <div className="field">
               <span>{field.label}</span>
@@ -135,9 +147,9 @@ function modelConfigLabel(config: { name: string; deleted: boolean; unsupported:
   return config && `${config.name}${unusableMark(config)}`;
 }
 
-// What the hint under a field says: the field's, then the picked option's, if it has one (the band colours: when to pick
-// it).
+// What the hint under a field says: the field's, then the picked option's, if it has one (the overlay colors: when to
+// pick it).
 function fieldHint(field: ConfigField, value: string): string {
-  const option = field.kind === "choice" ? field.options?.find((o) => o.value === value)?.hint : undefined;
+  const option = field.kind === "choice" || field.kind === "swatches" ? field.options?.find((o) => o.value === value)?.hint : undefined;
   return [field.hint, option].filter(Boolean).join(" ");
 }

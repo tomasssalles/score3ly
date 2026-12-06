@@ -43,8 +43,10 @@ test("the band colour: one of the presets, magenta by default, the drawings' def
   assert.equal(bandColorError("blue"), null);
   assert.notEqual(bandColorError("yellow"), null);
   const { fields, check } = STEPS.layout.config!;
-  assert.deepEqual(fields.map((f) => [f.key, f.kind]), [["modelConfigId", "modelConfig"], ["bandColor", "choice"]]);
+  assert.deepEqual(fields.map((f) => [f.key, f.kind]), [["modelConfigId", "modelConfig"], ["bandColor", "swatches"]]);
   assert.deepEqual(fields[1].options!.map((o) => o.label), ["Magenta", "Cyan", "Green", "Blue", "Orange", "Red"]);
+  // Each swatch the preset's colour as it looks on white paper (multiplied over white: its own rgb).
+  assert.deepEqual(fields[1].options!.map((o) => o.color), Object.values(BAND_COLORS).map((c) => hexOf(c.rgb)));
   const context = { pageCount: null, modelConfigs: [{ id: "opus", name: "Opus", deleted: false, unsupported: false }], laterLlmStages: 0 };
   assert.equal(check({ modelConfigId: "opus", bandColor: "magenta" }, context), null);
   assert.equal(check({ modelConfigId: "", bandColor: "magenta" }, context), "Pick a model config.");
