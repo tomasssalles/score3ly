@@ -1,4 +1,4 @@
-// `layout@2`, phase 2 (docs/tasks.md, "Layout in two phases"): per system, its box and bar lines, on its strip (the
+// `layout@2`, phase 2 (docs/stages/layout.md): per system, its box and bar lines, on its strip (the
 // straightened page's full width, from the system above's lowest staff to the system below's highest). Code draws a
 // layout (its proposal in round 1, the model's answer as code applied it after); the model gives the box's edges, a
 // verdict per bar line, and the bar lines missing. Positions are fractions of the strip, as its rulers show them.

@@ -40,7 +40,7 @@ pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 // then shrunk to `limit`, then with a layout drawn on it (labelled as `drawOptions` say), and stored as gray if `gray`.
 export type DeriveOptions = { angle?: number; crop?: Box; limit?: SizeLimit; draw?: LayoutSystem[]; drawOptions?: DrawOptions; gray?: boolean };
 
-// `layout@2`'s drawings (docs/tasks.md, "Layout in two phases"), made from the straightened page: its staves as bands
+// `layout@2`'s drawings (docs/stages/layout.md), made from the straightened page: its staves as bands
 // (phase 1), or a system's strip, cut from it by `strip`, with its layout (phase 2).
 export type LayoutDrawingOptions =
   | { staves: StaffToDraw[]; from: number; to: number; limit: SizeLimit; color: Rgb }

@@ -1,4 +1,4 @@
-// The drawings `layout@2` shows the model (docs/tasks.md, "Layout in two phases"), and the user in its artifacts
+// The drawings `layout@2` shows the model (docs/stages/layout.md), and the user in its artifacts
 // "Staves" and "Systems": the same images, made from the same inputs.
 // - Phase 1 (drawStaves): the page as `layout` sends it (straightened, shrunk to the provider's limit) with a ruler on
 //   each side, and each staff as a numbered band from its top line to its bottom line, at its angle.

@@ -92,7 +92,7 @@ export function drawnPageRecipe(page: ModelPageRecipe, systems: LayoutSystem[]):
   return { page, systems, draw: DRAW_VERSION };
 }
 
-// `layout@2`'s phase 1 (docs/tasks.md, "Layout in two phases"): the straightened page, shrunk with its rulers to a
+// `layout@2`'s phase 1 (docs/stages/layout.md): the straightened page, shrunk with its rulers to a
 // model's limits, with each staff drawn as a numbered band from `from` to `to` (fractions of the page's width) in the
 // band colour. `drawing` and `scale` are the drawing code's and the scaling code's versions.
 export type StavesDrawingRecipe = {

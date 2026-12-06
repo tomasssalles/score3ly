@@ -251,7 +251,7 @@ export async function layoutPage(recipe: LayoutPageRecipe): Promise<Blob> {
   );
 }
 
-// `layout@2`'s drawings (docs/tasks.md, "Layout in two phases"), made from the straightened page: what the model is
+// `layout@2`'s drawings (docs/stages/layout.md), made from the straightened page: what the model is
 // shown in each round, and the artifacts "Staves" and "Systems" show again, from the same recipes.
 export async function stavesDrawing(recipe: StavesDrawingRecipe): Promise<Blob> {
   return cachedOr(recipe, async () => {

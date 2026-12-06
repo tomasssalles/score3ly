@@ -1,4 +1,4 @@
-// What `layout@2` computes on a page's pixels (docs/tasks.md, "Layout in two phases"), run in the page image worker
+// What `layout@2` computes on a page's pixels (docs/stages/layout.md), run in the page image worker
 // (pageImageWorker.ts) and kept there for the page being laid out (`LayoutPage`): the staves found on the page as
 // rasterized, moved onto the straightened page; the seeded search near the model's positions (moved back onto the page
 // as rasterized and the result onto the straightened one); each system's strip, code's proposal, and the snapping of

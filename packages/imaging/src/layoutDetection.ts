@@ -1,4 +1,4 @@
-// What code detects for `layout@2` (docs/tasks.md, "Layout in two phases"): suggestions the model judges, never
+// What code detects for `layout@2` (docs/stages/layout.md): suggestions the model judges, never
 // decisions. Phase 1 starts from the staves of a page (findPageStaves) and searches again near a position the model
 // gives (findStaffNear), both on the page as rasterized, never rotated, their results moved onto the straightened page
 // (straightenStaff); phase 2 cuts each system's strip from the straightened page (cutSystem), and, reading the ink of

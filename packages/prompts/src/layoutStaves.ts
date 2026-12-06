@@ -1,4 +1,4 @@
-// `layout@2`, phase 1 (docs/tasks.md, "Layout in two phases"): per page, the staves. Code draws each staff it found
+// `layout@2`, phase 1 (docs/stages/layout.md): per page, the staves. Code draws each staff it found
 // as a numbered band from its top line to its bottom line; the model judges every band, lists the staves code
 // missed, gives each staff's number of lines, and groups the staves into systems. Positions are fractions of the
 // page's height (y), as the rulers on its sides show them.

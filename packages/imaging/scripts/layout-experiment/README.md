@@ -1,6 +1,6 @@
 # The two-phase layout experiment: its throwaway code and prompts
 
-The scripts and prompts of the experiments behind the task "Layout in two phases" (`docs/tasks.md`), 2026-12-03 to 05, kept as they were run, so that the implementation can start from code and wording that worked. **Not part of the app, not tested, not maintained.** A subagent of Claude Code played the model, answering from the images alone; these scripts played the code.
+The scripts and prompts of the experiments behind `layout`'s second design (`docs/stages/layout.md`, "How we got here"), 2026-12-03 to 05, kept as they were run, so that the implementation can start from code and wording that worked. **Not part of the app, not tested, not maintained.** A subagent of Claude Code played the model, answering from the images alone; these scripts played the code.
 
 They were run from a scratchpad folder: paths are partly hard-coded (`/home/user/score3ly/...`, `<folder>`), and the page images were taken from the PDFs beforehand (`pdfimages -f 6 -l 6 -png testset/schumann_kinderscenen_first_edition.orig.pdf k6` for Kinderscenen p. 6, `pdftoppm -r 300` for the cello page). Drawing is done with ImageMagick (`convert`); the TypeScript runs with `node`.
 

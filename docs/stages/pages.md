@@ -6,7 +6,7 @@ The first stages after Ingest: they turn the PDF into page images and find how e
 - `rasterize` reads the PDF (Ingest's output) and its config (pages, resolution); it writes one `page_image` output per selected page, a recipe only (images are regenerable, §5.3).
 - `skew_analysis` reads the latest `rasterize`'s page images; it writes one `skew` output per page (JSON, stored): at most 5 lines that should be horizontal, the page's angle, the confidence, the staves.
 - `fix_skew` reads `skew_analysis`'s `skew` outputs; it writes one `lines` output per page (JSON, stored): the page's lines as the user left them.
-- **Who reads them:** `layout` straightens each page by the angle the decision gives for the lines of the latest `skew_analysis` or `fix_skew` before it ("When a page is deskewed", below), and every image after it is made from that straightened page.
+- **Who reads them:** `layout` straightens each page by the angle the decision gives for the lines of the latest `skew_analysis` or `fix_skew` before it ("When a page is deskewed", below), and every image after it is made from that straightened page. That is all `layout` takes from them (decided 2026-12-05): it finds the staves again on its own, on strips of the page as rasterized, each at its own angle (`findSkew` per strip, `docs/stages/layout.md`), since the staves found on whole pages here miss too many to be used as hints (a page whose angle drifts, music covering little of a wide page). The stage stays for the angle: it is free, and a page already nearly straight makes the model's positions in `layout` mean more.
 
 ## `rasterize`
 
@@ -73,7 +73,7 @@ Built: `findSkew` in `packages/imaging/src/skew.ts` (the angle search; the stave
 
 ### When a page is deskewed
 **Best effort, low risk.** Deskewing happens before any LLM call, in code, and a mistake must cost little: at worst, a music page isn't straightened and is a little harder to read. **The decision is a function of the page's lines** (decided), the same for the lines `skew_analysis` found and those a person drew in `fix_skew`, and computed by the stage that makes the straightened pages, not stored:
-- **No lines, no deskewing.** Lines come only from staves (or from a person), so a page without music isn't deskewed. Code detects staves for this and for nothing else: it doesn't decide what a page is, nor which pages go to which LLM task. Every page goes to the LLMs (`layout` and `analyze`, §6), which find the systems on it, if any.
+- **No lines, no deskewing.** Lines come only from staves (or from a person), so a page without music isn't deskewed. Code detects staves here for this and for nothing else: it doesn't decide what a page is, nor which pages go to which LLM task (`layout` detects them again, as suggestions its model judges). Every page goes to the LLMs (`layout` and `analyze`, §6), which find the systems on it, if any.
 - **The angle** is the one that fits all the page's lines best, longer lines counting more. On a curved page (near a book's spine) that is the best compromise.
 - **Not for tiny angles:** rotation blurs a little (interpolation), so a page whose lines drift by less than about a pixel across its width (about 0.02° for 2500 px) stays as it is.
 - An angle at the limit of the search never gets here: such lines aren't reported. The user can always draw lines by hand (`fix_skew`).

@@ -62,7 +62,7 @@ Bendel, La Cascade p4, transcribed by Claude Opus 5.5 in a claude.ai chat with c
   - **Checks** for durations and unclosed marks: `extract` and `apply_review`.
   - **Dropped:**
     - **a rough chord per bar as a prior,** with a check for notes clashing with it: Claude did fine without it, and a wrong chord would bias the reading;
-    - **staff lines and bar lines found by pixel counting:** that kind of scripting failed in v1 and in score2ly, and a wrong detection would make the extraction worse; bar lines come from `layout`;
+    - **staff lines and bar lines found by pixel counting:** that kind of scripting failed in v1 and in score2ly, and a wrong detection would make the extraction worse; bar lines come from `layout`. (`layout`'s second design, 2026-12-05, detects staves and strokes again, but only as suggestions its model judges and can overrule: `docs/stages/layout.md`);
     - **transcribing bar by bar:** many more calls, and the view of the whole system is lost (the slur fix came from it).
   - **Experiments for some day** (§15): pitch guides. Printed accidentals and 8va instead of pitches became the symbolic format (§6), as an experiment.
 

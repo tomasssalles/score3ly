@@ -1,4 +1,4 @@
-// The `layout` step's second design, `layout@2` (docs/tasks.md, "Layout in two phases"): what doesn't need the browser
+// The `layout` step's second design, `layout@2` (docs/stages/layout.md): what doesn't need the browser
 // or the model. Its runner is runLayout2.ts; what it computes on the page's pixels, in a Web Worker, is layout2Detect.ts.
 // - Phase 1, per page: code's staves are drawn as bands; the model judges them, gives the ones code missed and groups
 //   them into systems (applyStavesAnswer: code searches again near the model's positions).
@@ -98,7 +98,7 @@ function usualStaff(staves: { height: number; angle: number; confirmed: boolean 
   return { height: median(confirmed.map((s) => s.height)) ?? DEFAULT_STAFF_HEIGHT, angle: median(confirmed.map((s) => s.angle)) ?? 0 };
 }
 
-// What code does with the model's answer (docs/tasks.md, "Layout in two phases"): drops what isn't a staff, keeps the
+// What code does with the model's answer (docs/stages/layout.md): drops what isn't a staff, keeps the
 // good ones, searches again near each staff the model says is off or missing (`search`: the staff found near each
 // position, or null), and keeps a staff it can't confirm at the model's position, at the usual height, unconfirmed. The
 // staves come out top to bottom, numbered afresh for the next drawing, with the model's systems as lists of their
@@ -221,7 +221,7 @@ export const OLD_EDGE_MOVE = 0.02;
 type MoveAction = Exclude<SystemAction, { kind: "removed" } | { kind: "oldEdge" }>;
 type Moved = { memory: LineMemory; action: MoveAction };
 
-// "How snapping follows the model" (docs/tasks.md), for one line the model gave a position for:
+// "How snapping follows the model" (docs/stages/layout.md), for one line the model gave a position for:
 // - marked exact: kept as given, never snapped;
 // - a small correction (at most about a staff space) of a position code had snapped: that stroke is rejected, and code
 //   snaps to the next stroke nearby in the direction the model moved, or keeps the model's position if there is none;

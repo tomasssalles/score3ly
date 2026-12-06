@@ -1,4 +1,4 @@
-// The artifacts "Staves" and "Systems" of `layout@2` (docs/tasks.md, "Layout in two phases"; layoutDrawings.ts): read-only
+// The artifacts "Staves" and "Systems" of `layout@2` (docs/stages/layout.md; layoutDrawings.ts): read-only
 // filmstrips of the drawings the model last saw, each page's staves, or each system's strip.
 
 import { useEffect, useState } from "react";

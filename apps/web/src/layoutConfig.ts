@@ -1,4 +1,4 @@
-// `layout`'s config in its two-phase design (layout@2, docs/tasks.md, "Layout in two phases"; layout2.ts): the model
+// `layout`'s config in its two-phase design (layout@2, docs/stages/layout.md; layout2.ts): the model
 // config, and the colour of the bands its drawings are made with. A module of its own: steps.ts reads it, and every visit
 // loads steps.ts, but not the stage's code.
 

@@ -77,7 +77,7 @@ export const LLM_CONFIG: StepConfig = {
   },
 };
 
-// `layout`'s config (layout@2, docs/tasks.md, "Layout in two phases"): its model config, and the colour of the bands
+// `layout`'s config (layout@2, docs/stages/layout.md): its model config, and the colour of the bands
 // its drawings are made with. Part of the stage key like any setting: a change runs the stage again.
 export const LAYOUT_CONFIG: StepConfig = {
   fields: [
@@ -207,7 +207,7 @@ const layoutStep: StepDeclaration = {
     if (pages.length === 0) return [];
     const layout: Artifact = { id: `${stage.id}.layout`, title: "Layout", kind: "images", count: pages.length, item: "Page", pages };
     if (runsFirstLayout(stage.stepVersion)) return [layout];
-    // layout@2's (docs/tasks.md, "Layout in two phases"): first the drawings the model last saw, the staves per page
+    // layout@2's (docs/stages/layout.md): first the drawings the model last saw, the staves per page
     // and the systems' strips. The systems are counted only once their layouts are loaded: like the Transcription's
     // tile, Systems' has no count.
     return [

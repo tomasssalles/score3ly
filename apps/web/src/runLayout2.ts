@@ -1,4 +1,4 @@
-// Runs `layout@2` (docs/tasks.md, "Layout in two phases"; layout2.ts), per page:
+// Runs `layout@2` (docs/stages/layout.md; layout2.ts), per page:
 // - Phase 1, the staves: code finds them on the page as rasterized (in the worker, layout2Detect.ts) and draws them as
 //   numbered bands on the straightened page; the model judges them, gives the missing ones and groups them into systems;
 //   code acts on that, up to LAYOUT2_ROUNDS rounds. A staff without five lines fails the stage.

@@ -1,4 +1,4 @@
-// `layout@2`'s work on a page's pixels in the page image worker (docs/tasks.md, "Layout in two phases"; layout2Detect.ts;
+// `layout@2`'s work on a page's pixels in the page image worker (docs/stages/layout.md; layout2Detect.ts;
 // its drawings are in pageImages.ts, with the other images by recipe). A module of its own, loaded with the stage's code.
 
 import { errorText } from "@score3ly/core";

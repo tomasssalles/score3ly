@@ -35,6 +35,7 @@ Built: `apps/worker/src/llm/`. One small request and response shape for every pr
   - **At most 4 marks per request** (Anthropic's limit of breakpoints); the Worker refuses more.
   - **Not part of the request key** (§5.2): the marks change what a call costs, not what the model is given, so moving them doesn't make paid calls run again. The recorded request keeps them, as it was sent.
   - **Used by `review`** (built): after the issues and warnings, and after the last block of the log (`docs/stages/music.md`, "`review`, built"). Whether `extract` gains from a mark after the part all its calls share (the instructions and the observations) is to be seen.
+  - **Not used by `layout`** (decided 2026-12-05): its rounds are fresh calls, each with only the latest drawing and a history in text (`docs/stages/layout.md`), so each image is paid for once; the first design's growing conversation paid for every earlier image again in every round. Only the instructions (about 1,500 tokens) are shared between its calls; marking them is possible, not done.
 - **Images within the providers' limits:** no limit was hit in the real calls, Bedrock's (5 MB per image) included; the task that was to check it closed 2026-11-10 (the project owner).
 - **Tried with real calls by the project owner** (2026-11-09; the tasks "Try the app with …" closed): Claude on Anthropic's API, Claude on Bedrock (Opus 5.5 there is out of reach, the account has no quota for it; Bedrock itself works, which is enough), Gemini on Vertex AI and on Google AI Studio, and OpenRouter (Claude and Gemini) all work. Left: Gemini's thinking levels (§15, "Test the thinking levels of …").
 - **Google's access tokens are kept between requests** (built 2026-11-09, `sharedTokenSource` in `googleServiceAccount.ts`): the Worker makes an adapter for every LLM request, so each Vertex AI call used to sign a new claim and fetch a new token (100–300 ms); the token sources are now kept per service account (its email, token endpoint and key), for as long as the Worker lives (always on the desktop, the isolate's life on Cloudflare), and a token is reused until a minute before it expires.
@@ -76,7 +77,8 @@ Built: `apps/worker/src/llm/`. One small request and response shape for every pr
 
 | Schema | Anthropic's answer |
 |---|---|
-| `layout` | accepted (it ran) |
+| `layout`, first design | accepted (it ran) |
+| `layout`, the two phases (2026-12-05) | not tried yet (both flat, 1.6 and 2.2 KB) |
 | `review` | accepted |
 | `analyze`, per page | "The compiled grammar is too large, which would cause performance issues." |
 | `analyze`, whole score | the same |

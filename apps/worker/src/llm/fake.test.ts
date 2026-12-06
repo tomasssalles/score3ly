@@ -9,7 +9,7 @@ const ask = async (system: string, jsonSchema: Record<string, unknown>, text: st
   return (await new FakeProvider().send(request)).json;
 };
 
-// layout@2 (docs/tasks.md, "Layout in two phases"): the fake answers both phases' requests, so the pipeline runs with it.
+// layout@2 (docs/stages/layout.md): the fake answers both phases' requests, so the pipeline runs with it.
 test("the fake model accepts code's staves, grouped in pairs, and gives twelve where code found none", async () => {
   const bands = [0.1, 0.2, 0.4, 0.5, 0.7].map((center, i) => ({ center, confirmed: i !== 1 }));
   const checked = checkStavesAnswer(await ask(STAVES_SYSTEM, STAVES_SCHEMA, stavesText(1, bands, [])), bands);

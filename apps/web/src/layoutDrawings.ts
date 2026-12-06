@@ -1,4 +1,4 @@
-// The artifacts "Staves" and "Systems" of `layout@2` (docs/tasks.md, "Layout in two phases"): the drawings the model
+// The artifacts "Staves" and "Systems" of `layout@2` (docs/stages/layout.md): the drawings the model
 // last saw, made again from the stored outputs with the same recipes as the model's images (recipes.ts), so they come
 // from the device's image cache when it has them, and are drawn again when it doesn't (LayoutDrawingsView.tsx).
 

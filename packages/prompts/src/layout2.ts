@@ -1,4 +1,4 @@
-// `layout@2` (docs/tasks.md, "Layout in two phases"): what both phases share. Phase 1 (layoutStaves.ts) judges the
+// `layout@2` (docs/stages/layout.md): what both phases share. Phase 1 (layoutStaves.ts) judges the
 // staves code found on a page and groups them into systems; phase 2 (layoutSystem.ts) judges each system's box and bar
 // lines on its strip. The model is the authority: code's detection, proposals and snapping are suggestions drawn for
 // it to judge. Each round is a fresh call with the instructions, the latest drawing, and the history in text: every

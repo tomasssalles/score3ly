@@ -1,4 +1,4 @@
-// Draws what code detects for `layout@2` (src/layoutDetection.ts; docs/tasks.md, "Layout in two phases"), for the
+// Draws what code detects for `layout@2` (src/layoutDetection.ts; docs/stages/layout.md), for the
 // project owner to judge by eye: the staves of each page, and each system's strip with code's proposal.
 // Not used by the app; the drawings the model will see are built later, in the package.
 //

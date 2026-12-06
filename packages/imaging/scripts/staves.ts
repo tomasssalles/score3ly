@@ -1,5 +1,5 @@
 // An experiment: finding every staff of a page with findSkew on overlapping horizontal strips, instead of the whole
-// page at once (the project owner's idea, 2026-12-04; docs/tasks.md, "Layout in two phases", for why the whole page
+// page at once (the project owner's idea, 2026-12-04; docs/stages/layout.md, for why the whole page
 // misses staves: the angle drifts down a warped page, and staves that cover little of a wide page fall below the
 // coverage thresholds). Not used by the app.
 //
