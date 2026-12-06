@@ -68,7 +68,6 @@ The tasks below, in the file's order.
 - [Key LLM requests by the model rather than the provider](#key-llm-requests-by-the-model-rather-than-the-provider)
 - [Verify the prompt and schema of `layout`](#verify-the-prompt-and-schema-of-layout)
 - [Tune `layout`'s detection](#tune-layouts-detection)
-- [Questions about the new `layout`](#questions-about-the-new-layout)
 - [A real run of the new `layout`](#a-real-run-of-the-new-layout)
 - [Record the cello fixture again](#record-the-cello-fixture-again)
 - [Verify the prompts and schemas of `analyze`](#verify-the-prompts-and-schemas-of-analyze)
@@ -445,12 +444,6 @@ Code's detection for `layout` (`packages/imaging/src/layoutDetection.ts`, `docs/
 - **False staves:** on Kinderscenen p. 6's decorative border, and in Clair de lune's footer.
 - **The proposals:** instrument names and measure numbers left out of the box (the model's call, but round 1 can't be accepted then); bar lines missed in Für Elise p. 2 and p. 6 and in Mozart; stems taken as bar-line candidates on the cello page; boxes taking in titles above the first system.
 - **The braces' one regression** (detection version 2, 2026-12-06): Für Elise p. 2, system 5's bottom now takes in faint specks below the brace.
-
-### Questions about the new `layout`
-`#owner` `#decision`
-
-Choices made while building `layout`'s second design (2026-12-05 and 06; `docs/stages/layout.md`) that the project owner should confirm or change:
-- **Smaller choices, where the decisions were silent:** an `off` staff carries the model's y (a seed for the search, and its position if unconfirmed); "exact" only where code snaps (an `off` or missing bar line, the right edge); one note per answer, for the model itself and, on the last round, for a person; the checks normalize the order and `satisfied` rather than refuse; phase 1's bands the staves' own height, phase 2's 0.25% of the long edge; lines remembered by identity across rounds, code's proposed bar lines and right edge counting as snapped; bar lines closer than 0.005 merged; the old-edge check also needs staff lines on both sides of the stroke; an unconfirmed staff gets the median height and angle of those found; the page's flag covers phase 1 and every system, its note saying which; the line under an unconfirmed staff ("Staff 7 wasn't found on the page: it is drawn where the model put it."); in narrow mode the first item's badges stop short of the floating close button; `fix_layout` carries the new fields unchanged, so its per-system details may not match edited systems.
 
 ### A real run of the new `layout`
 `#next-release` `#owner` `#experiment`
