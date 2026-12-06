@@ -68,6 +68,8 @@ test("the seeded search: the model's position moved onto the page as rasterized,
   near(found.center, target, 0.002, "found");
   near(found.angle, 0, 0.05, "its angle on the straightened page");
   assert.equal(none, null);
+  // A staff excluded by its position on the straightened page is skipped (moved onto the page as rasterized too).
+  assert.deepEqual(staffNear(page, [target + 0.008], [target + 0.003]), [null]);
 });
 
 test("a system's strip: its recipe's box crops exactly the strip, code proposes its layout, and snapping runs on it", () => {

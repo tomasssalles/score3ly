@@ -164,7 +164,10 @@ export type StaffAction =
   | { kind: "removed"; staff: string } // a band judged "notStaff"
   | { kind: "kept"; staff: string; now: number } // a band judged "good"
   | { kind: "found"; staff: string; given: number; found: number; now: number } // searched near `given`, found there
-  | { kind: "notFound"; staff: string; given: number; now: number }; // not found: drawn at `given`, unconfirmed
+  | { kind: "notFound"; staff: string; given: number; now: number } // not found: drawn at `given`, unconfirmed
+  // a band code found at `rejected`, judged off there a second time: searched near `given` without that staff, another
+  // found there (`found`) or none (drawn at `given`, unconfirmed)
+  | { kind: "offAgain"; staff: string; rejected: number; given: number; found: number | null; now: number };
 
 export type StavesRound = { answer: StavesAnswer; actions: StaffAction[] };
 
@@ -182,5 +185,11 @@ export function staffActionText(action: StaffAction): string {
       return `${name}: ${said(action.given)}. Code searched near there and found a staff with its middle line at y = ${layoutPosition(action.found)}; it is band ${action.now} now.`;
     case "notFound":
       return `${name}: ${said(action.given)}. Code searched near there and found no staff, so it drew band ${action.now}? at your position, with the usual staff height. If that band doesn't fit the staff, judge it "off" and give its middle line again.`;
+    case "offAgain": {
+      const searched = `${name}: you judged the staff code found at y = ${layoutPosition(action.rejected)} off again. Code searched again without it (it won't offer that staff again)`;
+      return action.found === null
+        ? `${searched} and found none near your y = ${layoutPosition(action.given)}: band ${action.now}? is drawn where you put it, with the usual staff height. If that band doesn't fit the staff, judge it "off" and give its middle line again.`
+        : `${searched} and found another staff near your y = ${layoutPosition(action.given)}, with its middle line at y = ${layoutPosition(action.found)}; it is band ${action.now} now.`;
+    }
   }
 }

@@ -73,6 +73,8 @@ const STAFF_ACTIONS: StaffAction[] = [
   { kind: "found", staff: "2", given: 0.5, found: 0.501, now: 2 },
   { kind: "removed", staff: "3" },
   { kind: "notFound", staff: "m1", given: 0.7, now: 3 },
+  { kind: "offAgain", staff: "2", rejected: 0.465, given: 0.47, found: null, now: 2 },
+  { kind: "offAgain", staff: "2", rejected: 0.465, given: 0.47, found: 0.472, now: 2 },
 ];
 const SYSTEM_ANSWER: SystemAnswer = {
   box: { left: 0.1, right: 0.9, top: 0.2, bottom: 0.8 },
@@ -140,7 +142,7 @@ const PROMPTS: Record<string, Prompt> = {
 // version and pin both here (the failure prints the new hash).
 const PINNED: Record<string, { version: number; sha256: string }> = {
   layout: { version: 4, sha256: "8f0cb80515f87811a6e120ed0c33276d0ae1430271cd1cdd2417ac9aafb225e1" },
-  layout2: { version: 3, sha256: "9393e0e2d7c02ff9e0596c0b18ab2b80bf7b1c746385cd9bd72c9cea40a57b2a" },
+  layout2: { version: 4, sha256: "feb2d42df9251d8e98023e69fda3547b6b472408349a8b2a436a707974c1f2ff" },
   analyze: { version: 8, sha256: "1dfd77a49270180a76f8ad3de8e1a5edb9a57945de4d3702cb9fd83c064f01da" },
   extract: { version: 8, sha256: "f218615bce9ef85e15b6387fdf1f0dab65aa39e3e12775f31ba42712ae30cacf" },
   review: { version: 8, sha256: "d46c215fc5aff00335f59d6c5dc456397858fd0eae34205b22938a7c6ce44788" },

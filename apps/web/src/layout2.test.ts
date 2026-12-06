@@ -129,6 +129,44 @@ test("phase 1: code drops what isn't a staff, searches near off and missing stav
   );
 });
 
+test("phase 1: a staff the model judges off twice at one place is skipped by the next search; another found, or none", async () => {
+  // Three rounds on one page of two staves; the model keeps pointing at the second, a little below code's staff.
+  const page = [staff(0.2), staff(0.465)];
+  const off = (y: number) => {
+    const fields = { staves: [{ n: 1, verdict: "good", y: -1, lines: 5 }, { n: 2, verdict: "off", y, lines: 5 }], missing: [], systems: [["1", "2"]] };
+    return checkStavesAnswer({ ...fields, severelySkewed: false, satisfied: false, note: "" }, page) as CheckedStaves;
+  };
+  const excluded: number[][] = [];
+  // The page's staves near 0.47: code's at 0.465, unless skipped; then one at 0.49 (round 2) or none (round 3).
+  const search = (other: number | null) => async (seeds: number[], exclude: number[]) => {
+    excluded.push(exclude);
+    return seeds.map(() => (exclude.some((x) => Math.abs(x - 0.465) <= 0.02) ? (other === null ? null : { center: other, height: 0.04, angle: 0.1 }) : { center: 0.465, height: 0.04, angle: 0.1 }));
+  };
+  // Round 1: judged off once; the search finds the same staff again.
+  const r1 = await applyStavesAnswer(page, off(0.47), search(0.49));
+  assert.deepEqual(excluded.pop(), []);
+  assert.deepEqual(r1.rejected, [{ center: 0.465, height: 0.04, times: 1 }]);
+  assert.deepEqual(r1.actions[1], { kind: "found", staff: "2", given: 0.47, found: 0.465, now: 2 });
+  // Round 2: judged off again (renumbered staves are matched by position): the search skips it and finds another.
+  const r2 = await applyStavesAnswer(r1.staves, off(0.471), search(0.49), r1.rejected);
+  assert.deepEqual(excluded.pop(), [0.465]);
+  assert.deepEqual(r2.actions[1], { kind: "offAgain", staff: "2", rejected: 0.465, given: 0.471, found: 0.49, now: 2 });
+  assert.equal(r2.staves[1].center, 0.49);
+  // Round 2 again, nothing else near: the staff keeps the model's position, unconfirmed.
+  const r2b = await applyStavesAnswer(r1.staves, off(0.471), search(null), r1.rejected);
+  assert.deepEqual(r2b.actions[1], { kind: "offAgain", staff: "2", rejected: 0.465, given: 0.471, found: null, now: 2 });
+  assert.deepEqual([r2b.staves[1].center, r2b.staves[1].confirmed], [0.471, false]);
+  // Round 3, the staff found in round 2 (more than half a staff's height away) judged off once: 0.465 is still skipped,
+  // and 0.49 remembered once.
+  const r3 = await applyStavesAnswer(r2.staves, off(0.47), search(null), r2.rejected);
+  assert.deepEqual(excluded.pop(), [0.465]);
+  assert.deepEqual(r3.rejected, [{ center: 0.465, height: 0.04, times: 2 }, { center: 0.49, height: 0.04, times: 1 }]);
+  assert.equal(r3.actions[1].kind, "notFound");
+  // An unconfirmed band judged off isn't remembered: code didn't offer it.
+  const r4 = await applyStavesAnswer(r2b.staves, off(0.47), search(null), r2b.rejected);
+  assert.deepEqual(r4.rejected, r2b.rejected);
+});
+
 test("phase 1: a satisfied answer keeps the bands as drawn, in the model's systems", () => {
   const { staves, systems } = stavesAsJudged(DRAWN, answer({ systems: [["3", "4"], ["1", "2"]], satisfied: true }));
   assert.equal(staves.length, 4);

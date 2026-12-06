@@ -56,8 +56,9 @@ export class LayoutSession {
     return this.open();
   }
 
-  staffNear(seeds: number[]): Promise<(FoundStaff | null)[]> {
-    return this.onPage(() => images.ask("layoutStaffNear", { key: this.key, seeds }));
+  // The staff near each seed, skipping those at about the `exclude`d rows (layout2Detect.ts).
+  staffNear(seeds: number[], exclude: number[]): Promise<(FoundStaff | null)[]> {
+    return this.onPage(() => images.ask("layoutStaffNear", { key: this.key, seeds, exclude }));
   }
 
   system(index: number, staves: FoundStaff[], above: FoundStaff | null, below: FoundStaff | null): Promise<PreparedSystem> {

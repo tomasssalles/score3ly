@@ -102,27 +102,53 @@ function usualStaff(staves: { height: number; angle: number; confirmed: boolean 
   return { height: median(confirmed.map((s) => s.height)) ?? DEFAULT_STAFF_HEIGHT, angle: median(confirmed.map((s) => s.angle)) ?? 0 };
 }
 
+// Phase 1's memory of the staves code offered that the model judged off (docs/stages/layout.md, phase 1): where each
+// was drawn (on the straightened page), its height, and how many times it was judged off there. Matched by position,
+// never by number (the bands are numbered afresh every round); one judged off twice is skipped by every later search.
+export type RejectedStaff = { center: number; height: number; times: number };
+
+// The positions the searches skip: the staves judged off at least twice.
+export const skippedStaves = (rejected: RejectedStaff[]): number[] => rejected.filter((r) => r.times >= 2).map((r) => r.center);
+
 // What code does with the model's answer (docs/stages/layout.md): drops what isn't a staff, keeps the
 // good ones, searches again near each staff the model says is off or missing (`search`: the staff found near each
-// position, or null), and keeps a staff it can't confirm at the model's position, at the usual height, unconfirmed. The
-// staves come out top to bottom, numbered afresh for the next drawing, with the model's systems as lists of their
-// indexes, top to bottom; the actions say in the answer's terms what code did, for the history.
+// position, or null, skipping the staves at about the `exclude`d positions), and keeps a staff it can't confirm at the
+// model's position, at the usual height, unconfirmed. A band code found (confirmed) that the model judges off is
+// remembered in `rejected` (carried from round to round); judged off again at about the same place, the search skips
+// it. The staves come out top to bottom, numbered afresh for the next drawing, with the model's systems as lists of
+// their indexes, top to bottom; the actions say in the answer's terms what code did, for the history.
 export async function applyStavesAnswer(
   drawn: Staff[],
   answer: CheckedStaves,
-  search: (seeds: number[]) => Promise<(FoundStaff | null)[]>,
-): Promise<{ staves: Staff[]; systems: number[][]; actions: StaffAction[] }> {
+  search: (seeds: number[], exclude: number[]) => Promise<(FoundStaff | null)[]>,
+  rejected: RejectedStaff[] = [],
+): Promise<{ staves: Staff[]; systems: number[][]; actions: StaffAction[]; rejected: RejectedStaff[] }> {
   const offs = answer.staves.filter((s) => s.verdict === "off");
+  // The memory, with this answer's verdicts: the bands judged off a second time, by number, with where they were drawn.
+  const memory = rejected.map((r) => ({ ...r }));
+  const again = new Map<number, number>();
+  for (const s of offs) {
+    const band = drawn[s.n - 1];
+    if (!band.confirmed) continue;
+    const known = memory.find((r) => Math.abs(r.center - band.center) <= Math.max(r.height, band.height) / 2);
+    if (!known) memory.push({ center: band.center, height: band.height, times: 1 });
+    else if (++known.times >= 2) again.set(s.n, band.center);
+  }
   const seeds = [...offs.map((s) => s.y), ...answer.missing.map((m) => m.y)];
-  const found = seeds.length ? await search(seeds) : [];
+  const found = seeds.length ? await search(seeds, skippedStaves(memory)) : [];
   const usual = usualStaff([...drawn, ...found.filter((f): f is FoundStaff => f !== null).map((f) => ({ ...f, confirmed: true }))]);
   // The staves by the answer's references ("3", "m1"), and what code did with each, `now` filled in below.
   const byRef = new Map<string, Staff>();
   const pending: { ref: string; staff: Staff | null; action: StaffAction }[] = [];
-  const placed = (ref: string, given: number, f: FoundStaff | null, lines: number, angle: number) => {
+  const placed = (ref: string, given: number, f: FoundStaff | null, lines: number, angle: number, skipped?: number) => {
     const staff: Staff = f ? { ...f, confirmed: true, lines } : { center: given, height: usual.height, angle, confirmed: false, lines };
     byRef.set(ref, staff);
-    const action: StaffAction = f ? { kind: "found", staff: ref, given, found: f.center, now: 0 } : { kind: "notFound", staff: ref, given, now: 0 };
+    const action: StaffAction =
+      skipped !== undefined
+        ? { kind: "offAgain", staff: ref, rejected: skipped, given, found: f ? f.center : null, now: 0 }
+        : f
+          ? { kind: "found", staff: ref, given, found: f.center, now: 0 }
+          : { kind: "notFound", staff: ref, given, now: 0 };
     pending.push({ ref, staff, action });
   };
   let k = 0;
@@ -134,7 +160,7 @@ export async function applyStavesAnswer(
       const staff = { ...band, lines: s.lines };
       byRef.set(ref, staff);
       pending.push({ ref, staff, action: { kind: "kept", staff: ref, now: 0 } });
-    } else placed(ref, s.y, found[k++], s.lines, band.angle);
+    } else placed(ref, s.y, found[k++], s.lines, band.angle, again.get(s.n));
   }
   answer.missing.forEach((m, i) => placed(`m${i + 1}`, m.y, found[k++], m.lines, usual.angle));
   const staves = [...byRef.values()].sort((a, b) => a.center - b.center);
@@ -143,7 +169,7 @@ export async function applyStavesAnswer(
   const systems = answer.systems
     .map((system) => system.map(index).sort((a, b) => a - b))
     .sort((a, b) => a[0] - b[0]);
-  return { staves, systems, actions };
+  return { staves, systems, actions, rejected: memory };
 }
 
 // The staves of a satisfied answer: the bands as drawn, with the number of lines the model counted, in its systems.

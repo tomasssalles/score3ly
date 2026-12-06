@@ -141,13 +141,15 @@ export type StaffNearOptions = {
   staff?: number;
   maxAngle?: number;
   music?: MusicWidth | null; // the width searched; the whole page if not given
+  exclude?: number[]; // staves to skip: those whose centre lies within half their height of one of these rows
 };
 
 export const STAFF_NEAR_DEFAULTS = { reach: 0.06, accept: 0.02, line: 0.15, staff: 0.2, maxAngle: 5 };
 
 // The staff nearest `seed` (a row, as a fraction of the page's height, typically the model's position of a staff code
 // missed or placed badly), searched on a strip around it with looser thresholds; null when none lies within `accept`
-// of the seed (layout-experiment/cooperation/seeded.ts).
+// of the seed (layout-experiment/cooperation/seeded.ts). A staff at about an `exclude`d row (within half its height) is
+// skipped, so that the next nearest is taken: one the model has rejected (docs/stages/layout.md, phase 1).
 export function findStaffNear(page: RgbaImage, seed: number, options: StaffNearOptions = {}): PageStaff | null {
   const o = { ...STAFF_NEAR_DEFAULTS, ...options };
   const region = o.music ?? { left: 0, right: 1 };
@@ -160,8 +162,10 @@ export function findStaffNear(page: RgbaImage, seed: number, options: StaffNearO
     const y = rect.y + ((s.top + s.bottom) / 2) * rect.height;
     const x = rect.x + rect.width / 2;
     const center = (y + (page.width / 2 - x) * tanDeg(skew.angle)) / page.height;
+    const height = ((s.bottom - s.top) * rect.height) / page.height;
+    if (o.exclude?.some((row) => Math.abs(row - center) <= height / 2)) continue;
     if (best && Math.abs(center - seed) >= Math.abs(best.center - seed)) continue;
-    best = { center, height: ((s.bottom - s.top) * rect.height) / page.height, angle: skew.angle, strips: 1, pass: 0 };
+    best = { center, height, angle: skew.angle, strips: 1, pass: 0 };
   }
   return best && Math.abs(best.center - seed) <= o.accept ? rounded(best) : null;
 }

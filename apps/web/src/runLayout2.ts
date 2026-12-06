@@ -22,6 +22,7 @@ import {
   pageNote,
   type PageStaves,
   proposedState,
+  type RejectedStaff,
   severelySkewed,
   type Staff,
   stavesAsJudged,
@@ -225,6 +226,7 @@ async function stavesPhase({ run, job, session, straight }: PageContext, found: 
   let skewed = false; // the model's view, from its last answer
   let callId = "";
   let drawn = stavesToDraw(staves);
+  let rejected: RejectedStaff[] = []; // the staves the model judged off, for the searches (layout2.ts)
   while (round < LAYOUT2_ROUNDS) {
     round++;
     const bands = (drawn = stavesToDraw(staves));
@@ -256,8 +258,9 @@ async function stavesPhase({ run, job, session, straight }: PageContext, found: 
       satisfied = true;
       break;
     }
-    const applied = await applyStavesAnswer(staves, checked, (seeds) => session.staffNear(seeds));
+    const applied = await applyStavesAnswer(staves, checked, (seeds, exclude) => session.staffNear(seeds, exclude), rejected);
     history.push({ answer: checked, actions: applied.actions });
+    rejected = applied.rejected;
     staves = applied.staves;
     systems = applied.systems;
   }

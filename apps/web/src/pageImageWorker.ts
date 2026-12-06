@@ -63,7 +63,7 @@ export type PageImageCalls = {
   // key and its angle), which the worker keeps until it is closed or another is opened. A call for a page that isn't
   // open (the worker was replaced meanwhile) fails with NOT_OPEN, and the page asks again from the start.
   layoutOpen: { request: { key: string; png: ArrayBuffer; angle: number | null }; response: { staves: FoundStaff[]; music: { from: number; to: number } | null } };
-  layoutStaffNear: { request: { key: string; seeds: number[] }; response: (FoundStaff | null)[] };
+  layoutStaffNear: { request: { key: string; seeds: number[]; exclude: number[] }; response: (FoundStaff | null)[] };
   layoutSystem: { request: { key: string; index: number; staves: FoundStaff[]; above: FoundStaff | null; below: FoundStaff | null }; response: PreparedSystem };
   layoutApply: {
     request: { key: string; index: number; staffSpace: number; state: SystemState; answer: SystemAnswer };
@@ -142,7 +142,7 @@ serve<PageImageCalls>(
       layoutPage = { key, page };
       return { staves, music: page.music && { from: page.music.left, to: page.music.right } };
     },
-    layoutStaffNear: async ({ key, seeds }) => staffNear(openPage(key), seeds),
+    layoutStaffNear: async ({ key, seeds, exclude }) => staffNear(openPage(key), seeds, exclude),
     layoutSystem: async ({ key, index, staves, above, below }) => prepareSystem(openPage(key), index, staves, above, below),
     layoutApply: async ({ key, index, staffSpace, state, answer }) => {
       const si = openPage(key).systems.get(index);

@@ -5,7 +5,7 @@
 // earlier answer with the model's note for itself, and what code did with it, in the model's terms.
 
 // Raise whenever a text, a schema or a check of either phase changes.
-export const LAYOUT2_PROMPT_VERSION = 3;
+export const LAYOUT2_PROMPT_VERSION = 4;
 
 // Rounds per page (phase 1) and per system (phase 2): round 1 judges code's drawing, so it may already be satisfied.
 export const LAYOUT2_ROUNDS = 3;

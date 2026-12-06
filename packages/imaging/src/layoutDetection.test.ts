@@ -85,6 +85,19 @@ test("the seeded search finds the staff near a seed, and nothing where there is 
   assert.equal(findStaffNear(page, expectedCenter(3) + 0.03, { accept: 0.02 }), null);
 });
 
+test("the seeded search skips the staves at about the excluded rows, taking the next nearest within reach", () => {
+  const page = musicPage(W, H, { seed: 4 });
+  const between = (expectedCenter(3) + expectedCenter(4)) / 2;
+  // Staff 3 is a little nearer the seed; excluded (by a row within half its height), staff 4 is taken.
+  const seed = between - 0.005;
+  near(findStaffNear(page, seed, { reach: 0.09, accept: 0.1 })!.center, expectedCenter(3), 0.002, "nearest");
+  near(findStaffNear(page, seed, { reach: 0.09, accept: 0.1, exclude: [expectedCenter(3) + 0.005] })!.center, expectedCenter(4), 0.002, "next");
+  // Excluded with nothing else near: none.
+  assert.equal(findStaffNear(page, expectedCenter(3) + 0.01, { exclude: [expectedCenter(3)] }), null);
+  // A row further than half a staff's height away excludes nothing.
+  near(findStaffNear(page, expectedCenter(3), { exclude: [expectedCenter(3) + 0.03] })!.center, expectedCenter(3), 0.002, "kept");
+});
+
 // A page of piano systems: two staves each, joined at the start by a stroke with a brace before it, bar lines through
 // both staves, and notes with stems above, between and below the staves.
 function pianoPage(options: { startStroke?: boolean; brace?: boolean; finalBar?: boolean; longStem?: boolean; splitBars?: boolean } = {}): { page: RgbaImage; staves: PageStaff[] } {

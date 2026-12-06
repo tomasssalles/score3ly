@@ -94,6 +94,14 @@ test("phase 1: the history says what code did, in the model's terms", () => {
   );
   assert.match(staffActionText({ kind: "found", staff: "3", given: 0.51, found: 0.5088, now: 4 }), /^Band 3: you said it is off, with its middle line at y = 0.51\./);
   assert.match(staffActionText({ kind: "notFound", staff: "m1", given: 0.41, now: 3 }), /found no staff, so it drew band 3\? at your position/);
+  assert.equal(
+    staffActionText({ kind: "offAgain", staff: "5", rejected: 0.465, given: 0.47, found: null, now: 5 }),
+    'Band 5: you judged the staff code found at y = 0.465 off again. Code searched again without it (it won\'t offer that staff again) and found none near your y = 0.47: band 5? is drawn where you put it, with the usual staff height. If that band doesn\'t fit the staff, judge it "off" and give its middle line again.',
+  );
+  assert.equal(
+    staffActionText({ kind: "offAgain", staff: "5", rejected: 0.465, given: 0.47, found: 0.4782, now: 6 }),
+    "Band 5: you judged the staff code found at y = 0.465 off again. Code searched again without it (it won't offer that staff again) and found another staff near your y = 0.47, with its middle line at y = 0.4782; it is band 6 now.",
+  );
   const text = stavesText(2, [{ center: 0.2, confirmed: true }, { center: 0.41, confirmed: false }], [
     { answer: staves(), actions: [{ kind: "notFound", staff: "m1", given: 0.41, now: 2 }] },
   ]);

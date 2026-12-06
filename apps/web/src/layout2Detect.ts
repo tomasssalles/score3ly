@@ -47,13 +47,14 @@ export function openLayoutPage(raster: RgbaImage, angle: number | null): { page:
 
 // The staff nearest each seed (the row of a staff's middle line where it crosses the page's middle, as a fraction of the
 // straightened page's height, as the model gave it), searched on the page as rasterized: the seed moved there, the staff
-// found moved back.
-export function staffNear(page: LayoutPage, seeds: number[]): (FoundStaff | null)[] {
+// found moved back. Staves at about the `exclude`d rows (on the straightened page: those the model rejected) are skipped.
+export function staffNear(page: LayoutPage, seeds: number[], exclude: number[] = []): (FoundStaff | null)[] {
   const { raster, angle, music } = page;
   const { width: W, height: H } = raster;
+  const onRaster = (row: number) => (angle === null ? row : (unstraightenPoint((W - 1) / 2, row * H - 0.5, angle, W, H)[1] + 0.5) / H);
+  const skipped = exclude.map(onRaster);
   return seeds.map((seed) => {
-    const y = angle === null ? seed : (unstraightenPoint((W - 1) / 2, seed * H - 0.5, angle, W, H)[1] + 0.5) / H;
-    const staff = findStaffNear(raster, y, { music });
+    const staff = findStaffNear(raster, onRaster(seed), { music, exclude: skipped });
     if (!staff) return null;
     return found(angle === null ? staff : straightenStaff(staff, angle, W, H));
   });
