@@ -89,7 +89,7 @@ export const LAYOUT_CONFIG: StepConfig = {
       label: "Overlay color",
       kind: "swatches",
       options: Object.entries(BAND_COLORS).map(([value, { label, rgb, hint }]) => ({ value, label, hint, color: hexOf(rgb) })),
-      hint: "Code draws the staves, boxes and bar lines it shows the model as thick lines over the page. Pick another only when the lines are hard to tell from the paper or the print.",
+      hint: "Code draws the staves, boxes and bar lines it shows the model as thick lines over the page, like a highlighter. Pick another only when the lines are hard to tell from the paper or the print.",
     },
   ],
   read: (stored) => layout2ConfigOf(stored),
