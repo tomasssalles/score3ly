@@ -33,6 +33,8 @@ Everything that is still to do about score3ly is a task, and every task is in th
 The tasks below, in the file's order.
 
 - [Accept LilyPond's pitch names in the lens, with a warning](#accept-lilyponds-pitch-names-in-the-lens-with-a-warning)
+- [British or American English in the app](#british-or-american-english-in-the-app)
+- [British or American English in the prompts](#british-or-american-english-in-the-prompts)
 - [Move the tasks to GitHub issues](#move-the-tasks-to-github-issues)
 - [Delete the tasks file](#delete-the-tasks-file)
 - [A manual test suite](#a-manual-test-suite)
@@ -165,6 +167,16 @@ The tasks below, in the file's order.
 `#optional`
 
 Models trained on LilyPond write `fis`, `bes`, `ees` despite the prompt (Opus 5.5 did in a real `extract`, 2026-11-09), and the parser rejects them, which makes the whole answer unusable. Instead, code would accept them and write the most likely printed form: in LilyPond `fis` is the pitch that sounds, so it becomes `f` where an F is already sharp at that point (the key signature, or an accidental earlier in the measure in that voice) and `\sharp f` otherwise, the reading with the fewest printed accidentals (wrong only for a courtesy accidental, or a misreading). Each conversion gets a warning (about the lens: "Stretch 3, voice 1: the model wrote `fis`, a sounding pitch; code wrote it as `\sharp f`."), which `review` follows up on the page like any warning (`docs/stages/music.md`, `review`, "Warnings are followed up"), raising an issue with a real location where code's guess is wrong. Not an issue raised by code: code can't say which printed note it is about, and issues are about the page. The work: the checks reject such names today (`parseVoice`), and the conversion needs each voice's accidental state through the measure, carried across stretches and systems for a measure that continues, which only the MEI builder works out today; `extract`'s and `apply_review`'s answers alike. The follow-up round for failed checks (`docs/stages/music.md`, `extract`, "Later, perhaps") would fix such slips too, by asking the model again.
+
+### British or American English in the app
+`#decision` `#style`
+
+The app's texts mix the two today: in `apps/web/src`, "colour" about 35 times and "color" about 95 (most of the latter in code identifiers, but not all), and the new `layout` field is "Overlay color" (the project owner, 2026-12-06) while the style guide writes "colour". Decide on one, write it into `docs/style.md`, and go through every text the user sees (labels, hints, messages, dialogs, the About and Help pages, the docs for users) to make them consistent. Code identifiers may stay as they are where changing them would only churn.
+
+### British or American English in the prompts
+`#decision` `#experiment`
+
+The prompts (`packages/prompts`) mix the two as well. Models may follow American English better, since most of their training text is American (the project owner's guess, 2026-12-06); whether it makes any measurable difference is unknown. Decide on one for the prompts (it may differ from the app's), and make every prompt consistent. Changing a prompt's text changes its version and every request, so do it together with another prompt change where possible.
 
 ### Move the tasks to GitHub issues
 `#next-release`
