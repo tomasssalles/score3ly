@@ -4,13 +4,12 @@ import { LAYOUT_ROUNDS } from "@score3ly/prompts";
 import { llmStageKey, type LlmStageConfig } from "./llmStageKey.ts";
 import { systemItem, type LayoutSystem } from "@score3ly/core";
 import { count } from "./format.ts";
-import type { Layout2Fields } from "./layout2.ts";
 
 export const LAYOUT_VERSION = 3; // 2: answers checked against their schema first, a malformed one refused (code review, batch 18); 3: bar lines normalized, none at or past the box's sides or at one place (code review B3, batch 34)
 
-// What is stored per page: the layout on the straightened page (fractions of it), and how it came about. Pages of the
-// two-phase design (layout@2, layout2.ts) have its fields too; fix_layout keeps them as they were.
-export type PageLayout = Partial<Layout2Fields> & {
+// What is stored per page: the layout on the straightened page (fractions of it), and how it came about. The same in
+// both designs and in fix_layout (the two-phase design's own results are outputs of their own: layout2.ts).
+export type PageLayout = {
   angle: number | null; // the page was straightened by this (from the lines), or not at all
   severelySkewed: boolean;
   systems: LayoutSystem[];

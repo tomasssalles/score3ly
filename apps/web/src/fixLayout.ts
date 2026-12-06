@@ -86,9 +86,11 @@ export function systemAt(systems: LayoutSystem[], p: Point, selected: number | n
   return under[(at + 1) % under.length];
 }
 
-// A page's layout as fix_layout stores it: the systems sorted, and not flagged (finishing means checked).
+// A page's layout as fix_layout stores it: the systems sorted, and not flagged (finishing means checked). Only the
+// layout's own fields, whatever else the object it was read from holds (an older two-phase layout's own fields).
 export function fixedLayout(layout: PageLayout): PageLayout {
-  return { ...layout, systems: sortSystems(layout.systems), flagged: false };
+  const { angle, severelySkewed, systems, note, rounds } = layout;
+  return { angle, severelySkewed, systems: sortSystems(systems), flagged: false, note, rounds };
 }
 
 // Whether a page's systems differ from layout's, ignoring their order (and their keys').

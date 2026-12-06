@@ -4,36 +4,36 @@
 import { useEffect, useState } from "react";
 import { failure, fetchJsonContent } from "./api";
 import { ImagesDiffer } from "./ImagesDiffer";
-import type { PageLayout } from "./layout";
-import { isLayout2, type PageLayout2 } from "./layout2";
+import type { PageStaves, SystemDetail } from "./layout2";
 import { stavesPage, systemStrips, unconfirmedText, type StavesPage, type SystemStrip } from "./layoutDrawings";
 import { stavesDrawing, systemDrawing } from "./pageImages";
 import type { PageRecipe } from "./recipes";
 import { Filmstrip } from "./ui/Filmstrip";
 import { useNear, useObjectUrl } from "./ui/hooks";
 
-type Page = { page: number; recipe: PageRecipe; layoutSha256?: string };
+// `items`: the stage's `layout_staves` outputs (one per page) or `layout_system` outputs (one per system), in the
+// score's order.
+type Item = { page: number; recipe: PageRecipe; sha256: string };
 
-export function LayoutDrawingsView({ view, pages }: { view: "staves" | "systems"; pages: Page[] }) {
-  const [layouts, setLayouts] = useState<(PageLayout2 | null)[] | null>(null);
+export function LayoutDrawingsView({ view, items }: { view: "staves" | "systems"; items: Item[] }) {
+  const [contents, setContents] = useState<unknown[] | null>(null);
   const [error, setError] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all(pages.map((p) => (p.layoutSha256 ? (fetchJsonContent(p.layoutSha256) as Promise<PageLayout>) : Promise.resolve(null)))).then(
-      (loaded) => !cancelled && setLayouts(loaded.map((l) => (l && isLayout2(l) ? l : null))),
+    Promise.all(items.map((i) => fetchJsonContent(i.sha256))).then(
+      (loaded) => !cancelled && setContents(loaded),
       () => !cancelled && setError(true),
     );
     return () => {
       cancelled = true;
     };
-  }, [pages.map((p) => p.layoutSha256).join()]);
+  }, [items.map((i) => i.sha256).join()]);
 
-  if (error) return <div className="text-view"><p>The layouts couldn't be loaded.</p></div>;
-  if (!layouts) return <div className="text-view"><p>Loading the layouts…</p></div>;
-  const loaded = pages.flatMap((p, i) => (layouts[i] ? [{ page: p.page, recipe: p.recipe, layout: layouts[i] }] : []));
-  if (view === "staves") return <StavesFilmstrip pages={loaded.map((p) => stavesPage(p.page, p.recipe, p.layout))} />;
-  return <SystemsFilmstrip systems={systemStrips(loaded)} />;
+  if (error) return <div className="text-view"><p>The drawings couldn't be loaded.</p></div>;
+  if (!contents) return <div className="text-view"><p>Loading the drawings…</p></div>;
+  if (view === "staves") return <StavesFilmstrip pages={items.map((p, i) => stavesPage(p.page, p.recipe, contents[i] as PageStaves))} />;
+  return <SystemsFilmstrip systems={systemStrips(items.map((s, i) => ({ page: s.page, recipe: s.recipe, detail: contents[i] as SystemDetail })))} />;
 }
 
 function StavesFilmstrip({ pages }: { pages: StavesPage[] }) {

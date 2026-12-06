@@ -79,3 +79,9 @@ test("fix_layout's output is sorted and not flagged; only the systems count as a
   assert.equal(systemsChanged(layout.systems, reordered), false);
 });
 
+test("fix_layout's output holds only the layout's own fields", () => {
+  // A two-phase layout stored before its phases got outputs of their own (2026-12-06) carried them in `layout`.
+  const layout = { angle: null, severelySkewed: true, systems: [], flagged: true, note: "", rounds: 2, staves: [], systemDetails: [] };
+  assert.deepEqual(Object.keys(fixedLayout(layout)).sort(), ["angle", "flagged", "note", "rounds", "severelySkewed", "systems"]);
+});
+

@@ -1,10 +1,10 @@
 // The artifacts "Staves" and "Systems" of `layout@2` (docs/stages/layout.md): the drawings the model
-// last saw, made again from the stored outputs with the same recipes as the model's images (recipes.ts), so they come
-// from the device's image cache when it has them, and are drawn again when it doesn't (LayoutDrawingsView.tsx).
+// last saw, made again from the stored outputs (`layout_staves` per page, `layout_system` per system) with the same
+// recipes as the model's images (recipes.ts), so they come from the device's image cache when it has them, and are drawn
+// again when they don't (LayoutDrawingsView.tsx).
 
 import { LAYOUT_BAND_COLOR } from "@score3ly/imaging";
-import { firstNumbers } from "./layout.ts";
-import type { PageLayout2 } from "./layout2.ts";
+import type { PageStaves, SystemDetail } from "./layout2.ts";
 import { rgbOf } from "./layoutConfig.ts";
 import { stavesDrawingRecipe, straightRecipe, systemDrawingRecipe, type PageRecipe, type StavesDrawingRecipe, type SystemDrawingRecipe } from "./recipes.ts";
 
@@ -15,14 +15,14 @@ export const flagText = (flagged: boolean, note: string): string | null => (flag
 // and phase 1's flag.
 export type StavesPage = { page: number; recipe: PageRecipe; drawing: StavesDrawingRecipe; unconfirmed: number[]; flag: string | null };
 
-export function stavesPage(page: number, recipe: PageRecipe, layout: PageLayout2): StavesPage {
-  const color = rgbOf(layout.bandColor) ?? LAYOUT_BAND_COLOR;
+export function stavesPage(page: number, recipe: PageRecipe, staves: PageStaves): StavesPage {
+  const color = rgbOf(staves.bandColor) ?? LAYOUT_BAND_COLOR;
   return {
     page,
     recipe,
-    drawing: stavesDrawingRecipe(straightRecipe(recipe, layout.angle), layout.stavesDrawn, layout.music, layout.limit, color),
-    unconfirmed: layout.stavesDrawn.flatMap((s, i) => (s.confirmed ? [] : [i + 1])),
-    flag: flagText(layout.stavesFlagged, layout.stavesNote),
+    drawing: stavesDrawingRecipe(straightRecipe(recipe, staves.angle), staves.drawn, staves.music, staves.limit, color),
+    unconfirmed: staves.drawn.flatMap((s, i) => (s.confirmed ? [] : [i + 1])),
+    flag: flagText(staves.flagged, staves.note),
   };
 }
 
@@ -34,22 +34,24 @@ export function unconfirmedText(numbers: number[]): string | null {
   return `Staves ${list} weren't found on the page: they are drawn where the model put them.`;
 }
 
-// A system of "Systems": its number in the whole score (numbered from page to page, as the artifact "Layout" numbers
-// them), its page, its last drawing, and its flag.
+// A system of "Systems": its number in the whole score, its page, its last drawing, and its flag.
 export type SystemStrip = { number: number; page: number; recipe: PageRecipe; drawing: SystemDrawingRecipe; flag: string | null };
 
-export function systemStrips(pages: { page: number; recipe: PageRecipe; layout: PageLayout2 }[]): SystemStrip[] {
-  const firsts = firstNumbers(pages.map((p) => ({ page: p.page, systems: p.layout.systems })));
-  return pages.flatMap(({ page, recipe, layout }, i) => {
-    const color = rgbOf(layout.bandColor) ?? LAYOUT_BAND_COLOR;
-    const straight = straightRecipe(recipe, layout.angle);
-    return layout.systemDetails.map((detail, k) => ({
-      number: firsts[i] + k,
-      page,
-      recipe,
-      // The strip as the stage cut it: the page's full width (layout2Detect.ts, `stripBox`).
-      drawing: systemDrawingRecipe(straight, { left: 0, right: 1, top: detail.strip.top, bottom: detail.strip.bottom }, detail.drawn, layout.limit, color),
-      flag: flagText(detail.flagged, detail.note),
-    }));
-  });
+// The systems in the score's order (by page, then top to bottom), numbered from page to page as the artifact "Layout"
+// numbers them: the stage has an output for every system of its layouts.
+export function systemStrips(systems: { page: number; recipe: PageRecipe; detail: SystemDetail }[]): SystemStrip[] {
+  return systems.map(({ page, recipe, detail }, i) => ({
+    number: i + 1,
+    page,
+    recipe,
+    // The strip as the stage cut it: the page's full width (layout2Detect.ts, `stripBox`).
+    drawing: systemDrawingRecipe(
+      straightRecipe(recipe, detail.angle),
+      { left: 0, right: 1, top: detail.strip.top, bottom: detail.strip.bottom },
+      detail.drawn,
+      detail.limit,
+      rgbOf(detail.bandColor) ?? LAYOUT_BAND_COLOR,
+    ),
+    flag: flagText(detail.flagged, detail.note),
+  }));
 }

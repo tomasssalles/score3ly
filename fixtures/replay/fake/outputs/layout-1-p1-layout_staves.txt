@@ -1,0 +1,143 @@
+{
+  "angle": -0.065,
+  "bandColor": "#ffb9ff",
+  "drawn": [
+    {
+      "angle": 0.066,
+      "center": 0.1161,
+      "confirmed": true,
+      "height": 0.0263
+    },
+    {
+      "angle": 0.065,
+      "center": 0.1929,
+      "confirmed": true,
+      "height": 0.0258
+    },
+    {
+      "angle": -0.147,
+      "center": 0.2965,
+      "confirmed": true,
+      "height": 0.026
+    },
+    {
+      "angle": -0.066,
+      "center": 0.373,
+      "confirmed": true,
+      "height": 0.026
+    },
+    {
+      "angle": -0.071,
+      "center": 0.4773,
+      "confirmed": true,
+      "height": 0.0259
+    },
+    {
+      "angle": -0.057,
+      "center": 0.5532,
+      "confirmed": true,
+      "height": 0.026
+    },
+    {
+      "angle": 0.061,
+      "center": 0.6509,
+      "confirmed": true,
+      "height": 0.0262
+    },
+    {
+      "angle": 0.062,
+      "center": 0.7329,
+      "confirmed": true,
+      "height": 0.026
+    },
+    {
+      "angle": -0.039,
+      "center": 0.9141,
+      "confirmed": true,
+      "height": 0.026
+    }
+  ],
+  "flagged": false,
+  "limit": {
+    "maxLongEdge": 2576,
+    "maxPixels": 3750000
+  },
+  "modelSeverelySkewed": false,
+  "music": null,
+  "note": "",
+  "rounds": 1,
+  "staves": [
+    {
+      "angle": 0.066,
+      "center": 0.1161,
+      "confirmed": true,
+      "height": 0.0263,
+      "lines": 5,
+      "system": 1
+    },
+    {
+      "angle": 0.065,
+      "center": 0.1929,
+      "confirmed": true,
+      "height": 0.0258,
+      "lines": 5,
+      "system": 1
+    },
+    {
+      "angle": -0.147,
+      "center": 0.2965,
+      "confirmed": true,
+      "height": 0.026,
+      "lines": 5,
+      "system": 2
+    },
+    {
+      "angle": -0.066,
+      "center": 0.373,
+      "confirmed": true,
+      "height": 0.026,
+      "lines": 5,
+      "system": 2
+    },
+    {
+      "angle": -0.071,
+      "center": 0.4773,
+      "confirmed": true,
+      "height": 0.0259,
+      "lines": 5,
+      "system": 3
+    },
+    {
+      "angle": -0.057,
+      "center": 0.5532,
+      "confirmed": true,
+      "height": 0.026,
+      "lines": 5,
+      "system": 3
+    },
+    {
+      "angle": 0.061,
+      "center": 0.6509,
+      "confirmed": true,
+      "height": 0.0262,
+      "lines": 5,
+      "system": 4
+    },
+    {
+      "angle": 0.062,
+      "center": 0.7329,
+      "confirmed": true,
+      "height": 0.026,
+      "lines": 5,
+      "system": 4
+    },
+    {
+      "angle": -0.039,
+      "center": 0.9141,
+      "confirmed": true,
+      "height": 0.026,
+      "lines": 5,
+      "system": 5
+    }
+  ]
+}

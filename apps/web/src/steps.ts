@@ -14,7 +14,7 @@ import { FIX_SKEW_VERSION } from "./fixSkew.ts";
 import { MAX_MAX_ANGLE, MIN_MAX_ANGLE, skewConfigError, skewConfigOf } from "./skewAnalysis.ts";
 import { DEFAULT_ENGRAVE_CONFIG, engraveConfigOf, PAGE_SIZES } from "./engravePage.ts";
 import { fixMeiStart } from "./fixMei.ts";
-import { BAND_COLORS, bandColorError, hexOf, layout2ConfigOf, runsFirstLayout } from "./layoutConfig.ts";
+import { BAND_COLORS, bandColorError, hexOf, layout2ConfigOf, runsFirstLayout, STAVES_OUTPUT, SYSTEM_OUTPUT } from "./layoutConfig.ts";
 import { humanReviewStart } from "./humanReview.ts";
 import { latestOutput, latestProducer, latestStage, musicSources, pageCountOf, reviewInputIds, scoreOutput } from "./stageInputs.ts";
 
@@ -217,14 +217,30 @@ const layoutStep: StepDeclaration = {
     if (pages.length === 0) return [];
     const layout: Artifact = { id: `${stage.id}.layout`, title: "Layout", kind: "images", count: pages.length, item: "Page", pages };
     if (runsFirstLayout(stage.stepVersion)) return [layout];
-    // layout@2's (docs/stages/layout.md): first the drawings the model last saw, the staves per page
-    // and the systems' strips. The systems are counted only once their layouts are loaded: like the Transcription's
-    // tile, Systems' has no count.
-    return [
-      { id: `${stage.id}.staves`, title: "Staves", kind: "images", count: pages.length, item: "Page", pages, layoutDrawings: "staves" },
-      { id: `${stage.id}.systems`, title: "Systems", kind: "images", count: 1, item: "System", pages, layoutDrawings: "systems" },
-      layout,
-    ];
+    // layout@2's (docs/stages/layout.md): first the drawings the model last saw, from the outputs of its two phases: the
+    // staves per page and the systems' strips, in the score's order.
+    const drawn = (type: string, order: (item: string) => [number, number] | null) =>
+      stage.outputs
+        .filter((o) => o.type === type && o.contentSha256 !== null)
+        .flatMap((o) => {
+          const at = order(o.item);
+          const recipe = at && recipes.get(at[0]);
+          return at && recipe ? [{ at, item: { page: at[0], recipe, sha256: o.contentSha256! } }] : [];
+        })
+        .sort((a, b) => a.at[0] - b.at[0] || a.at[1] - b.at[1])
+        .map((d) => d.item);
+    const staves = drawn(STAVES_OUTPUT, (item) => {
+      const page = pageOfItem(item);
+      return page === null ? null : [page, 0];
+    });
+    const systems = drawn(SYSTEM_OUTPUT, (item) => {
+      const at = systemOfItem(item);
+      return at && [at.page, at.index];
+    });
+    const tiles: Artifact[] = [];
+    if (staves.length > 0) tiles.push({ id: `${stage.id}.staves`, title: "Staves", kind: "images", count: staves.length, item: "Page", layoutDrawings: { view: "staves", items: staves } });
+    if (systems.length > 0) tiles.push({ id: `${stage.id}.systems`, title: "Systems", kind: "images", count: systems.length, item: "System", layoutDrawings: { view: "systems", items: systems } });
+    return [...tiles, layout];
   },
 };
 

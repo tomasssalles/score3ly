@@ -1,0 +1,28 @@
+{
+  "angle": -0.065,
+  "bandColor": "#ffb9ff",
+  "drawn": {
+    "barLines": [
+      0.2588,
+      0.4929,
+      0.7269
+    ],
+    "box": {
+      "bottom": 0.7057,
+      "left": 0.0247,
+      "right": 0.961,
+      "top": 0.1377
+    }
+  },
+  "flagged": false,
+  "limit": {
+    "maxLongEdge": 2576,
+    "maxPixels": 3750000
+  },
+  "note": "",
+  "rounds": 2,
+  "strip": {
+    "bottom": 0.924169,
+    "top": 0.5429
+  }
+}

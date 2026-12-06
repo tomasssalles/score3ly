@@ -68,7 +68,7 @@ export function ArtifactContent({
   if (artifact.editor?.step === "fix_layout" && pages) {
     return <LayoutEditor key={artifact.id} project={project} stageId={artifact.editor.stageId} pages={editable("layoutSha256")} onEdited={onEdited} />;
   }
-  if (artifact.layoutDrawings && pages) return <LayoutDrawingsView key={artifact.id} view={artifact.layoutDrawings} pages={pages} />;
+  if (artifact.layoutDrawings) return <LayoutDrawingsView key={artifact.id} {...artifact.layoutDrawings} />;
   if (artifact.kind === "images" && pages?.some((p) => p.layoutSha256)) {
     return <LayoutFilmstrip key={artifact.id} pages={pages.flatMap((p) => (p.layoutSha256 ? [{ ...p, layoutSha256: p.layoutSha256 }] : []))} />;
   }

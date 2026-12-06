@@ -57,14 +57,17 @@ export function failsTheStage(err: unknown): boolean {
   return !(err instanceof CannotStart) && !(typeof err === "object" && err !== null && startRefusals.has(err));
 }
 
+// An item and how it is made. `also`: further outputs made with it (e.g. `layout`'s phases, docs/stages/layout.md),
+// recorded in the same request just before it, so that they are there exactly when it is: a resumed run skips them
+// with it. The item's timing is on its own output only.
 export type StageItem = {
   item: string;
   type: string;
-  make: () => Promise<Omit<NewOutput, "item" | "type" | "timing">>;
+  make: () => Promise<Omit<NewOutput, "item" | "type" | "timing"> & { also?: Omit<NewOutput, "timing">[] }>;
 };
 
 // One of the stage's outputs once its items are done: made in this run, or recorded by an earlier one that failed or
-// was interrupted.
+// was interrupted (an item's `also` outputs only when made in this run).
 export type FinalOutput = { item: string; type: string; contentSha256: string | null; recipe: unknown };
 
 // The note is the card's short result, e.g. "12 pages": text, or computed once the items are done, from the stage's
@@ -121,9 +124,11 @@ export async function runPlan(run: StageRun, plan: StagePlan): Promise<void> {
       if (earlier) final.push(earlier);
       else {
         run.item?.({ item: item.item, chars: null });
-        const { value: output, timing } = await timed(item.make);
+        const { value: made, timing } = await timed(item.make);
         if (signal.aborted) return;
-        await recordOutputs(project, stage.id, [{ ...output, item: item.item, type: item.type, timing }], runId);
+        const { also = [], ...output } = made;
+        await recordOutputs(project, stage.id, [...also, { ...output, item: item.item, type: item.type, timing }], runId);
+        for (const o of also) final.push({ item: o.item, type: o.type, contentSha256: o.contentSha256 ?? null, recipe: o.recipe ?? null });
         final.push({ item: item.item, type: item.type, contentSha256: output.contentSha256 ?? null, recipe: output.recipe ?? null });
       }
       run.progress((i + 1) / items.length);

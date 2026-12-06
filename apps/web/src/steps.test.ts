@@ -65,22 +65,62 @@ test("engrave's artifact: the PDF of its stored recipe", () => {
 });
 
 // `layout`'s artifacts: layout@2's stages (version 4 on) show the model's last drawings before the layout, "Staves"
-// and "Systems"; the first design's only the layout. Each names its pages with their stored layouts.
+// (its `layout_staves` outputs) and "Systems" (its `layout_system` outputs), in the score's order; the first design's
+// only the layout, which names its pages with their stored layouts.
 test("layout's artifacts: Staves and Systems before Layout from layout@2 on", () => {
-  const recipe = pageRecipe("ab".repeat(32), 1, 300, "5.0.0");
-  const rasterize = { id: "s2", step: "rasterize", status: "done", config: {}, outputs: [{ id: "o1", item: "p1", type: "page_image", contentSha256: null, recipe }] };
+  const recipes = [1, 2].map((p) => pageRecipe("ab".repeat(32), p, 300, "5.0.0"));
+  const rasterize = {
+    id: "s2",
+    step: "rasterize",
+    status: "done",
+    config: {},
+    outputs: recipes.map((recipe, i) => ({ id: `o${i}`, item: `p${i + 1}`, type: "page_image", contentSha256: null, recipe })),
+  };
+  const out = (item: string, type: string, c: string) => ({ id: `${type}-${item}`, item, type, contentSha256: c.repeat(64), recipe: null });
   const layout = (stepVersion: number) =>
-    ({ id: "s5", step: "layout", stepVersion, status: "done", config: {}, outputs: [{ id: "o2", item: "p1", type: "layout", contentSha256: "cd".repeat(32), recipe: null }] }) as unknown as ApiStage;
+    ({
+      id: "s5",
+      step: "layout",
+      stepVersion,
+      status: "done",
+      config: {},
+      // Not in order, as the Worker may list them.
+      outputs: [
+        out("p2", "layout", "a2"),
+        out("p1", "layout", "a1"),
+        out("p2/s1", "layout_system", "c3"),
+        out("p1/s2", "layout_system", "c2"),
+        out("p1/s1", "layout_system", "c1"),
+        out("p2", "layout_staves", "b2"),
+        out("p1", "layout_staves", "b1"),
+      ],
+    }) as unknown as ApiStage;
   const artifacts = (version: number) => STEPS.layout.artifacts(layout(version), [rasterize as unknown as ApiStage]);
   assert.deepEqual(
-    artifacts(4).map((a) => [a.id, a.title, a.layoutDrawings]),
+    artifacts(4).map((a) => [a.id, a.title, a.count, a.layoutDrawings?.view]),
     [
-      ["s5.staves", "Staves", "staves"],
-      ["s5.systems", "Systems", "systems"],
-      ["s5.layout", "Layout", undefined],
+      ["s5.staves", "Staves", 2, "staves"],
+      ["s5.systems", "Systems", 3, "systems"],
+      ["s5.layout", "Layout", 2, undefined],
     ],
   );
-  for (const a of artifacts(4)) assert.deepEqual(a.pages, [{ page: 1, recipe, layoutSha256: "cd".repeat(32) }]);
+  const [staves, systems, pages] = artifacts(4);
+  assert.deepEqual(staves.layoutDrawings!.items, [
+    { page: 1, recipe: recipes[0], sha256: "b1".repeat(64) },
+    { page: 2, recipe: recipes[1], sha256: "b2".repeat(64) },
+  ]);
+  assert.deepEqual(
+    systems.layoutDrawings!.items.map((i) => [i.page, i.sha256]),
+    [
+      [1, "c1".repeat(64)],
+      [1, "c2".repeat(64)],
+      [2, "c3".repeat(64)],
+    ],
+  );
+  assert.deepEqual(pages.pages, [
+    { page: 1, recipe: recipes[0], layoutSha256: "a1".repeat(64) },
+    { page: 2, recipe: recipes[1], layoutSha256: "a2".repeat(64) },
+  ]);
   assert.deepEqual(artifacts(3).map((a) => a.title), ["Layout"]);
   assert.deepEqual(artifacts(1).map((a) => a.title), ["Layout"]);
 });

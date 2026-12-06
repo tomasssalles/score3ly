@@ -6,7 +6,9 @@
 //   the model judges them, and code moves its positions onto the printed strokes, up to LAYOUT2_ROUNDS rounds.
 // Every round is a fresh call (the instructions, the latest drawing, the history in text), at the place `p<n>` (phase 1)
 // or `p<n>/s<k>` (phase 2) and its round. A page or system the model still isn't satisfied with after the last round is
-// flagged for a person, with its note. One output per page, `layout`, in the first design's format plus its own fields.
+// flagged for a person, with its note. Per page, `layout` in the first design's format and `layout_staves`, phase 1's
+// result; per system, `layout_system`, phase 2's (layout2.ts, "What is stored"). Each names the page image and the lines
+// it was made from.
 
 import { deskewAngle, type Rgb, type SizeLimit } from "@score3ly/imaging";
 import {
@@ -18,17 +20,17 @@ import {
   notFiveLinesError,
   onPage,
   pageNote,
-  type PageLayout2,
+  type PageStaves,
   proposedState,
   severelySkewed,
   type Staff,
   stavesAsJudged,
   stavesToDraw,
   storedStaves,
+  type SystemDetail,
   type SystemState,
-  type Layout2System,
 } from "./layout2";
-import { bandColorName, bandRgb, hexOf, layout2ConfigOf } from "./layoutConfig";
+import { bandColorName, bandRgb, hexOf, layout2ConfigOf, STAVES_OUTPUT, SYSTEM_OUTPUT } from "./layoutConfig";
 import type { PageLines } from "./fixSkew";
 import {
   checkStavesAnswer,
@@ -47,7 +49,7 @@ import {
 } from "@score3ly/prompts";
 import { fetchJsonContent, putJson, type ModelConfig } from "./api";
 import { modelKeyOf, pageOfItem, systemItem, type LayoutSystem } from "@score3ly/core";
-import { layoutNote } from "./layout";
+import { layoutNote, type PageLayout } from "./layout";
 import { ask, requestImage, llmStart, type PlannedRequest } from "./llm";
 import { imageLimit } from "./requestLimits";
 import { pageImage, pngSize, stavesDrawing, systemDrawing } from "./pageImages";
@@ -74,7 +76,7 @@ export async function runLayout2(run: StageRun): Promise<void> {
   const preset = layout2ConfigOf(stage.config).bandColor;
   const color = bandRgb(preset);
   const colorName = bandColorName(preset);
-  // What a page's output stores: the colour drawn, which its artifacts' drawings are made again with.
+  // What the phases' outputs store: the colour drawn, which the artifacts' drawings are made again with.
   const bandColor = hexOf(color);
   const limit = imageLimit(config);
   const imageRecipe = { limit, ...imageVersions("scale", "crop", "deskew", "rotate", "layoutDrawing", "layoutDetection") };
@@ -86,7 +88,7 @@ export async function runLayout2(run: StageRun): Promise<void> {
     pages: pages.map((p) => ({ pageImageKey: p.output.recipeKey!, linesSha256: p.lines?.contentSha256 ?? null })),
   });
 
-  const made = new Map<string, PageLayout2>();
+  const made = new Map<string, PageLayout>();
   await runPlan(run, {
     stepVersion: LAYOUT2_VERSION,
     ...start,
@@ -106,10 +108,16 @@ export async function runLayout2(run: StageRun): Promise<void> {
         const skew = pageLines ? ((await fetchJsonContent(pageLines.contentSha256!)) as PageLines & { atLimit?: boolean }) : null;
         const angle = skew && skew.lines.length > 0 ? deskewAngle(skew.lines, (await pngSize(await pageImage(recipe))).width) : null;
         const progress = (fraction: number) => run.progress((index + fraction) / pages.length);
-        const { callId, ...result } = await layoutPage(run, { page, item: output.item, recipe, angle, skew, config, limit, color, colorName, bandColor, progress });
-        made.set(output.item, result);
-        const contentSha256 = await putJson(result);
-        return { contentSha256, inputIds: [output.id, ...(pageLines ? [pageLines.id] : [])], callId };
+        const result = await layoutPage(run, { page, item: output.item, recipe, angle, skew, config, limit, color, colorName, bandColor, progress });
+        made.set(output.item, result.layout);
+        const inputIds = [output.id, ...(pageLines ? [pageLines.id] : [])];
+        const also = [
+          { item: output.item, type: STAVES_OUTPUT, contentSha256: await putJson(result.staves.content), inputIds, callId: result.staves.callId },
+          ...(await Promise.all(
+            result.systems.map(async (s, k) => ({ item: systemItem(page, k + 1), type: SYSTEM_OUTPUT, contentSha256: await putJson(s.detail), inputIds, callId: s.callId })),
+          )),
+        ];
+        return { contentSha256: await putJson(result.layout), inputIds, callId: result.callId, also };
       },
     })),
   });
@@ -135,7 +143,15 @@ type PageContext = { run: StageRun; job: PageJob; session: LayoutSession; straig
 // Phase 1's share of a page's progress; the systems share the rest.
 const STAVES_SHARE = 0.2;
 
-async function layoutPage(run: StageRun, job: PageJob): Promise<PageLayout2 & { callId: string }> {
+// A page's three kinds of output, each with the call it ends with (the page's: its last).
+type PageResult = {
+  layout: PageLayout;
+  staves: { content: PageStaves; callId: string };
+  systems: { detail: SystemDetail; callId: string }[];
+  callId: string;
+};
+
+async function layoutPage(run: StageRun, job: PageJob): Promise<PageResult> {
   const { recipe, angle } = job;
   const session = new LayoutSession(recipe, angle);
   const context: PageContext = { run, job, session, straight: straightRecipe(recipe, angle) };
@@ -149,7 +165,7 @@ async function layoutPage(run: StageRun, job: PageJob): Promise<PageLayout2 & { 
     // highest.
     const { staves, systems } = phase1;
     const layouts: LayoutSystem[] = [];
-    const details: Layout2System[] = [];
+    const details: { detail: SystemDetail; callId: string }[] = [];
     let callId = phase1.callId;
     let calls = phase1.rounds;
     for (const [k, members] of systems.entries()) {
@@ -157,28 +173,38 @@ async function layoutPage(run: StageRun, job: PageJob): Promise<PageLayout2 & { 
       const below = k + 1 < systems.length ? staves[systems[k + 1][0]] : null;
       const done = await systemPhase(context, k + 1, members.map((i) => staves[i]), above, below);
       layouts.push(done.layout);
-      details.push(done.detail);
+      details.push({ detail: done.detail, callId: done.callId });
       callId = done.callId;
       calls += done.detail.rounds;
       job.progress(STAVES_SHARE + ((1 - STAVES_SHARE) * (k + 1)) / systems.length);
     }
 
+    const systemDetails = details.map((d) => d.detail);
     return {
-      angle,
-      severelySkewed: severelySkewed(staves, job.skew, phase1.severelySkewed),
-      systems: layouts,
-      flagged: phase1.flagged || details.some((d) => d.flagged),
-      note: pageNote(phase1.flagged ? phase1.note : null, details.map((d, i) => ({ number: i + 1, note: d.note, flagged: d.flagged }))),
-      rounds: calls,
-      bandColor: job.bandColor,
-      limit: job.limit,
-      music: detected.music,
-      staves: storedStaves(staves, systems),
-      stavesDrawn: phase1.drawn,
-      stavesRounds: phase1.rounds,
-      stavesFlagged: phase1.flagged,
-      stavesNote: phase1.note,
-      systemDetails: details,
+      layout: {
+        angle,
+        severelySkewed: severelySkewed(staves, job.skew, phase1.severelySkewed),
+        systems: layouts,
+        flagged: phase1.flagged || systemDetails.some((d) => d.flagged),
+        note: pageNote(phase1.flagged ? phase1.note : null, systemDetails.map((d, i) => ({ number: i + 1, note: d.note, flagged: d.flagged }))),
+        rounds: calls,
+      },
+      staves: {
+        content: {
+          angle,
+          limit: job.limit,
+          bandColor: job.bandColor,
+          staves: storedStaves(staves, systems),
+          rounds: phase1.rounds,
+          flagged: phase1.flagged,
+          note: phase1.note,
+          modelSeverelySkewed: phase1.severelySkewed,
+          drawn: phase1.drawn,
+          music: detected.music,
+        },
+        callId: phase1.callId,
+      },
+      systems: details,
       callId,
     };
   } finally {
@@ -246,7 +272,7 @@ async function systemPhase(
   members: Staff[],
   above: Staff | null,
   below: Staff | null,
-): Promise<{ layout: LayoutSystem; detail: Layout2System; callId: string }> {
+): Promise<{ layout: LayoutSystem; detail: SystemDetail; callId: string }> {
   const { page, config, limit, color } = job;
   const prepared = await session.system(number, members, above, below);
   const place = { above: above !== null, below: below !== null };
@@ -294,7 +320,16 @@ async function systemPhase(
   const final = satisfied ? drawn : drawnLayout(state);
   return {
     layout: onPage(final, prepared.strip),
-    detail: { strip: { top: prepared.stripBox.top, bottom: prepared.stripBox.bottom }, drawn, rounds: round, flagged: !satisfied, note },
+    detail: {
+      angle: job.angle,
+      limit,
+      bandColor: job.bandColor,
+      strip: { top: prepared.stripBox.top, bottom: prepared.stripBox.bottom },
+      drawn,
+      rounds: round,
+      flagged: !satisfied,
+      note,
+    },
     callId,
   };
 }

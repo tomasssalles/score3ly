@@ -12,7 +12,6 @@ import { type Box, clamp, type LayoutSystem, MIN_BAR_LINE_GAP, normalizeBarLines
 import type { SizeLimit, StaffToDraw, SystemToDraw } from "@score3ly/imaging";
 import { LAYOUT2_ROUNDS, type CheckedStaves, type StaffAction, type SystemAction, type SystemAnswer, type SystemLine } from "@score3ly/prompts";
 import { llmStageKey, type LlmStageConfig } from "./llmStageKey.ts";
-import type { PageLayout } from "./layout.ts";
 import { LAYOUT2_VERSION } from "./layoutConfig.ts";
 
 // The step's version and which design a stage runs: in layoutConfig.ts, which steps.ts reads for the artifacts.
@@ -33,39 +32,43 @@ export function layout2StageKey(input: {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// What is stored per page: the first design's fields, which everything after `layout` reads unchanged (the systems on
-// the straightened page), and the two phases' own, for the artifacts "Staves" and "Systems" (each the model's last
-// drawing, made again from these) and for later experiments (each staff's angle).
+// What is stored (docs/stages/layout.md, "Its outputs"): three kinds of output.
+// - `layout`, per page (`p<n>`): the first design's format (PageLayout, layout.ts) and nothing else, which everything
+//   after `layout` reads unchanged (the systems on the straightened page).
+// - `layout_staves`, per page (`p<n>`): phase 1's result (PageStaves), for the artifact "Staves" (the model's last
+//   drawing, made again from it) and for later experiments (each staff's angle).
+// - `layout_system`, per system (`p<n>/s<k>`): phase 2's result (SystemDetail), for the artifact "Systems".
+// The types' names: in layoutConfig.ts, which steps.ts reads for the artifacts.
 
 // A staff of the page, on the straightened page: its middle line's row where it crosses the page's vertical middle, the
 // distance from its top line to its bottom line (fractions of the page's height), its angle in degrees, its number of
-// lines (as the model counted them), its system on the page (from 1), and whether code found it (else it is where the
-// model said, at the usual height).
+// lines (as the model counted them), its system on the page (from 1: the model's grouping), and whether code found it
+// (else it is where the model said, at the usual height).
 export type Layout2Staff = { center: number; height: number; angle: number; lines: number; system: number; confirmed: boolean };
 
-// A system as phase 2 left it: its strip (fractions of the straightened page's height, the full width; half a pixel inside
-// its first and last rows, as its image's recipe crops it: layout2Detect.ts), the layout drawn
-// in its last round (fractions of the strip: what the model last saw), its rounds, and whether it is flagged for a
-// person, with the model's note.
-export type Layout2System = { strip: { top: number; bottom: number }; drawn: SystemToDraw; rounds: number; flagged: boolean; note: string };
+// What the drawings of both phases are made again with: the page's angle (it was straightened by it, or not at all),
+// the images' size limit (the model's provider's) and the colour of the bands ("#rrggbb").
+export type DrawingBase = { angle: number | null; limit: SizeLimit; bandColor: string };
 
-export type Layout2Fields = {
-  bandColor: string; // "#rrggbb"
-  limit: SizeLimit; // the images' size limit, the model's provider's
-  music: { from: number; to: number } | null; // where phase 1's bands run (fractions of the page's width); null: the whole width
+// A page's `layout_staves`: phase 1's staves and the model's systems (each staff's `system`), its rounds, whether it is
+// flagged for a person, with the model's note, the model's answer whether the page is severely skewed (from its last
+// round; the page's `layout` says whether it is, by code or the model), and its last drawing: its bands, numbered in
+// this order, and where they run (fractions of the page's width; null: the whole width).
+export type PageStaves = DrawingBase & {
   staves: Layout2Staff[];
-  stavesDrawn: StaffToDraw[]; // phase 1's last drawing: its bands, numbered in this order
-  stavesRounds: number;
-  stavesFlagged: boolean;
-  stavesNote: string;
-  systemDetails: Layout2System[]; // in the order of `systems`
+  rounds: number;
+  flagged: boolean;
+  note: string;
+  modelSeverelySkewed: boolean;
+  drawn: StaffToDraw[];
+  music: { from: number; to: number } | null;
 };
 
-// A page's layout as layout@2 stores it: the first design's (`rounds`: every answer of both phases) and its own.
-export type PageLayout2 = PageLayout & Layout2Fields;
-
-// Whether a stored page layout is layout@2's.
-export const isLayout2 = (layout: PageLayout): layout is PageLayout2 => "systemDetails" in layout && Array.isArray((layout as PageLayout2).systemDetails);
+// A system's `layout_system`, as phase 2 left it: its strip (fractions of the straightened page's height, the full
+// width; half a pixel inside its first and last rows, as its image's recipe crops it: layout2Detect.ts), the layout
+// drawn in its last round (fractions of the strip: what the model last saw), its rounds, and whether it is flagged for a
+// person, with the model's note.
+export type SystemDetail = DrawingBase & { strip: { top: number; bottom: number }; drawn: SystemToDraw; rounds: number; flagged: boolean; note: string };
 
 // A staff code found leaning more than this on the straightened page (degrees) makes the page severely skewed: upright
 // boxes can't hold its systems well (about 70 px across a system 2000 px wide). Clearly more than the drift of a page

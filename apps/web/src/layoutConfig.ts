@@ -9,6 +9,11 @@ import type { Rgb } from "@score3ly/imaging";
 // Stages run under 1 to 3 keep running the first design (runners.ts), new and re-run stages this one.
 export const LAYOUT2_VERSION = 4;
 
+// The output types of the two-phase design besides `layout` (layout2.ts, "What is stored"): phase 1's per page, phase
+// 2's per system.
+export const STAVES_OUTPUT = "layout_staves";
+export const SYSTEM_OUTPUT = "layout_system";
+
 // Whether a stage runs the first design: it was started under one of its versions (a failed or interrupted run resumed,
 // or retried). A planned stage has no version yet, and runs this one.
 export const runsFirstLayout = (stepVersion: number | null) => stepVersion !== null && stepVersion < LAYOUT2_VERSION;
