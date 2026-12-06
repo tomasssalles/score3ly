@@ -4,17 +4,18 @@
 // page's height (y), as the rulers on its sides show them.
 
 import type { JsonSchema } from "@score3ly/core";
-import { BANDS_TEXT, NOTE_DESCRIPTION, layoutPosition, quotedAnswer, roundText } from "./layout2.ts";
+import { bandsText, NOTE_DESCRIPTION, layoutPosition, quotedAnswer, roundText } from "./layout2.ts";
 import { bool, described, enumOf, int, list, num, object, str } from "./schema.ts";
 
 export const STAFF_VERDICTS = ["good", "notStaff", "off"] as const;
 export type StaffVerdict = (typeof STAFF_VERDICTS)[number];
 
-export const STAVES_SYSTEM = `You help code find the staves of a page of printed music and group them into systems, so that code can then cut each system out of the page. You are the authority: code's detection makes mistakes, and what you say is what code acts on.
+// The instructions, with the bands' colour by its name (layout2.ts, `bandsText`).
+export const stavesSystem = (color: string) => `You help code find the staves of a page of printed music and group them into systems, so that code can then cut each system out of the page. You are the authority: code's detection makes mistakes, and what you say is what code acts on.
 
 A staff is a set of evenly spaced horizontal lines on which music is written, usually five. A system is a group of staves played together, joined by a brace, a bracket or a line at the left, read left to right before the next system starts.
 
-${BANDS_TEXT} Each staff code knows of is drawn as a band from the staff's top line to its bottom line, at the staff's angle, across the width where code thinks the music is (it doesn't know where each staff begins and ends). Its number is at its left end, in the margin. A number with "?" (like "7?") is a staff code couldn't find on the page: it is drawn where you said it is, with the usual staff height.
+${bandsText(color)} Each staff code knows of is drawn as a band from the staff's top line to its bottom line, at the staff's angle, across the width where code thinks the music is (it doesn't know where each staff begins and ends). Its number is at its left end, in the margin. A number with "?" (like "7?") is a staff code couldn't find on the page: it is drawn where you said it is, with the usual staff height.
 
 The page has a ruler on each side, from 0 (the page's top edge) to 1 (its bottom edge), labelled every 0.05, with small ticks every 0.01; each band also crosses the rulers. All positions are y on these rulers.
 

@@ -1,7 +1,7 @@
 import { unusableMark } from "./pipeline";
 import { useState } from "react";
 import { FieldPicker } from "./fieldList";
-import type { ConfigContext, ConfigValues, StepConfig } from "./steps";
+import type { ConfigContext, ConfigField, ConfigValues, StepConfig } from "./steps";
 import { Dialog, useDialog } from "./ui/Dialog";
 import { selectOnFocus } from "./ui/selectOnFocus";
 
@@ -108,9 +108,9 @@ export function ConfigDialog({
               />
             </label>
           )}
-          {field.hint && (
+          {fieldHint(field, texts[field.key]) && (
             <p id={`config-${field.key}-hint`} className="field-hint">
-              {field.hint}
+              {fieldHint(field, texts[field.key])}
             </p>
           )}
         </div>
@@ -133,4 +133,11 @@ export function ConfigDialog({
 // A model config as the picker shows it: its name, marked if it was deleted or isn't supported (docs/llm.md).
 function modelConfigLabel(config: { name: string; deleted: boolean; unsupported: boolean } | undefined): string | undefined {
   return config && `${config.name}${unusableMark(config)}`;
+}
+
+// What the hint under a field says: the field's, then the picked option's, if it has one (the band colours: when to pick
+// it).
+function fieldHint(field: ConfigField, value: string): string {
+  const option = field.kind === "choice" ? field.options?.find((o) => o.value === value)?.hint : undefined;
+  return [field.hint, option].filter(Boolean).join(" ");
 }

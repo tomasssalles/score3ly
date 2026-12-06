@@ -18,9 +18,9 @@ import { resizeArea, type SizeLimit } from "./scale.ts";
 // Raise it whenever a drawing's pixels change.
 export const LAYOUT_DRAWING_VERSION = 1;
 
-// The bands' colour unless the stage's config says otherwise: a light magenta, rare on printed pages, light enough
-// that the ink under it stays readable.
-export const LAYOUT_BAND_COLOR: Rgb = [255, 130, 255];
+// The bands' colour unless the stage's config says otherwise: the light magenta of the stage's presets (the web app's
+// layoutConfig.ts, `BAND_COLORS`), rare on printed pages, light enough that the ink under it stays readable.
+export const LAYOUT_BAND_COLOR: Rgb = [255, 185, 255];
 
 // Phase 2's bands: their thickness as a share of the long edge of the image sent (about 6 px on 2500 px).
 export const SYSTEM_BAND_SHARE = 0.0025;

@@ -1,8 +1,8 @@
 // `layout`'s config in its two-phase design (layout@2, docs/stages/layout.md; layout2.ts): the model
-// config, and the colour of the bands its drawings are made with. A module of its own: steps.ts reads it, and every visit
-// loads steps.ts, but not the stage's code.
+// config, and the colour of the bands its drawings are made with (one of the presets). A module of its
+// own: steps.ts reads it, and every visit loads steps.ts, but not the stage's code.
 
-import { LAYOUT_BAND_COLOR, type Rgb } from "@score3ly/imaging";
+import type { Rgb } from "@score3ly/imaging";
 
 // The step's version for the two-phase design. The design calls it `layout@2`, but versions 2 and 3 of the step were
 // taken by the first design's changes (layout.ts, LAYOUT_VERSION), and a stored version must mean one thing: so 4.
@@ -13,23 +13,41 @@ export const LAYOUT2_VERSION = 4;
 // or retried). A planned stage has no version yet, and runs this one.
 export const runsFirstLayout = (stepVersion: number | null) => stepVersion !== null && stepVersion < LAYOUT2_VERSION;
 
-// The drawings' colour unless the stage's config says otherwise (drawn on the pages for the model, like the layout's
-// box colours: not a token of the themes).
-export const DEFAULT_BAND_COLOR = hexOf(LAYOUT_BAND_COLOR);
+// The bands' colours (decided 2026-12-06, docs/stages/layout.md, "The colour of the bands"): six named presets rather
+// than any colour, so that a colour that worked can be picked again exactly (the same stage key: the stage and
+// everything after it come from the cache), the prompts can name the colour the model sees, and each was checked once.
+// Light, so that the paper under a band isn't darkened much. No yellow: yellowed paper is common. The config stores the
+// preset's id; a page's output stores the colour drawn ("#rrggbb"), which its artifacts' drawings are made again with.
+// `name`: how the prompts call it ("light magenta bands"). `hint`: when to pick it, shown under the picker.
+export const BAND_COLORS = {
+  magenta: { label: "Magenta", rgb: [255, 185, 255], hint: "Magenta suits almost every score, but not pink or purple paper, or red ink." },
+  cyan: { label: "Cyan", rgb: [185, 255, 255], hint: "Cyan suits reddish or pink paper and red markings, but not blue ornaments, or blue or green paper." },
+  green: { label: "Green", rgb: [195, 255, 185], hint: "Green is for when magenta and cyan both clash, but not for green paper, and it turns olive on yellowed paper." },
+  blue: { label: "Blue", rgb: [190, 205, 255], hint: "Blue suits pink or red paper, but turns grayish on yellowed paper." },
+  orange: { label: "Orange", rgb: [255, 215, 170], hint: "Orange suits blue or green paper, but is too close to yellowed or brown paper." },
+  red: { label: "Red", rgb: [255, 190, 185], hint: "Red suits blue, green or gray paper, but not red ink or markings, or pinkish paper." },
+} satisfies Record<string, { label: string; rgb: Rgb; hint: string }>;
 
-export type Layout2Config = { modelConfigId: string; bandColor: string };
+export type BandColorId = keyof typeof BAND_COLORS;
+
+export const DEFAULT_BAND_COLOR: BandColorId = "magenta";
+
+const isBandColor = (id: unknown): id is BandColorId => typeof id === "string" && Object.hasOwn(BAND_COLORS, id);
+
+// A preset's colour, and its name in the prompts.
+export const bandRgb = (id: BandColorId): Rgb => [...BAND_COLORS[id].rgb];
+export const bandColorName = (id: BandColorId): string => BAND_COLORS[id].label.toLowerCase();
+
+export type Layout2Config = { modelConfigId: string; bandColor: BandColorId };
 
 export function layout2ConfigOf(stored: Record<string, unknown> | null): Layout2Config {
-  const color = typeof stored?.bandColor === "string" ? stored.bandColor.trim().toLowerCase() : "";
   return {
     modelConfigId: typeof stored?.modelConfigId === "string" ? stored.modelConfigId : "",
-    bandColor: rgbOf(color) ? color : DEFAULT_BAND_COLOR,
+    bandColor: isBandColor(stored?.bandColor) ? stored.bandColor : DEFAULT_BAND_COLOR,
   };
 }
 
-export function bandColorError(color: string): string | null {
-  return rgbOf(color.trim().toLowerCase()) ? null : `Give the colour as "#rrggbb", e.g. "${DEFAULT_BAND_COLOR}".`;
-}
+export const bandColorError = (id: string): string | null => (isBandColor(id) ? null : "Pick a colour for the bands.");
 
 // "#rrggbb" as a colour, or null.
 export function rgbOf(hex: string): Rgb | null {

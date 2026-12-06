@@ -61,7 +61,9 @@ test("canonical JSON and keys of valid JSON of every kind are as they were", asy
 // and apply_review (their texts, schemas and issues, each diff read); layout's two unchanged. Made again with the fake
 // fixture for the two-phase `layout` (version 4): its page's systems and crops differ, so every request did. Made
 // again for detection version 2 (braces inside code's proposed box): systems 1–3's boxes start further left, so every
-// request changed but layout's of the page and of systems 4 and 5, and extract's of system 5.
+// request changed but layout's of the page and of systems 4 and 5, and extract's of system 5. Made again for the band
+// colour presets (layout's prompt version 2): the default magenta lighter, and named in layout's instructions, so
+// layout's 8 requests changed (their texts and drawings' recipe keys) and nothing else.
 const REQUESTS: [string, string][] = [
   ["analyze-1-all-round1.json", "aa3a550b9d9f8879a01387f1492010c5f0b037130fc10ee2cce1c1930d80d1c4"],
   ["analyze-1-p1-round1.json", "75d66b8bce3da8544cd26070d57104eac018db0fe96a711b5cf023d634308e21"],
@@ -72,14 +74,14 @@ const REQUESTS: [string, string][] = [
   ["extract-1-p1-s3-round1.json", "f3dfb5ca5810ecea5b2bda1617001b16ce9a271e2496b45b2ef583a179182271"],
   ["extract-1-p1-s4-round1.json", "91ef6615dd4a82ce1de46dc523044315b1dde350fac89a5cd5aab218f312ab65"],
   ["extract-1-p1-s5-round1.json", "5fbd4567569f1ef9a601912c42149ddf49578ab7cc0b88f212b9ddde69566c91"],
-  ["layout-1-p1-round1.json", "6322f061b83ff0f2a0bd960330f3aa10795ecf72b3a5bc8fc021ed3562e2ad88"],
-  ["layout-1-p1-s1-round1.json", "c3bd1f96a71dea385ef2b894beb03021020bbc106ee1df7ac9022077fe27d9a3"],
-  ["layout-1-p1-s2-round1.json", "aaed691f2d3fb6215ea65d020c92ef64cacc11835e95e028936032f156fde4d3"],
-  ["layout-1-p1-s3-round1.json", "eefe58ef0649984df5a12850a07a3fd8f5f0dae0f13fcf2409b1314a6db0ed7c"],
-  ["layout-1-p1-s4-round1.json", "81de39565ed2c636e3b059b2637293417b076fdbf01dab1ec76173babb621fb7"],
-  ["layout-1-p1-s4-round2.json", "b46b7eaddb58e622847e23bf6f88fc5af930de996ce0a9fab56c15a41ffcf7b5"],
-  ["layout-1-p1-s5-round1.json", "e0f641d28d7c7c0bf4e86bc53eb5c0bf7324a6845e5ddc93e1b3ad1d1cea3db7"],
-  ["layout-1-p1-s5-round2.json", "84d5ee0cc350632639de831b73306ac3adc814eb67fc003514b3e0a7dc43ba8f"],
+  ["layout-1-p1-round1.json", "134310215fd4989fe35313f4a9d4ba6c4acb9631b4cabe4b8a041e480bff0262"],
+  ["layout-1-p1-s1-round1.json", "88a62a24c621993f0483029286a0e86b35664f74c5f8a4ee377f9cf4450b0207"],
+  ["layout-1-p1-s2-round1.json", "abd29861496cbbe7c682711bf564fa3e8ae3c9431d52b1d8c70be93d5ac80293"],
+  ["layout-1-p1-s3-round1.json", "b2213f21f17d7974749cdcf993e7d2db8edb2138367d9f60ba0517553faa1f16"],
+  ["layout-1-p1-s4-round1.json", "2a78a5ec55bd9d92380ddfc5b29d13ebc8b2b874d939c01a58eb9f6daafc9911"],
+  ["layout-1-p1-s4-round2.json", "37545e46cf5c5010bcf08cfec15862ac61a6fa032d3c673716353af697d048d7"],
+  ["layout-1-p1-s5-round1.json", "e04aa357ff94b3fe35426b467dfaf819908ae5553b3d21ef48f2f916ba092d14"],
+  ["layout-1-p1-s5-round2.json", "5f49f863b35d9cf78855abe21f68c7a3ab9ad9b78325b58f972b1c0fcb0b747a"],
   ["review-1-p1-s1-round1.json", "1261aae0e52345d9cc809c9a91c8b12a11f5ae35ee504683c286cc01e21c88f4"],
   ["review-1-p1-s2-round1.json", "c3535383f823ee6dd04fde9f7ceede3e7bfb4612ac17b0cc887f08860d0e4a4b"],
   ["review-1-p1-s3-round1.json", "a40e9d46a03a993864c4fa044dcb7b6f705a1e40221aacd36623be22b0565ce1"],

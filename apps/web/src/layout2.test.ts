@@ -17,7 +17,7 @@ import {
   type SystemState,
 } from "./layout2.ts";
 import { layoutStageKey } from "./layout.ts";
-import { bandColorError, DEFAULT_BAND_COLOR, hexOf, layout2ConfigOf } from "./layoutConfig.ts";
+import { BAND_COLORS, bandColorError, bandColorName, bandRgb, DEFAULT_BAND_COLOR, hexOf, layout2ConfigOf } from "./layoutConfig.ts";
 import { STEPS } from "./steps.ts";
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -30,20 +30,25 @@ test("stages started under the first design keep running it; planned and new one
   assert.equal(runsFirstLayout(4), false);
 });
 
-test("the band colour: the drawings' default, read from the stored config, checked", () => {
-  assert.equal(DEFAULT_BAND_COLOR, "#ff82ff");
-  assert.equal(hexOf(LAYOUT_BAND_COLOR), DEFAULT_BAND_COLOR);
-  assert.deepEqual(layout2ConfigOf(null), { modelConfigId: "", bandColor: "#ff82ff" });
-  assert.deepEqual(layout2ConfigOf({ modelConfigId: "opus", bandColor: "#AABBCC" }), { modelConfigId: "opus", bandColor: "#aabbcc" });
-  assert.equal(layout2ConfigOf({ bandColor: "magenta" }).bandColor, DEFAULT_BAND_COLOR);
-  assert.equal(bandColorError("#a0b0c0"), null);
-  assert.notEqual(bandColorError("red"), null);
+test("the band colour: one of the presets, magenta by default, the drawings' default; read from the stored config, checked", () => {
+  assert.equal(DEFAULT_BAND_COLOR, "magenta");
+  assert.deepEqual(bandRgb(DEFAULT_BAND_COLOR), LAYOUT_BAND_COLOR);
+  assert.equal(hexOf(bandRgb("cyan")), "#b9ffff");
+  assert.equal(bandColorName("cyan"), "cyan");
+  assert.deepEqual(Object.keys(BAND_COLORS), ["magenta", "cyan", "green", "blue", "orange", "red"]);
+  assert.deepEqual(layout2ConfigOf(null), { modelConfigId: "", bandColor: "magenta" });
+  assert.deepEqual(layout2ConfigOf({ modelConfigId: "opus", bandColor: "orange" }), { modelConfigId: "opus", bandColor: "orange" });
+  assert.equal(layout2ConfigOf({ bandColor: "#ff82ff" }).bandColor, DEFAULT_BAND_COLOR);
+  assert.equal(layout2ConfigOf({ bandColor: "toString" }).bandColor, DEFAULT_BAND_COLOR);
+  assert.equal(bandColorError("blue"), null);
+  assert.notEqual(bandColorError("yellow"), null);
   const { fields, check } = STEPS.layout.config!;
-  assert.deepEqual(fields.map((f) => [f.key, f.kind]), [["modelConfigId", "modelConfig"], ["bandColor", "color"]]);
+  assert.deepEqual(fields.map((f) => [f.key, f.kind]), [["modelConfigId", "modelConfig"], ["bandColor", "choice"]]);
+  assert.deepEqual(fields[1].options!.map((o) => o.label), ["Magenta", "Cyan", "Green", "Blue", "Orange", "Red"]);
   const context = { pageCount: null, modelConfigs: [{ id: "opus", name: "Opus", deleted: false, unsupported: false }], laterLlmStages: 0 };
-  assert.equal(check({ modelConfigId: "opus", bandColor: "#ff82ff" }, context), null);
-  assert.equal(check({ modelConfigId: "", bandColor: "#ff82ff" }, context), "Pick a model config.");
-  assert.notEqual(check({ modelConfigId: "opus", bandColor: "#ff82f" }, context), null);
+  assert.equal(check({ modelConfigId: "opus", bandColor: "magenta" }, context), null);
+  assert.equal(check({ modelConfigId: "", bandColor: "magenta" }, context), "Pick a model config.");
+  assert.notEqual(check({ modelConfigId: "opus", bandColor: "#ff82ff" }, context), null);
 });
 
 test("the stage key is the new version's, and holds the band colour", async () => {
@@ -54,11 +59,11 @@ test("the stage key is the new version's, and holds the band colour", async () =
     imageRecipe: { limit: { maxLongEdge: 2576, maxPixels: 3_750_000 } },
     pages: [{ pageImageKey: "k".repeat(64), linesSha256: null }],
   });
-  const a = await layout2StageKey(input("#ff82ff"));
-  assert.notEqual(a, await layout2StageKey(input("#82ffff")));
-  assert.equal(a, await layout2StageKey({ ...input("#ff82ff"), config: { modelConfigId: "another config", bandColor: "#ff82ff" } }));
-  const { bandColor: _, ...first } = input("#ff82ff").config;
-  assert.notEqual(a, await layoutStageKey({ ...input("#ff82ff"), config: first }));
+  const a = await layout2StageKey(input("magenta"));
+  assert.notEqual(a, await layout2StageKey(input("cyan")));
+  assert.equal(a, await layout2StageKey({ ...input("magenta"), config: { modelConfigId: "another config", bandColor: "magenta" } }));
+  const { bandColor: _, ...first } = input("magenta").config;
+  assert.notEqual(a, await layoutStageKey({ ...input("magenta"), config: first }));
 });
 
 // ---------------------------------------------------------------------------------------------------------------------

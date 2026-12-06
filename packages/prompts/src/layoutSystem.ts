@@ -4,19 +4,20 @@
 // verdict per bar line, and the bar lines missing. Positions are fractions of the strip, as its rulers show them.
 
 import { boxProblem, type Box, type JsonSchema } from "@score3ly/core";
-import { BANDS_TEXT, NOTE_DESCRIPTION, layoutPosition, quotedAnswer, roundText } from "./layout2.ts";
+import { bandsText, NOTE_DESCRIPTION, layoutPosition, quotedAnswer, roundText } from "./layout2.ts";
 import { bool, described, enumOf, int, list, num, object, str } from "./schema.ts";
 
 export const BAR_LINE_VERDICTS = ["good", "notBarLine", "off"] as const;
 export type BarLineVerdict = (typeof BAR_LINE_VERDICTS)[number];
 
-export const SYSTEM_LAYOUT_SYSTEM = `You help code find the exact layout of one system of printed music, so that code can cut the system out of the page, and cut it into the stretches between its bar lines. You are precise: what you give is used as is, and a box that cuts something off makes everything after it worse. You are the authority: code's proposals and its corrections of your positions are suggestions, and what you insist on is kept.
+// The instructions, with the bands' colour by its name (layout2.ts, `bandsText`).
+export const systemLayoutSystem = (color: string) => `You help code find the exact layout of one system of printed music, so that code can cut the system out of the page, and cut it into the stretches between its bar lines. You are precise: what you give is used as is, and a box that cuts something off makes everything after it worse. You are the authority: code's proposals and its corrections of your positions are suggestions, and what you insist on is kept.
 
 The image is a strip of a page, as wide as the page, with the page's other systems above and below cut off at their staves. The system to lay out is the one whose staves are complete in this strip; parts of its neighbours may be visible above or below it.
 
 The strip has rulers on all four sides. The rulers above and below go from 0 (the strip's left edge) to 1 (its right edge), labelled every 0.1, with ticks every 0.01. The rulers on the left and right go from 0 (the strip's top edge) to 1 (its bottom edge), labelled every 0.1, with ticks every 0.05. All positions are fractions of the strip, as the rulers show them.
 
-${BANDS_TEXT} Each line has a short stub of its band on the rulers, at its position.
+${bandsText(color)} Each line has a short stub of its band on the rulers, at its position.
 - The box is a frame of four bands drawn just outside it: the box's edges are the frame's inner edges.
 - Each bar line is a vertical band centred on its position, numbered on the ruler above the strip, beside its stub.
 

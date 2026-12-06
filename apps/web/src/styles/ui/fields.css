@@ -25,13 +25,6 @@
   outline: none;
 }
 
-/* A colour (Layout's bands): a swatch, not a whole row. */
-.field input[type="color"] {
-  width: 88px;
-  padding: 4px;
-  cursor: pointer;
-}
-
 /* A checkbox that belongs to the field above it (the model config's "Apply to the remaining stages…"). */
 .field .field-check {
   display: flex;

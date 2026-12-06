@@ -14,7 +14,7 @@ import { FIX_SKEW_VERSION } from "./fixSkew.ts";
 import { MAX_MAX_ANGLE, MIN_MAX_ANGLE, skewConfigError, skewConfigOf } from "./skewAnalysis.ts";
 import { DEFAULT_ENGRAVE_CONFIG, engraveConfigOf, PAGE_SIZES } from "./engravePage.ts";
 import { fixMeiStart } from "./fixMei.ts";
-import { bandColorError, layout2ConfigOf, runsFirstLayout } from "./layoutConfig.ts";
+import { BAND_COLORS, bandColorError, layout2ConfigOf, runsFirstLayout } from "./layoutConfig.ts";
 import { humanReviewStart } from "./humanReview.ts";
 import { latestOutput, latestProducer, latestStage, musicSources, pageCountOf, reviewInputIds, scoreOutput } from "./stageInputs.ts";
 
@@ -24,9 +24,8 @@ export type ConfigField = {
   label: string;
   // "modelConfig": an LLM stage's model config, picked from the configs, with "Apply to the remaining stages planned in
   // this pipeline" grouped under it (docs/llm.md, "Which config a stage uses").
-  // "color": a colour, as "#rrggbb".
-  kind: "text" | "number" | "choice" | "modelConfig" | "color";
-  options?: { value: string; label: string }[]; // a choice's
+  kind: "text" | "number" | "choice" | "modelConfig";
+  options?: { value: string; label: string; hint?: string }[]; // a choice's; an option's hint shows under the field while it is picked
   hint?: string;
   placeholder?: string;
   min?: number;
@@ -78,15 +77,16 @@ export const LLM_CONFIG: StepConfig = {
 };
 
 // `layout`'s config (layout@2, docs/stages/layout.md): its model config, and the colour of the bands
-// its drawings are made with. Part of the stage key like any setting: a change runs the stage again.
+// its drawings are made with, one of the presets. Part of the stage key like any setting: a change runs the stage again.
 export const LAYOUT_CONFIG: StepConfig = {
   fields: [
     ...LLM_CONFIG.fields,
     {
       key: "bandColor",
-      label: "Colour of the drawings",
-      kind: "color",
-      hint: "Code draws the staves, boxes and bar lines it shows the model as bands in this colour, laid over the page. Pick a light colour that stands out from everything printed on the pages, so the model can tell the bands from the music and still read the ink under them.",
+      label: "Colour of the bands",
+      kind: "choice",
+      options: Object.entries(BAND_COLORS).map(([value, { label, hint }]) => ({ value, label, hint })),
+      hint: "Code draws the staves, boxes and bar lines it shows the model as bands in this colour, over the page. Pick another only when the bands are hard to tell from the paper or the print.",
     },
   ],
   read: (stored) => layout2ConfigOf(stored),

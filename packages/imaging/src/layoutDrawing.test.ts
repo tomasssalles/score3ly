@@ -118,7 +118,8 @@ test("the drawings are deterministic (snapshots: raise LAYOUT_DRAWING_VERSION wh
       { center: 0.15, height: 0.03, angle: 0.3, confirmed: true },
       { center: 0.35, height: 0.03, angle: -0.2, confirmed: false },
     ],
-    { limit: { maxLongEdge: 1400, maxPixels: 1_500_000 }, from: 0.05, to: 0.95 },
+    // A colour given, as the stage always does (part of the recipe): the snapshot pins the drawing, not the default.
+    { limit: { maxLongEdge: 1400, maxPixels: 1_500_000 }, color: [255, 130, 255], from: 0.05, to: 0.95 },
   );
   const strip = drawSystemStrip(
     page,

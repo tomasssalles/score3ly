@@ -28,7 +28,7 @@ import {
   type SystemState,
   type Layout2System,
 } from "./layout2";
-import { layout2ConfigOf, rgbOf } from "./layoutConfig";
+import { bandColorName, bandRgb, hexOf, layout2ConfigOf } from "./layoutConfig";
 import type { PageLines } from "./fixSkew";
 import {
   checkStavesAnswer,
@@ -37,9 +37,9 @@ import {
   LAYOUT2_PROMPT_VERSION,
   LAYOUT2_ROUNDS,
   STAVES_SCHEMA,
-  STAVES_SYSTEM,
+  stavesSystem,
   stavesText,
-  SYSTEM_LAYOUT_SYSTEM,
+  systemLayoutSystem,
   SYSTEM_SCHEMA,
   systemText,
   type StavesRound,
@@ -71,8 +71,11 @@ export async function runLayout2(run: StageRun): Promise<void> {
     .sort((a, b) => a.page - b.page);
 
   const { config, stageConfig, start } = await llmStart(stage, layout2ConfigOf);
-  const { bandColor } = layout2ConfigOf(stage.config);
-  const color = rgbOf(bandColor)!;
+  const preset = layout2ConfigOf(stage.config).bandColor;
+  const color = bandRgb(preset);
+  const colorName = bandColorName(preset);
+  // What a page's output stores: the colour drawn, which its artifacts' drawings are made again with.
+  const bandColor = hexOf(color);
   const limit = imageLimit(config);
   const imageRecipe = { limit, ...imageVersions("scale", "crop", "deskew", "rotate", "layoutDrawing", "layoutDetection") };
   const stageKey = await layout2StageKey({
@@ -103,7 +106,7 @@ export async function runLayout2(run: StageRun): Promise<void> {
         const skew = pageLines ? ((await fetchJsonContent(pageLines.contentSha256!)) as PageLines) : null;
         const angle = skew && skew.lines.length > 0 ? deskewAngle(skew.lines, (await pngSize(await pageImage(recipe))).width) : null;
         const progress = (fraction: number) => run.progress((index + fraction) / pages.length);
-        const { callId, ...result } = await layoutPage(run, { page, item: output.item, recipe, angle, config, limit, color, bandColor, progress });
+        const { callId, ...result } = await layoutPage(run, { page, item: output.item, recipe, angle, config, limit, color, colorName, bandColor, progress });
         made.set(output.item, result);
         const contentSha256 = await putJson(result);
         return { contentSha256, inputIds: [output.id, ...(pageLines ? [pageLines.id] : [])], callId };
@@ -120,7 +123,8 @@ type PageJob = {
   config: ModelConfig;
   limit: SizeLimit;
   color: Rgb;
-  bandColor: string;
+  colorName: string; // the colour's name in the prompts
+  bandColor: string; // "#rrggbb"
   progress: (fraction: number) => void;
 };
 
@@ -197,7 +201,7 @@ async function stavesPhase({ run, job, session, straight }: PageContext, found: 
     round++;
     const bands = (drawn = stavesToDraw(staves));
     const request: PlannedRequest = {
-      system: STAVES_SYSTEM,
+      system: stavesSystem(job.colorName),
       messages: [
         {
           role: "user",
@@ -255,7 +259,7 @@ async function systemPhase(
     round++;
     const layout = (drawn = drawnLayout(state));
     const request: PlannedRequest = {
-      system: SYSTEM_LAYOUT_SYSTEM,
+      system: systemLayoutSystem(job.colorName),
       messages: [
         {
           role: "user",

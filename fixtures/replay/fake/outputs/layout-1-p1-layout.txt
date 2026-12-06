@@ -1,6 +1,6 @@
 {
   "angle": -0.065,
-  "bandColor": "#ff82ff",
+  "bandColor": "#ffb9ff",
   "flagged": false,
   "limit": {
     "maxLongEdge": 2576,

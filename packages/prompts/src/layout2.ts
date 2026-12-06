@@ -5,7 +5,7 @@
 // earlier answer with the model's note for itself, and what code did with it, in the model's terms.
 
 // Raise whenever a text, a schema or a check of either phase changes.
-export const LAYOUT2_PROMPT_VERSION = 1;
+export const LAYOUT2_PROMPT_VERSION = 2;
 
 // Rounds per page (phase 1) and per system (phase 2): round 1 judges code's drawing, so it may already be satisfied.
 export const LAYOUT2_ROUNDS = 3;
@@ -15,7 +15,9 @@ export const LAYOUT2_MAX_OUTPUT_TOKENS = 16_000;
 // A position as the texts write it: a fraction with at most 4 decimals.
 export const layoutPosition = (f: number) => String(Math.round(f * 10_000) / 10_000);
 
-export const BANDS_TEXT = `Code draws on the image with light coloured bands, laid over it by multiplying: the paper under a band takes its colour, and the ink stays black, so a printed line inside a band can still be seen.`;
+// The bands, in the colour the stage's config picked, by its name ("magenta": light magenta bands).
+export const bandsText = (color: string) =>
+  `Code draws on the image with light ${color} bands, laid over it by multiplying: the paper under a band takes its colour, and the ink stays black, so a printed line inside a band can still be seen.`;
 
 // The round's own instructions: round 1, a later round, the last.
 export function roundText(round: number, what: string): string {

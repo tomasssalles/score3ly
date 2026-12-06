@@ -32,8 +32,8 @@ import {
   LAYOUT2_PROMPT_VERSION,
   LAYOUT2_ROUNDS,
   STAVES_SCHEMA,
-  STAVES_SYSTEM,
-  SYSTEM_LAYOUT_SYSTEM,
+  stavesSystem,
+  systemLayoutSystem,
   SYSTEM_SCHEMA,
   type StaffAction,
   type StavesAnswer,
@@ -108,10 +108,10 @@ const PROMPTS: Record<string, Prompt> = {
   layout2: {
     version: LAYOUT2_PROMPT_VERSION,
     parts: [
-      STAVES_SYSTEM,
+      stavesSystem,
       rounds((round, history) => stavesText(round, BANDS, history), { answer: STAVES_ANSWER, actions: STAFF_ACTIONS }),
       STAVES_SCHEMA,
-      SYSTEM_LAYOUT_SYSTEM,
+      systemLayoutSystem,
       rounds((round, history) => systemText(round, { above: true, below: true }, LAYOUT2_DRAWN, history), { answer: SYSTEM_ANSWER, actions: SYSTEM_ACTIONS }),
       [systemText(1, { above: false, below: true }, LAYOUT2_DRAWN, []), systemText(1, { above: true, below: false }, { ...LAYOUT2_DRAWN, barLines: [] }, [])],
       SYSTEM_SCHEMA,
@@ -139,7 +139,7 @@ const PROMPTS: Record<string, Prompt> = {
 // version and pin both here (the failure prints the new hash).
 const PINNED: Record<string, { version: number; sha256: string }> = {
   layout: { version: 4, sha256: "8f0cb80515f87811a6e120ed0c33276d0ae1430271cd1cdd2417ac9aafb225e1" },
-  layout2: { version: 1, sha256: "243feb913d2437aee0b21771b8b79999966e51bc2738aa5cbf233b97f8e0d03f" },
+  layout2: { version: 2, sha256: "b9cd383c098a816e6e6a4923991d84eb2dc737d7570504f88b6206f634a6d8bd" },
   analyze: { version: 8, sha256: "1dfd77a49270180a76f8ad3de8e1a5edb9a57945de4d3702cb9fd83c064f01da" },
   extract: { version: 8, sha256: "f218615bce9ef85e15b6387fdf1f0dab65aa39e3e12775f31ba42712ae30cacf" },
   review: { version: 8, sha256: "d46c215fc5aff00335f59d6c5dc456397858fd0eae34205b22938a7c6ce44788" },
