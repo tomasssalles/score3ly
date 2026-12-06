@@ -72,6 +72,7 @@ The tasks below, in the file's order.
 - [Record the cello fixture again](#record-the-cello-fixture-again)
 - [Verify the prompts and schemas of `analyze`](#verify-the-prompts-and-schemas-of-analyze)
 - [Verify the prompt and schema of `extract`](#verify-the-prompt-and-schema-of-extract)
+- [Beam grouping and stems as printed, in the prompts](#beam-grouping-and-stems-as-printed-in-the-prompts)
 - [Verify the prompt and schema of `review`](#verify-the-prompt-and-schema-of-review)
 - [Verify the prompt and schema of `apply_review`](#verify-the-prompt-and-schema-of-apply_review)
 - [Give each `apply_review` call only what it uses](#give-each-apply_review-call-only-what-it-uses)
@@ -470,6 +471,15 @@ The replay's cello fixture (`fixtures/replay/bach_cello_suite_I_prelude-opus_5_5
 `#owner` `#next-release`
 
 `packages/prompts/src/extract.ts` (and `music.ts`, `lensForm.ts`): the text, what each call is given (the system's crop and stretch crops, the neighbours, the observations, what is carried over from the previous system), the lens as the answer's schema, the issues it asks for, and the checks, before the first real run (`docs/stages/music.md`, `extract`).
+
+### Beam grouping and stems as printed, in the prompts
+`#next-release`
+
+**Found** (the project owner, 2026-12-06, in the cello fixture's human review, `fixtures/replay/bach_cello_suite_I_prelude-opus_5_5`): in the bariolage of systems 10 and 11, alternate notes are stemmed and beamed apart, up and down. `extract` read that correctly, but asked whether to encode it "as a single voice of sixteenths, ignoring the double stemming" or as two voices (issue 14), chose the first, and `review` kept it. The model understood the notation; it misunderstood its task, which is to transcribe what is printed within the lens's limits, not to judge whether a beam grouping matters musically.
+
+**The prompt already asks for it** (`EXTRACT_SYSTEM`, `packages/prompts/src/extract.ts`, the same text in the fixture's requests): "beam grouping, and stem direction where it separates voices or hands" are listed as encoded exactly as printed. But the same paragraph invites the judgment: it opens with the test "would a player read it differently?" (a player reads bariolage as one line), and lists "the default stem direction of a single voice" as typesetting.
+
+**To do:** reword it so that beam grouping and stems that separate voices are always transcribed as printed, never judged by the model, whatever their musical meaning; the test applies only to what isn't listed. Likely also an example (notes of one line stemmed and beamed apart are two voices), and a rule that an issue asks what the page says, never whether to encode it as printed. The same wording in `review` and `apply_review` where they speak of it (`music.ts` is shared). A new prompt version for each stage it changes.
 
 ### Verify the prompt and schema of `review`
 `#owner` `#next-release`
