@@ -142,6 +142,27 @@ test("a system's strip and code's proposal: the box from the start stroke and br
   proposal.barLines.forEach((x, i) => near(x, ([420, 700, 980][i] + 1) / w, 1.5 / w, `bar line ${i + 1}`));
 });
 
+test("a curved brace with a gap before the start stroke is inside the box; a name beside it and a border aren't", () => {
+  const { page, staves } = pianoPage({ brace: false });
+  const left = 150;
+  const y0 = 700; // the second system's upper staff's top line, on the page
+  const y1 = y0 + 4 * 14 + 90 + 4 * 14 + 2;
+  // A brace: two strokes 3 px wide meeting in a point at the middle, 10 px left of the stroke at its ends and 24 px at
+  // its point, reaching 6 px past the outer lines; no column holds more than a small part of the system's height.
+  for (let y = y0 - 6; y <= y1 + 6; y++) {
+    const t = Math.abs(y - (y0 + y1) / 2) / ((y1 - y0) / 2 + 6);
+    fillRect(page, left - 10 - Math.round(14 * (1 - t)) - 2, y, 3, 1, ink);
+  }
+  // An instrument's name beside it, shorter than a staff, and a decorative border running down the whole page.
+  fillRect(page, left - 50, (y0 + y1) / 2 - 10, 18, 20, ink);
+  fillRect(page, left - 70, 0, 4, page.height, ink);
+  const strip = cutSystem(page, staves.slice(2, 4), staves[1], staves[4]);
+  const proposal = proposeSystem(systemInk(page, null, strip));
+  const w = strip.image.width;
+  assert.equal(proposal.start, "stroke");
+  near(proposal.box.left, (left - 26) / w, 1.5 / w, "left, at the brace's point");
+});
+
 test("a stem through the whole system that goes on past its outer lines isn't a bar-line candidate", () => {
   const { page, staves } = pianoPage({ longStem: true });
   const proposal = proposeSystem(systemInk(page, null, cutSystem(page, staves.slice(2, 4), staves[1], staves[4])));

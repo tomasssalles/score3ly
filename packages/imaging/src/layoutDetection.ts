@@ -18,7 +18,7 @@ import { cosDeg, luminance, type RgbaImage, sinDeg, tanDeg } from "./image.ts";
 import { type SkewLine, findSkew } from "./skew.ts";
 
 // The version of the detection: part of `layout@2`'s requests through what it draws. Raise it whenever a result changes.
-export const LAYOUT_DETECTION_VERSION = 1;
+export const LAYOUT_DETECTION_VERSION = 2;
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Phase 1: the staves of a page.
@@ -270,6 +270,7 @@ export type SystemInk = {
   ink: InkMap;
   y: number; // the first row of `ink` on the page as rasterized
   staffHeight: number; // pixels, the staves' mean
+  slope: number; // the staves' mean slope (rows per column)
   coverage: Float64Array; // per column: the least of the staves' shares
   lineRows: (x: number) => number[]; // every staff line's row at column x
   outer: (x: number) => [number, number]; // the top staff's top line and the bottom staff's bottom line at column x
@@ -327,6 +328,7 @@ export function systemInk(page: RgbaImage, angle: number | null, strip: SystemSt
     ink,
     y: regionY,
     staffHeight,
+    slope,
     coverage,
     lineRows,
     outer,
@@ -380,7 +382,7 @@ export type SystemProposal = {
 //   last stroke, the system doesn't start or end there: the lines are followed to their end.
 // - Everything is read on the page as rasterized and follows the staves' angle there (SystemInk): strokes at right
 //   angles to them, the box's top and bottom along them; the results are moved into the strip.
-// - Left: from the start through the ink spanning the system to its left (the brace), gaps of up to 3 columns.
+// - Left: from the start stroke through the braces and brackets left of it (throughBrace).
 // - Right: the final stroke's right side (walking through its ink at the system's middle rows).
 // - Top and bottom: rows with ink between left and right, outwards from the staves, until a blank gap of `gap` staff
 //   heights, never more than halfway to the neighbouring staff, nor more than `reach` staff heights (new, not in the
@@ -423,7 +425,7 @@ export function proposeSystem(si: SystemInk, options: ProposalOptions = {}): Sys
       leftPx = followLines(si, first[0], -1, reach);
     } else {
       start = "stroke";
-      leftPx = throughBrace(si, first[0]);
+      leftPx = throughBrace(si, first[0], first[first.length - 1], o.within ? Math.max(0, Math.round((o.within.left - 0.02) * w)) : 0);
       inner = inner.slice(1);
     }
     if (linesBeside(si, last[last.length - 1], 1)) {
@@ -535,18 +537,107 @@ function followLines(si: SystemInk, x: number, sign: 1 | -1, reach: number): num
   return last;
 }
 
-// Left of a start stroke, through the ink spanning the system (the brace): columns with ink on 30% of the rows from
-// the top line to the bottom line, gaps of up to 3 columns.
-function throughBrace(si: SystemInk, start: number): number {
-  let left = start;
-  for (let x = start - 1, gap = 0; x >= 0 && gap <= 3; x--) {
-    const [y0, y1] = si.outer(x);
-    let n = 0;
-    for (let y = y0; y <= y1; y++) if (isInk(si.ink, si.column(x, y), y)) n++;
-    if (n >= 0.3 * (y1 - y0)) [left, gap] = [x, 0];
-    else gap++;
+// Left of a start stroke, through the braces and brackets before it: the blobs of ink left of the stroke's right side
+// (`start`, the last column of its group; `first` is the group's first), within two staff heights of it, that cover
+// `BRACE_COVER` of the rows from a staff's top line to a later staff's bottom line (a brace or bracket joins at least
+// two staves, often reaching a little beyond them, sometimes stopping a little short; a piano's brace in a system of
+// several pianos joins only its own). A blob is ink connected through its 8 neighbours, pieces stacked one above the
+// other with gaps of up to `BRACE_GAP` staff heights counted as one (a faded brace breaks). A blob that reaches the
+// edge of the rows searched (a staff height beyond the system's outer lines) runs on past the system, a decorative
+// border, and doesn't count; nor does one wider than `BRACE_WIDTH` staff heights. Blobs are taken from the stroke
+// leftwards while each lies within `BRACE_STEP` staff heights of the last taken (a bracket, then a brace before it);
+// the box starts at the leftmost one's ink, as a column where it crosses the system's middle, or at `first` when
+// there is none (a single staff). Instrument names, measure numbers and piece numbers are shorter than two staves and
+// stay out (the model's call); `from` is the music width's left limit, as for the strokes. Columns are perpendicular
+// to the staves (SystemInk's `column`). The stroke's own ink is a blob too, harmlessly; on a coarse scan the brace
+// may already be part of the start stroke's group (Für Elise's first edition), hence the region up to its right side.
+// Replaced, in detection version 2, a walk through columns with ink on 30% of the system's height and gaps of up to 3
+// columns: a curved brace holds only part of the height in each column, and often lies more than 3 px from the stroke
+// (Kinderscenen p. 6: every brace outside the box).
+const BRACE_REACH = 2; // staff heights left of the stroke searched
+const BRACE_COVER = 0.75; // the share of the rows from a staff's top line to a later staff's bottom line a blob covers
+const BRACE_GAP = 0.3; // staff heights between pieces stacked one above the other
+const BRACE_STEP = 0.75; // staff heights between one blob and the next taken
+const BRACE_WIDTH = 1.5; // staff heights: wider blobs aren't braces
+
+function throughBrace(si: SystemInk, first: number, start: number, from: number): number {
+  const sh = si.staffHeight;
+  const { ink } = si;
+  const reach = Math.max(4, Math.round(BRACE_REACH * sh));
+  const [top, bottom] = si.outer(start);
+  const y0 = Math.max(0, Math.floor(top - sh));
+  const y1 = Math.min(ink.height - 1, Math.ceil(bottom + sh));
+  // The region: per row, the columns from `reach` left of the stroke's column there to just left of it.
+  const lean = Math.ceil(Math.abs(si.slope) * (y1 - y0)) + 1;
+  const x0 = Math.max(from, start - reach - lean);
+  const x1 = Math.min(ink.width, start + lean);
+  const rw = x1 - x0;
+  if (rw <= 0) return first;
+  const rh = y1 - y0 + 1;
+  const inRegion = (x: number, y: number) => y >= y0 && y <= y1 && x >= Math.max(x0, si.column(start, y) - reach) && x < Math.min(x1, si.column(start, y));
+  const label = new Int32Array(rw * rh).fill(-1);
+  type Blob = { x0: number; x1: number; y0: number; y1: number; left: number };
+  const blobs: Blob[] = [];
+  const toMiddle = (x: number, y: number) => x + (y - si.middle(x)) * si.slope;
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      if (!inRegion(x, y) || !isInk(ink, x, y) || label[(y - y0) * rw + (x - x0)] >= 0) continue;
+      const id = blobs.length;
+      const blob: Blob = { x0: x, x1: x, y0: y, y1: y, left: Infinity };
+      const queue = [x, y];
+      label[(y - y0) * rw + (x - x0)] = id;
+      for (let q = 0; q < queue.length; q += 2) {
+        const [cx, cy] = [queue[q], queue[q + 1]];
+        blob.x0 = Math.min(blob.x0, cx);
+        blob.x1 = Math.max(blob.x1, cx);
+        blob.y0 = Math.min(blob.y0, cy);
+        blob.y1 = Math.max(blob.y1, cy);
+        blob.left = Math.min(blob.left, toMiddle(cx, cy));
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            const nx = cx + dx;
+            const ny = cy + dy;
+            if (!inRegion(nx, ny) || !isInk(ink, nx, ny)) continue;
+            const k = (ny - y0) * rw + (nx - x0);
+            if (label[k] >= 0) continue;
+            label[k] = id;
+            queue.push(nx, ny);
+          }
+        }
+      }
+      blobs.push(blob);
+    }
   }
-  return left;
+  // Pieces stacked one above the other, sharing a column, with a small gap between them: one blob.
+  const gap = BRACE_GAP * sh;
+  for (let merged = true; merged; ) {
+    merged = false;
+    for (let i = 0; i < blobs.length && !merged; i++) {
+      for (let j = i + 1; j < blobs.length && !merged; j++) {
+        const [a, b] = [blobs[i], blobs[j]];
+        const apart = Math.max(a.y0, b.y0) - Math.min(a.y1, b.y1);
+        if (apart <= 0 || apart > gap || a.x1 < b.x0 || b.x1 < a.x0) continue;
+        blobs[i] = { x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), y0: Math.min(a.y0, b.y0), y1: Math.max(a.y1, b.y1), left: Math.min(a.left, b.left) };
+        blobs.splice(j, 1);
+        merged = true;
+      }
+    }
+  }
+  // The staves' top and bottom lines at the stroke.
+  const rows = si.lineRows(start);
+  const tops = rows.filter((_, k) => k % 5 === 0);
+  const bottoms = rows.filter((_, k) => k % 5 === 4);
+  const covers = (b: Blob, t: number, u: number) => (Math.min(b.y1, u) - Math.max(b.y0, t)) / (u - t) >= BRACE_COVER;
+  const joins = (b: Blob) => tops.some((t, i) => bottoms.some((u, j) => j > i && covers(b, t, u)));
+  const braces = blobs.filter((b) => b.y0 > y0 && b.y1 < y1 && b.x1 - b.x0 + 1 <= BRACE_WIDTH * sh && joins(b)).sort((a, b) => b.x1 - a.x1);
+  let left = first;
+  let edge = start;
+  for (const b of braces) {
+    if (b.x1 < edge - BRACE_STEP * sh) break;
+    edge = Math.min(edge, b.x0);
+    left = Math.min(left, Math.floor(b.left));
+  }
+  return Math.max(0, left);
 }
 
 // The column just right of a stroke's ink, walking right from x at the system's middle rows.

@@ -31,18 +31,18 @@
   <music>
     <facsimile>
       <surface xml:id="surface-1" n="1" ulx="0" uly="0" lrx="10000" lry="10000">
-        <zone xml:id="z1t1-1" ulx="352" uly="375" lrx="2523" lry="2520"/>
+        <zone xml:id="z1t1-1" ulx="223" uly="375" lrx="2523" lry="2520"/>
         <zone xml:id="z1t2-2" ulx="2523" uly="375" lrx="3819" lry="2520"/>
         <zone xml:id="z1t3-3" ulx="3819" uly="375" lrx="5255" lry="2520"/>
         <zone xml:id="z1t4-4" ulx="5255" uly="375" lrx="6745" lry="2520"/>
         <zone xml:id="z1t5-5" ulx="6745" uly="375" lrx="8407" lry="2520"/>
         <zone xml:id="z1t6-6" ulx="8407" uly="375" lrx="9618" lry="2520"/>
-        <zone xml:id="z2t1-1" ulx="341" uly="2369" lrx="2751" lry="4320"/>
+        <zone xml:id="z2t1-1" ulx="212" uly="2369" lrx="2751" lry="4320"/>
         <zone xml:id="z2t2-2" ulx="2751" uly="2369" lrx="4018" lry="4320"/>
         <zone xml:id="z2t3-3" ulx="4018" uly="2369" lrx="5370" lry="4320"/>
         <zone xml:id="z2t4-4" ulx="5370" uly="2369" lrx="8404" lry="4320"/>
         <zone xml:id="z2t5-5" ulx="8404" uly="2369" lrx="9623" lry="4320"/>
-        <zone xml:id="z3t1-1" ulx="347" uly="4181" lrx="2607" lry="6085"/>
+        <zone xml:id="z3t1-1" ulx="218" uly="4181" lrx="2607" lry="6085"/>
         <zone xml:id="z3t2-2" ulx="2607" uly="4181" lrx="3729" lry="6085"/>
         <zone xml:id="z3t3-3" ulx="3729" uly="4181" lrx="5282" lry="6085"/>
         <zone xml:id="z3t4-4" ulx="5282" uly="4181" lrx="6610" lry="6085"/>

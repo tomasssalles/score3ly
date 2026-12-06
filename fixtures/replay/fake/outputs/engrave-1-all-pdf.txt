@@ -1,7 +1,7 @@
 {
-  "recipeKey": "61f3bc97c040fd87bdd3e35e37c7154bf52e2df95c7f76df0c03b9d6d2e1a946",
+  "recipeKey": "784ae7f654c58e8acc4d5fde8390dd594c97c6749f2d24bb86f27d5601bd1fe4",
   "recipe": {
-    "mei": "4a45bc78074cf5a35faecd836d3576f53296b5c49b48b98ce644c259846b05c4",
+    "mei": "449560d24154e4ab362dffb230dce9eb8add71126b97cfe41ffd228c9fa3cc0c",
     "config": {
       "pageSize": "a4"
     },

@@ -59,29 +59,31 @@ test("canonical JSON and keys of valid JSON of every kind are as they were", asy
 // Changed once on purpose by the paid release (batch 33): the requests name their images by new recipe keys, and
 // nothing else in them changed. Changed once more by batch 34 (the prompts): the 16 requests of analyze, extract, review
 // and apply_review (their texts, schemas and issues, each diff read); layout's two unchanged. Made again with the fake
-// fixture for the two-phase `layout` (version 4): its page's systems and crops differ, so every request did.
+// fixture for the two-phase `layout` (version 4): its page's systems and crops differ, so every request did. Made
+// again for detection version 2 (braces inside code's proposed box): systems 1–3's boxes start further left, so every
+// request changed but layout's of the page and of systems 4 and 5, and extract's of system 5.
 const REQUESTS: [string, string][] = [
-  ["analyze-1-all-round1.json", "429694b71e5d0be94a5833bcaac4759dc338167c20fdc6106585680881a804ec"],
-  ["analyze-1-p1-round1.json", "c6f2adeab0141d224d2b9697c0e04695fb5e655b367de74534a0ba953864baec"],
-  ["apply_review-1-p1-s1-round1.json", "a9b1ae700e40aaa7ca2d17a89bdc58a1560c31806a1dae2060a8dc42b1eb2455"],
-  ["apply_review-1-p1-s2-round1.json", "d4854043c6cb9a418f5bd1d33dd8b93c63c15e172091f2635c1f1968a21a463d"],
-  ["extract-1-p1-s1-round1.json", "c0153b561d9d204aff244e4fbeaf7b0f1d53c395b3e4f80dca70aad2b0dc8b49"],
-  ["extract-1-p1-s2-round1.json", "b044259ff50f3f51bb1594ffe920cada2868b3a02a1b76cbba86301d33768cb7"],
-  ["extract-1-p1-s3-round1.json", "9c2fc1a8b608a44080fc87327d525251e2d445a143adfe267bc68f4aaea1d283"],
-  ["extract-1-p1-s4-round1.json", "21ffbe179c16863433e8781f22864bc05001391e25156258283b2f6ee6edbd4c"],
+  ["analyze-1-all-round1.json", "aa3a550b9d9f8879a01387f1492010c5f0b037130fc10ee2cce1c1930d80d1c4"],
+  ["analyze-1-p1-round1.json", "75d66b8bce3da8544cd26070d57104eac018db0fe96a711b5cf023d634308e21"],
+  ["apply_review-1-p1-s1-round1.json", "5c6610414a84de915b0c8c42bf761a698ebd98bdd9a03f0f7bac06f6f7bb12d1"],
+  ["apply_review-1-p1-s2-round1.json", "03eff9bfbb33d2f8eab588226cb7be181497ce14517e097a1129d5643eace9ba"],
+  ["extract-1-p1-s1-round1.json", "1a355b696ec39e16e8fc5cb0a3234ddf384322bb7676e882fa1adfd877801cbd"],
+  ["extract-1-p1-s2-round1.json", "b9165f0ec8cb49f1ccf6ad091e90c1b24ff8338d911ac8549f1ad632e7b02633"],
+  ["extract-1-p1-s3-round1.json", "f3dfb5ca5810ecea5b2bda1617001b16ce9a271e2496b45b2ef583a179182271"],
+  ["extract-1-p1-s4-round1.json", "91ef6615dd4a82ce1de46dc523044315b1dde350fac89a5cd5aab218f312ab65"],
   ["extract-1-p1-s5-round1.json", "5fbd4567569f1ef9a601912c42149ddf49578ab7cc0b88f212b9ddde69566c91"],
   ["layout-1-p1-round1.json", "6322f061b83ff0f2a0bd960330f3aa10795ecf72b3a5bc8fc021ed3562e2ad88"],
-  ["layout-1-p1-s1-round1.json", "ddeaffa7ac61aedfb24a6547fba5381947174f6aa48345a1707ff977989b726d"],
-  ["layout-1-p1-s2-round1.json", "e93f57d7501ebcf6674f5958a51a291d55960ad9359f799dc51964dce81c5111"],
-  ["layout-1-p1-s3-round1.json", "eb0e93d50e6d5d4c464942413e39d5668a9c4606de669a8fad97dd3092d70de8"],
+  ["layout-1-p1-s1-round1.json", "c3bd1f96a71dea385ef2b894beb03021020bbc106ee1df7ac9022077fe27d9a3"],
+  ["layout-1-p1-s2-round1.json", "aaed691f2d3fb6215ea65d020c92ef64cacc11835e95e028936032f156fde4d3"],
+  ["layout-1-p1-s3-round1.json", "eefe58ef0649984df5a12850a07a3fd8f5f0dae0f13fcf2409b1314a6db0ed7c"],
   ["layout-1-p1-s4-round1.json", "81de39565ed2c636e3b059b2637293417b076fdbf01dab1ec76173babb621fb7"],
   ["layout-1-p1-s4-round2.json", "b46b7eaddb58e622847e23bf6f88fc5af930de996ce0a9fab56c15a41ffcf7b5"],
   ["layout-1-p1-s5-round1.json", "e0f641d28d7c7c0bf4e86bc53eb5c0bf7324a6845e5ddc93e1b3ad1d1cea3db7"],
   ["layout-1-p1-s5-round2.json", "84d5ee0cc350632639de831b73306ac3adc814eb67fc003514b3e0a7dc43ba8f"],
-  ["review-1-p1-s1-round1.json", "c3a8c4b7a3b0202e559936860ef52f270a114410680351f176359b7226cda9a7"],
-  ["review-1-p1-s2-round1.json", "bfd92a9dd09de0f2af2c19f0f0595c2398bff89a36fd58b67e999cea1c27df69"],
-  ["review-1-p1-s3-round1.json", "f0de30aae670ec2b9120930563b509fe119a4764714689b38f5867660d17b219"],
-  ["review-1-p1-s4-round1.json", "48ff6aa3e96f72da1ec113011e529f26c702b8cbdd9ad4ba244b2a6e580b3023"],
+  ["review-1-p1-s1-round1.json", "1261aae0e52345d9cc809c9a91c8b12a11f5ae35ee504683c286cc01e21c88f4"],
+  ["review-1-p1-s2-round1.json", "c3535383f823ee6dd04fde9f7ceede3e7bfb4612ac17b0cc887f08860d0e4a4b"],
+  ["review-1-p1-s3-round1.json", "a40e9d46a03a993864c4fa044dcb7b6f705a1e40221aacd36623be22b0565ce1"],
+  ["review-1-p1-s4-round1.json", "da37ba3e6c2808c2947eefa25e269b1e0d1ba3eb0bcbb6db2c6073903b5fc7e2"],
   ["review-1-p1-s5-round1.json", "79c3a27afaff49f68c51317553f8a0857b8eccff1c4207a3ba9400bc0b7657d9"],
 ];
 
