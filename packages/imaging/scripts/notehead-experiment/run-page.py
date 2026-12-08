@@ -22,7 +22,7 @@ def crop(name, top, bot, cs):
 cs = [(s["center"], s) for s in staves]
 w, hh, st = crop("region", min(c for c, _ in cs) * H - 6 * sp, max(c for c, _ in cs) * H + 6 * sp, cs)
 tl, _ = sh(f"LEDGERS=1 node {X}/stafflines.ts {d}/region.raw {w} {hh} '{st}' {d}/region && convert {d}/region.removed.pgm -depth 8 gray:{d}/region-l.raw")
-env = dict(os.environ, HOLE_MEASURED="1", TEMPLATE_OUT=f"{d}/tpl.json")
+env = dict(os.environ, HOLE_MEASURED="1", TEMPLATE_OUT=f"{d}/tpl.json", STAVES=st)
 tm, log = sh(f"node {X}/fast.ts {d}/region-l.raw {w} {hh} {sp} /dev/null", env)
 print(f"{d} at {scale}: page {W}×{H}, staff space {sp:.1f} px; template from all systems ({w}×{hh} px): lines {tl:.2f} s, measuring {tm:.2f} s")
 print("  " + log.strip().replace("\n", "\n  "))
@@ -30,7 +30,7 @@ print("  " + log.strip().replace("\n", "\n  "))
 sc = [(c, s) for c, s in cs if round(c, 4) in [round(v, 4) for v in sysc]]
 w, hh, st = crop("sys", sysc[0] * H - 6 * sp, sysc[-1] * H + 6 * sp, sc)
 tl, _ = sh(f"LEDGERS=1 node {X}/stafflines.ts {d}/sys.raw {w} {hh} '{st}' {d}/sysl && convert {d}/sysl.removed.pgm -depth 8 gray:{d}/sysl.raw")
-env = dict(os.environ, FILTER="1", PASSES="1", TEMPLATE_IN=f"{d}/tpl.json")
+env = dict(os.environ, FILTER="1", PASSES="1", TEMPLATE_IN=f"{d}/tpl.json", STAVES=st)
 tm, log = sh(f"node {X}/fast.ts {d}/sysl.raw {w} {hh} {sp} {d}/c.txt {d}/tpl.ppm", env)
 print(f"  system {w}×{hh} px: line removal {tl:.2f} s, matching {tm:.2f} s")
 print("  " + log.strip().replace("\n", "\n  "))
