@@ -138,6 +138,8 @@ The tasks below, in the file's order.
 - [Google Drive](#google-drive)
 - [Model configs per kind of work](#model-configs-per-kind-of-work)
 - [OpenRouter's prices in the config form](#openrouters-prices-in-the-config-form)
+- [Open-weight models through OpenRouter, GLM first](#open-weight-models-through-openrouter-glm-first)
+- [T-Systems as a provider](#t-systems-as-a-provider)
 - [Try a run on a real phone that goes to another app](#try-a-run-on-a-real-phone-that-goes-to-another-app)
 - [The Worker finishes an LLM call on its own](#the-worker-finishes-an-llm-call-on-its-own)
 - [Remove the override of `minimatch`](#remove-the-override-of-minimatch)
@@ -978,6 +980,16 @@ On a computer, a run should go on while its tab is in the background: the page k
 `#optional`
 
 `docs/llm.md`, "Configs" (priced by the provider): the settings card shows the range of an OpenRouter model's four prices among the providers that run it, with the fee included (`/api/model-configs/<id>/price-range`). The create and clone forms could show the same for the model picked, listed or unlisted (once its identifier is typed), at the form's region and with the fee of the account picked: the Worker's lookup taking a model string and a region instead of a config's id (`fetchPriceRange` in `apps/worker/src/llm/prices.ts` already does), and the form asking again when the model, the region or the account changes (debounced while the identifier is typed). An unlisted identifier OpenRouter doesn't know could be said there too ("OpenRouter has no model …"), before the config is saved.
+
+### Open-weight models through OpenRouter, GLM first
+`#experiment`
+
+The project owner (2026-12-08): support open-weight models through OpenRouter, GLM above all. Not supported yet: the app's model families are Claude and Gemini only (`docs/llm.md`, "Providers and families"; `apps/worker/src/llm/adapters.ts`), and OpenRouter's adapter (`openrouter.ts`) serves only those. The work: GLM as a family (and perhaps others: DeepSeek, Kimi, Qwen), its pair with OpenRouter, its effort levels, its image limits, and the model list's entries (`model-list/`, `gather/openrouter.ts`); then a run to see whether its vision and its structured output are good enough for the stages (`docs/llm.md`: open-weight models differ by who serves them, in quantization, context limits and JSON support, and OpenRouter doesn't pin who does; `require_parameters` already keeps out providers without structured output).
+
+### T-Systems as a provider
+`#experiment`
+
+The project owner (2026-12-08): T-Systems (Deutsche Telekom) as a provider, a European platform for models served in Germany. To find out first: which models it serves (with vision and structured output), its API (OpenAI-compatible or not), its keys, prices and data terms; then a provider in `apps/worker/src/llm/` and the model list, as for OpenRouter (`docs/llm.md`, "Calling the providers").
 
 ### Try a run on a real phone that goes to another app
 `#manual-test`
