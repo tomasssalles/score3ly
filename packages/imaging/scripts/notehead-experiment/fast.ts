@@ -35,10 +35,27 @@ for (let t = 0; t < 256; t++) {
 const raw = new Uint8Array(W * H);
 for (let i = 0; i < W * H; i++) raw[i] = gray[i] <= threshold ? 1 : 0;
 const ink = raw.slice();
+// CLOSE=r: holes are looked for on the ink closed by a square of r pixels each way (dilated, then eroded), so a hollow
+// head whose ring has a crack of up to about 2r pixels still encloses its hole; only the hole is filled, on the ink.
+let enc = raw;
+if (process.env.CLOSE) {
+  const r = Number(process.env.CLOSE), dil = new Uint8Array(W * H), clo = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let v = 0;
+    for (let dy = -r; dy <= r && !v; dy++) for (let dx = -r; dx <= r; dx++) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < W && Y < H && raw[Y * W + X]) { v = 1; break; } }
+    dil[y * W + x] = v;
+  }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let v = 1;
+    for (let dy = -r; dy <= r && v; dy++) for (let dx = -r; dx <= r; dx++) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < W && Y < H && !dil[Y * W + X]) { v = 0; break; } }
+    clo[y * W + x] = v;
+  }
+  enc = clo;
+}
 {
   const seen = new Uint8Array(W * H);
   for (let start = 0; start < W * H; start++) {
-    if (ink[start] || seen[start]) continue;
+    if (enc[start] || seen[start]) continue;
     const region = [start];
     seen[start] = 1;
     let border = false;
@@ -49,7 +66,7 @@ const ink = raw.slice();
         const nx = x + dx, ny = y + dy;
         if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
         const q = ny * W + nx;
-        if (!ink[q] && !seen[q]) { seen[q] = 1; region.push(q); }
+        if (!enc[q] && !seen[q]) { seen[q] = 1; region.push(q); }
       }
     }
     if (!border && region.length < 0.6 * S * S) for (const p of region) ink[p] = 1;
@@ -322,6 +339,7 @@ if (TIN) {
     for (const [x, y] of pts) { sxx += (x - mx) ** 2; syy += (y - my) ** 2; sxy += (x - mx) * (y - my); }
     sxx /= pts.length; syy /= pts.length; sxy /= pts.length;
     const tr = sxx + syy, det = sxx * syy - sxy * sxy, disc = Math.sqrt(Math.max(0, tr * tr / 4 - det));
+    if (process.env.HOLES_LIST) console.error(`hole at (${mx.toFixed(0)}, ${my.toFixed(0)}), head fitted at (${f.mx}, ${f.my}), ${pts.length} px`);
     holes.push({ a: (2 * Math.sqrt(tr / 2 + disc)) / (T.a * f.k), b: (2 * Math.sqrt(Math.max(0, tr / 2 - disc))) / (T.b * f.k), th: 0.5 * Math.atan2(2 * sxy, sxx - syy) - ANG[f.st ?? 0], ox: mx - f.x, oy: my - f.y });
   }
   if (holes.length >= 3) {
@@ -428,6 +446,30 @@ function oneEach(cands: Fit[], already: Fit[]): Fit[] {
   return out;
 }
 const kept: (Fit & { pass?: number })[] = oneEach(fits, []).map((f) => ({ ...f, pass: 1 }));
+
+// PROBE="x,y;x,y": both templates placed by hand near each point (within 0.35 staff spaces), the best placement of
+// each by its score whatever the limits, each measure against its limit (pass 1's counts).
+if (process.env.PROBE) {
+  const M = Math.ceil(0.35 * S);
+  for (const pt of process.env.PROBE.split(";")) {
+    const [px, py] = pt.split(",").map(Number);
+    const st = nearestStaff(px, py);
+    let bf: any = null, bs: any = null;
+    for (let y = py - M; y <= py + M; y++) for (let x = px - M; x <= px + M; x++) {
+      for (const sh of SHAPES[st]) {
+        const fin = count(PFAT, sh.inside, x, y, NaN, NaN) / sh.inside.n, fr = count(PFAT, sh.ring, x, y, NaN, NaN) / sh.ring.n;
+        if (!bf || fin - fr > bf.score) bf = { x, y, k: sh.k, fin, fr, score: fin - fr };
+      }
+      for (const sh of SLITSBY[st]) {
+        const so = count(PRAW, sh.strip, x, y, NaN, NaN) / sh.strip.n, bo = count(PRAW, sh.body, x, y, NaN, NaN) / sh.body.n, o = count(PFAT, sh.ring, x, y, NaN, NaN) / sh.ring.n;
+        if (!bs || bo - so - o > bs.score) bs = { x, y, k: sh.k, so, bo, o, score: bo - so - o };
+      }
+    }
+    const pc = (v: number) => (v * 100).toFixed(0) + "%";
+    console.error(`probe (${px}, ${py}), staff ${st}: filled best at (${bf.x}, ${bf.y}) size ${bf.k}: inside ${pc(bf.fin)} fat (min 90), ring ${pc(bf.fr)} (max ${RING_MAX * 100})` +
+      ` | slit best at (${bs.x}, ${bs.y}) size ${bs.k}: slit ${pc(bs.so)} ink (max 30), body ${pc(bs.bo)} (min 80), ring ${pc(bs.o)} (max ${RING_MAX * 100})`);
+  }
+}
 
 // With PASSES: the heads found are masked, and the ring tests discount their ink (notes don't count as ink around
 // other notes). The masked heads' ellipses (1.1 times the fit) are taken out of a second set of running counts of
