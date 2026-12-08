@@ -247,21 +247,27 @@ function slit(k: number) {
 // Filled heads: the same positions and limits as templates.ts.
 const shapes = [0.9, 1, 1.1].map((k) => ({ k, inside: zone(band(k, 0, 0.95)), ring: zone(band(k, 1.2, 1.6)) }));
 const step = Math.max(1, Math.round(S / 10));
-for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
-  if (dist[y * W + x] < CORE) continue;
+// The ring tests read PR: the fat ink's running counts, or with PASSES, those of the fat ink outside heads found.
+let PR = PFAT;
+function testFilled(x: number, y: number): Fit | null {
   let bestFit: { x: number; y: number; score: number; k: number } | null = null;
   for (const sh of shapes) {
     const fin = count(PFAT, sh.inside, x, y, 0.9 * sh.inside.n, NaN);
     if (fin < 0 || fin / sh.inside.n < 0.9) continue;
-    const fr = count(PFAT, sh.ring, x, y, NaN, RING_MAX * sh.ring.n);
+    const fr = count(PR, sh.ring, x, y, NaN, RING_MAX * sh.ring.n);
     if (fr < 0 || fr / sh.ring.n > RING_MAX) continue;
     const score = fin / sh.inside.n - fr / sh.ring.n;
     if (!bestFit || score > bestFit.score) bestFit = { x, y, score, k: sh.k };
   }
-  if (!bestFit) continue;
+  if (!bestFit) return null;
   let n = 0, sx = 0, sy = 0;
   for (const [dx, dy] of band(bestFit.k * 1.1, 0, 1)) if (fatAt(x + dx, y + dy)) { n++; sx += x + dx; sy += y + dy; }
-  fits.push({ kind: "filled", x: sx / n, y: sy / n, score: bestFit.score, k: bestFit.k, mx: x, my: y });
+  return { kind: "filled", x: sx / n, y: sy / n, score: bestFit.score, k: bestFit.k, mx: x, my: y };
+}
+for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
+  if (dist[y * W + x] < CORE) continue;
+  const f = testFilled(x, y);
+  if (f) fits.push(f);
 }
 const t1 = performance.now();
 
@@ -309,7 +315,7 @@ function testSlit(x: number, y: number, loose: number): Fit | null {
     if (st < 0 || st / sh.strip.n > 0.3 + loose) continue;
     const bo = count(PRAW, sh.body, x, y, (0.8 - loose) * sh.body.n, NaN);
     if (bo < 0 || bo / sh.body.n < 0.8 - loose) continue;
-    const o = count(PFAT, sh.ring, x, y, NaN, (RING_MAX + loose) * sh.ring.n);
+    const o = count(PR, sh.ring, x, y, NaN, (RING_MAX + loose) * sh.ring.n);
     if (o < 0 || o / sh.ring.n > RING_MAX + loose) continue;
     const score = bo / sh.body.n - st / sh.strip.n - o / sh.ring.n;
     if (!best || score > best.score) best = { kind: "hollow", x, y, score, k: sh.k, mx: x, my: y };
@@ -382,13 +388,59 @@ if (process.env.COARSE) {
 const t2 = performance.now();
 
 // One per head, as in templates.ts.
-fits.sort((p, q) => q.score - p.score);
-const kept: Fit[] = [];
-for (const f of fits) {
-  if (kept.some((g) => Math.hypot(g.x - f.x, g.y - f.y) < Math.max(T.a, T.b) * 0.9)) continue;
-  kept.push(f);
+const NMS = Math.max(T.a, T.b) * 0.9;
+function oneEach(cands: Fit[], already: Fit[]): Fit[] {
+  cands.sort((p, q) => q.score - p.score);
+  const out: Fit[] = [];
+  for (const f of cands) {
+    if (already.some((g) => Math.hypot(g.x - f.x, g.y - f.y) < NMS) || out.some((g) => Math.hypot(g.x - f.x, g.y - f.y) < NMS)) continue;
+    out.push(f);
+  }
+  return out;
 }
-writeFileSync(outPath, kept.map((f) => `${f.kind} ${f.x.toFixed(1)} ${f.y.toFixed(1)}`).join("\n") + "\n");
+const kept: (Fit & { pass?: number })[] = oneEach(fits, []).map((f) => ({ ...f, pass: 1 }));
+
+// With PASSES: the heads found are masked, and the ring tests discount their ink (notes don't count as ink around
+// other notes). The masked heads' ellipses (1.1 times the fit) are taken out of a second set of running counts of
+// the fat ink, which the ring tests read; only the rows a head covers are recounted. Then both templates are tried
+// again, but only where a ring can reach a masked head (anywhere else nothing changed) and not inside a head found.
+// New heads are masked in turn, until a pass finds nothing new. The heads already found stay as they are.
+const t3 = performance.now();
+if (process.env.PASSES) {
+  const masked = new Uint8Array(W * H);
+  const PRING = PFAT.slice();
+  PR = PRING;
+  const recount = (y: number) => {
+    let c = 0;
+    for (let x = 0; x < W; x++) { PRING[y * (W + 1) + x] = c; c += fat[y * W + x] && !masked[y * W + x] ? 1 : 0; }
+    PRING[y * (W + 1) + W] = c;
+  };
+  const reach = Math.ceil(1.6 * T.a * 1.1 + 1.1 * T.a * 1.1 + 1);
+  let fresh: Fit[] = kept;
+  for (let pass = 2; fresh.length; pass++) {
+    const rows = new Set<number>(), near = new Uint8Array(W * H);
+    for (const f of fresh) {
+      for (const [dx, dy] of band(f.k * 1.1, 0, 1)) {
+        const X = f.mx + dx, Y = f.my + dy;
+        if (X >= 0 && Y >= 0 && X < W && Y < H) { masked[Y * W + X] = 1; rows.add(Y); }
+      }
+      for (let y = Math.max(0, f.my - reach); y <= Math.min(H - 1, f.my + reach); y++) for (let x = Math.max(0, f.mx - reach); x <= Math.min(W - 1, f.mx + reach); x++) near[y * W + x] = 1;
+    }
+    for (const y of rows) recount(y);
+    const cands: Fit[] = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (!near[y * W + x] || masked[y * W + x]) continue;
+      if (y % step === 0 && x % step === 0 && dist[y * W + x] >= CORE) { const f = testFilled(x, y); if (f) cands.push(f); }
+      if (possible(x, y)) { const f = testSlit(x, y, 0); if (f) cands.push(f); }
+    }
+    fresh = oneEach(cands, kept);
+    for (const f of fresh) kept.push({ ...f, pass });
+    if (fresh.length) console.error(`pass ${pass}: ${fresh.length} more: ${fresh.map((f) => `${f.kind} (${f.x.toFixed(0)}, ${f.y.toFixed(0)})`).join(", ")}`);
+  }
+}
+const t4 = performance.now();
+if (process.env.PASSES) console.error(`passes ${((t4 - t3) / 1000).toFixed(2)} s`);
+writeFileSync(outPath, kept.map((f) => `${f.kind} ${f.x.toFixed(1)} ${f.y.toFixed(1)} ${f.pass}`).join("\n") + "\n");
 console.error(`${kept.length} heads; filled ${((t1 - t0) / 1000).toFixed(2)} s, slit ${((t2 - t1) / 1000).toFixed(2)} s (${tests} positions)`);
 
 if (process.argv[7]) {
