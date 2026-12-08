@@ -232,7 +232,7 @@ function slit(k: number) {
 }
 const SLITS = [0.9, 1, 1.1].map(slit);
 if (!MASK && !ONE) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-  if (rawAt(x, y)) continue; // the middle of a hollow head is paper
+  // (no rule that the middle be paper: a line through a hollow head puts ink exactly there)
   let bestFit: Fit | null = null;
   for (const sh of SLITS) {
     let st = 0;
@@ -279,7 +279,7 @@ if (MASK) {
   };
   const testSlit = (x: number, y: number) => {
     let best: Fit | null = null;
-    if (rawAt(x, y)) return best;
+    // (no rule that the middle be paper)
     for (const sh of SLITS) {
       let st = 0;
       for (const [dx, dy] of sh.strip) st += rawAt(x + dx, y + dy);

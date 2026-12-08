@@ -259,7 +259,7 @@ const t1 = performance.now();
 // Hollow heads: the slit template, at every paper pixel (or coarse to fine with COARSE).
 const SLITS = [0.9, 1, 1.1].map(slit);
 function testSlit(x: number, y: number, loose: number): Fit | null {
-  if (rawAt(x, y)) return null;
+  // (no rule that the middle be paper: a line through a hollow head puts ink exactly there)
   let best: Fit | null = null;
   for (const sh of SLITS) {
     const st = count(PRAW, sh.strip, x, y, NaN, (0.3 + loose) * sh.strip.n);
