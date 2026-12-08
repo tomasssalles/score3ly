@@ -227,6 +227,15 @@ function slit(k: number) {
   for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
     const u = dx * c + dy * s, v = -dx * s + dy * c;
     if ((u / a) ** 2 + (v / b) ** 2 > 0.95 ** 2) continue;
+    if (HOLE) {
+      // the measured hole: inside 0.9 of it is the slit, outside 1.1 of it the body, the edge between them ignored
+      const ch = Math.cos(HOLE.th), sh = Math.sin(HOLE.th);
+      const uh = dx * ch + dy * sh, vh = -dx * sh + dy * ch;
+      const rh = Math.sqrt((uh / (HOLE.a * k)) ** 2 + (vh / (HOLE.b * k)) ** 2);
+      if (rh <= 0.9) { if (Math.abs(dy) > 0.15 * S) strip.push([dx, dy]); }
+      else if (rh >= 1.1) body.push([dx, dy]);
+      continue;
+    }
     if (Math.abs(v) <= 0.25 * b && Math.abs(u) <= 0.7 * a) {
       if (Math.abs(dy) <= 0.15 * S) continue;
       strip.push([dx, dy]);
@@ -257,6 +266,40 @@ for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
 const t1 = performance.now();
 
 // Hollow heads: the slit template, at every paper pixel (or coarse to fine with COARSE).
+// With HOLE_MEASURED: the slit is an inner ellipse measured from the page's clean hollow heads, rather than a
+// rectangle. The clean hollow heads are those the filled template found whose hole was filled in step 1: inside the
+// fitted ellipse, pixels that are paper on the image but ink after the hole filling, at least 0.03 staff spaces
+// squared of them. Each hole's second moments give an ellipse (semi-axes and tilt); the median over the holes,
+// its semi-axes as shares of the head's, is the slit (scaled with the template's three sizes). Fewer than 3 holes:
+// the rectangle.
+let HOLE: { a: number; b: number; th: number } | null = null;
+if (process.env.HOLE_MEASURED) {
+  const holes: { a: number; b: number; th: number; ox: number; oy: number }[] = [];
+  const seenHoles: [number, number][] = [];
+  for (const f of fits) {
+    const pts: [number, number][] = [];
+    for (const [dx, dy] of band(f.k, 0, 0.95)) {
+      const X = f.mx + dx, Y = f.my + dy;
+      if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+      if (!raw[Y * W + X] && ink[Y * W + X]) pts.push([X, Y]);
+    }
+    if (pts.length < 0.03 * S * S) continue;
+    let mx = 0, my = 0;
+    for (const [x, y] of pts) { mx += x; my += y; }
+    mx /= pts.length; my /= pts.length;
+    if (seenHoles.some(([x, y]) => Math.hypot(x - mx, y - my) < 2)) continue; // the same head fitted at several positions
+    seenHoles.push([mx, my]);
+    let sxx = 0, syy = 0, sxy = 0;
+    for (const [x, y] of pts) { sxx += (x - mx) ** 2; syy += (y - my) ** 2; sxy += (x - mx) * (y - my); }
+    sxx /= pts.length; syy /= pts.length; sxy /= pts.length;
+    const tr = sxx + syy, det = sxx * syy - sxy * sxy, disc = Math.sqrt(Math.max(0, tr * tr / 4 - det));
+    holes.push({ a: (2 * Math.sqrt(tr / 2 + disc)) / (T.a * f.k), b: (2 * Math.sqrt(Math.max(0, tr / 2 - disc))) / (T.b * f.k), th: 0.5 * Math.atan2(2 * sxy, sxx - syy), ox: mx - f.x, oy: my - f.y });
+  }
+  if (holes.length >= 3) {
+    HOLE = { a: median(holes.map((h) => h.a)) * T.a, b: median(holes.map((h) => h.b)) * T.b, th: median(holes.map((h) => h.th)) };
+    console.error(`slit from ${holes.length} holes: semi-axes ${(HOLE.a / T.a).toFixed(2)} and ${(HOLE.b / T.b).toFixed(2)} of the head's, tilt ${((-HOLE.th * 180) / Math.PI).toFixed(1)}° (the head's ${((-T.th * 180) / Math.PI).toFixed(1)}°); the holes' centres off the heads' by a median of ${median(holes.map((h) => Math.hypot(h.ox, h.oy))).toFixed(1)} px`);
+  } else console.error(`only ${holes.length} holes measured: the rectangular slit`);
+}
 const SLITS = [0.9, 1, 1.1].map(slit);
 function testSlit(x: number, y: number, loose: number): Fit | null {
   // (no rule that the middle be paper: a line through a hollow head puts ink exactly there)
@@ -347,3 +390,11 @@ for (const f of fits) {
 }
 writeFileSync(outPath, kept.map((f) => `${f.kind} ${f.x.toFixed(1)} ${f.y.toFixed(1)}`).join("\n") + "\n");
 console.error(`${kept.length} heads; filled ${((t1 - t0) / 1000).toFixed(2)} s, slit ${((t2 - t1) / 1000).toFixed(2)} s (${tests} positions)`);
+
+if (process.argv[7]) {
+  // the slit template at size 1, 8 times enlarged: body cyan, slit light blue, outer ring orange
+  const sh = SLITS[1], Z = 8, R = Math.ceil(T.a * 1.7), Wd = (2 * R + 1) * Z, img = Buffer.alloc(Wd * Wd * 3, 255);
+  const put = (z: Zone, c: [number, number, number]) => { for (let i = 0; i < z.dy.length; i++) for (let dx = z.x0[i]; dx <= z.x1[i]; dx++) for (let j = 0; j < Z; j++) for (let q = 0; q < Z; q++) { const o = 3 * (((z.dy[i] + R) * Z + j) * Wd + (dx + R) * Z + q); img[o] = c[0]; img[o + 1] = c[1]; img[o + 2] = c[2]; } };
+  put(sh.body, [0, 170, 230]); put(sh.strip, [170, 220, 250]); put(sh.ring, [255, 140, 0]);
+  writeFileSync(process.argv[7], Buffer.concat([Buffer.from(`P6\n${Wd} ${Wd}\n255\n`), img]));
+}
