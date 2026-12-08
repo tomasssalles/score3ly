@@ -273,6 +273,53 @@ function testSlit(x: number, y: number, loose: number): Fit | null {
   }
   return best;
 }
+// With FILTER: positions that can't pass are skipped, by a test derived from the slit template's own limits.
+// - Its body must be at least 0.8 ink: if the nearest ink is farther than d, every body pixel within d of the centre
+//   is paper, so the body holds at most the pixels farther than d; d_ink is the smallest d for which those are fewer
+//   than 0.8 of the body.
+// - Its slit (outside the band) must be at least 0.7 paper: the same with the nearest paper and the slit's pixels.
+//   (Outside the image is paper, so near the edges this half isn't applied.)
+// The larger bound of the three sizes. Both nearest distances come from distance transforms of the ink and of the
+// paper, computed once.
+function bound(offsets: Zone, share: number): number {
+  const ds: number[] = [];
+  for (let i = 0; i < offsets.dy.length; i++) for (let dx = offsets.x0[i]; dx <= offsets.x1[i]; dx++) ds.push(Math.hypot(dx, offsets.dy[i]));
+  ds.sort((a, b) => a - b);
+  // the smallest d with fewer than share * n pixels farther than d
+  const need = share * ds.length;
+  for (let i = 0; i < ds.length; i++) if (ds.length - (i + 1) < need) return ds[i];
+  return ds[ds.length - 1];
+}
+function nearest(sites: (i: number) => boolean): Float64Array {
+  const d = new Float64Array(W * H);
+  for (let i = 0; i < W * H; i++) d[i] = sites(i) ? 0 : 1e12;
+  for (let x = 0; x < W; x++) {
+    const col = new Float64Array(H);
+    for (let y = 0; y < H; y++) col[y] = d[y * W + x];
+    const e = edt1d(col, H);
+    for (let y = 0; y < H; y++) d[y * W + x] = e[y];
+  }
+  for (let y = 0; y < H; y++) {
+    const e = edt1d(d.slice(y * W, (y + 1) * W), W);
+    for (let x = 0; x < W; x++) d[y * W + x] = Math.sqrt(e[x]);
+  }
+  return d;
+}
+const FILTER = !!process.env.FILTER;
+const tf0 = performance.now();
+const toInk = FILTER ? nearest((i) => raw[i] === 1) : new Float64Array(0);
+const toPaper = FILTER ? nearest((i) => raw[i] === 0) : new Float64Array(0);
+const dInk = Math.max(...SLITS.map((sh) => bound(sh.body, 0.8)));
+const dPaper = Math.max(...SLITS.map((sh) => bound(sh.strip, 0.7)));
+const tf1 = performance.now();
+if (FILTER) console.error(`filter: ink within ${dInk.toFixed(1)} px, paper within ${dPaper.toFixed(1)} px; maps ${((tf1 - tf0) / 1000).toFixed(2)} s`);
+const possible = (x: number, y: number) => {
+  if (!FILTER) return true;
+  if (toInk[y * W + x] > dInk) return false;
+  const edge = Math.min(x, y, W - 1 - x, H - 1 - y);
+  if (edge > dPaper && toPaper[y * W + x] > dPaper) return false;
+  return true;
+};
 let tests = 0;
 if (process.env.COARSE) {
   const LOOSE = 0.1, done = new Uint8Array(W * H);
@@ -287,7 +334,7 @@ if (process.env.COARSE) {
     }
   }
 } else {
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { tests++; const f = testSlit(x, y, 0); if (f) fits.push(f); }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!possible(x, y)) continue; tests++; const f = testSlit(x, y, 0); if (f) fits.push(f); }
 }
 const t2 = performance.now();
 
