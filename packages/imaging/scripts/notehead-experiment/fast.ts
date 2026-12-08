@@ -444,9 +444,12 @@ writeFileSync(outPath, kept.map((f) => `${f.kind} ${f.x.toFixed(1)} ${f.y.toFixe
 console.error(`${kept.length} heads; filled ${((t1 - t0) / 1000).toFixed(2)} s, slit ${((t2 - t1) / 1000).toFixed(2)} s (${tests} positions)`);
 
 if (process.argv[7]) {
-  // the slit template at size 1, 8 times enlarged: body cyan, slit light blue, outer ring orange
-  const sh = SLITS[1], Z = 8, R = Math.ceil(T.a * 1.7), Wd = (2 * R + 1) * Z, img = Buffer.alloc(Wd * Wd * 3, 255);
-  const put = (z: Zone, c: [number, number, number]) => { for (let i = 0; i < z.dy.length; i++) for (let dx = z.x0[i]; dx <= z.x1[i]; dx++) for (let j = 0; j < Z; j++) for (let q = 0; q < Z; q++) { const o = 3 * (((z.dy[i] + R) * Z + j) * Wd + (dx + R) * Z + q); img[o] = c[0]; img[o + 1] = c[1]; img[o + 2] = c[2]; } };
-  put(sh.body, [0, 170, 230]); put(sh.strip, [170, 220, 250]); put(sh.ring, [255, 140, 0]);
-  writeFileSync(process.argv[7], Buffer.concat([Buffer.from(`P6\n${Wd} ${Wd}\n255\n`), img]));
+  // the templates at size 1, 8 times enlarged, side by side: the filled template (inside magenta, outer ring orange)
+  // and the slit template (body cyan, slit light blue, outer ring orange)
+  const Z = 8, R = Math.ceil(T.a * 1.7), C = (2 * R + 1) * Z, Wd = 2 * C + 4 * Z, img = Buffer.alloc(Wd * C * 3, 255);
+  const put = (ox: number, z: Zone, c: [number, number, number]) => { for (let i = 0; i < z.dy.length; i++) for (let dx = z.x0[i]; dx <= z.x1[i]; dx++) for (let j = 0; j < Z; j++) for (let q = 0; q < Z; q++) { const o = 3 * (((z.dy[i] + R) * Z + j) * Wd + ox + (dx + R) * Z + q); img[o] = c[0]; img[o + 1] = c[1]; img[o + 2] = c[2]; } };
+  put(0, shapes[1].inside, [230, 0, 200]); put(0, shapes[1].ring, [255, 140, 0]);
+  const sh = SLITS[1], ox = C + 4 * Z;
+  put(ox, sh.body, [0, 170, 230]); put(ox, sh.strip, [170, 220, 250]); put(ox, sh.ring, [255, 140, 0]);
+  writeFileSync(process.argv[7], Buffer.concat([Buffer.from(`P6\n${Wd} ${C}\n255\n`), img]));
 }
