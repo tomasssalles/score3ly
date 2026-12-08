@@ -157,8 +157,12 @@ for (const c of cores) {
   ells.push({ a: 2 * Math.sqrt(l1), b: 2 * Math.sqrt(Math.max(l2, 0)), th: 0.5 * Math.atan2(2 * sxy, sxx - syy) });
 }
 const median = (xs: number[]) => { const s = [...xs].sort((p, q) => p - q); return s[Math.floor(s.length / 2)]; };
-const T: Ell = { a: median(ells.map((e) => e.a)), b: median(ells.map((e) => e.b)), th: median(ells.map((e) => e.th)) };
-console.error(`template from ${ells.length} seeds: ${(2 * T.a / S).toFixed(2)} × ${(2 * T.b / S).toFixed(2)} staff spaces, tilt ${((-T.th * 180) / Math.PI).toFixed(1)}° (up to the right)`);
+// TEMPLATE_IN=<file>: the notehead (and the slit) measured elsewhere, e.g. on all systems of the page (written there
+// with TEMPLATE_OUT), in staff spaces; else measured here.
+const TIN = process.env.TEMPLATE_IN ? JSON.parse(readFileSync(process.env.TEMPLATE_IN, "utf8")) : null;
+const T: Ell = TIN ? { a: TIN.a * S, b: TIN.b * S, th: TIN.th } : { a: median(ells.map((e) => e.a)), b: median(ells.map((e) => e.b)), th: median(ells.map((e) => e.th)) };
+if (TIN) console.error(`template from ${process.env.TEMPLATE_IN}: ${(2 * T.a / S).toFixed(2)} × ${(2 * T.b / S).toFixed(2)} staff spaces, tilt ${((-T.th * 180) / Math.PI).toFixed(1)}°`);
+else console.error(`template from ${ells.length} seeds: ${(2 * T.a / S).toFixed(2)} × ${(2 * T.b / S).toFixed(2)} staff spaces, tilt ${((-T.th * 180) / Math.PI).toFixed(1)}° (up to the right)`);
 
 
 const RING_MAX = 0.25;
@@ -279,7 +283,9 @@ const t1 = performance.now();
 // its semi-axes as shares of the head's, is the slit (scaled with the template's three sizes). Fewer than 3 holes:
 // the rectangle.
 let HOLE: { a: number; b: number; th: number } | null = null;
-if (process.env.HOLE_MEASURED) {
+if (TIN) {
+  HOLE = TIN.hole ? { a: TIN.hole.a * S, b: TIN.hole.b * S, th: TIN.hole.th } : null;
+} else if (process.env.HOLE_MEASURED) {
   const holes: { a: number; b: number; th: number; ox: number; oy: number }[] = [];
   const seenHoles: [number, number][] = [];
   for (const f of fits) {
@@ -305,6 +311,10 @@ if (process.env.HOLE_MEASURED) {
     HOLE = { a: median(holes.map((h) => h.a)) * T.a, b: median(holes.map((h) => h.b)) * T.b, th: median(holes.map((h) => h.th)) };
     console.error(`slit from ${holes.length} holes: semi-axes ${(HOLE.a / T.a).toFixed(2)} and ${(HOLE.b / T.b).toFixed(2)} of the head's, tilt ${((-HOLE.th * 180) / Math.PI).toFixed(1)}° (the head's ${((-T.th * 180) / Math.PI).toFixed(1)}°); the holes' centres off the heads' by a median of ${median(holes.map((h) => Math.hypot(h.ox, h.oy))).toFixed(1)} px`);
   } else console.error(`only ${holes.length} holes measured: the rectangular slit`);
+}
+if (process.env.TEMPLATE_OUT) {
+  writeFileSync(process.env.TEMPLATE_OUT, JSON.stringify({ a: T.a / S, b: T.b / S, th: T.th, hole: HOLE && { a: HOLE.a / S, b: HOLE.b / S, th: HOLE.th } }) + "\n");
+  process.exit(0);
 }
 const SLITS = [0.9, 1, 1.1].map(slit);
 function testSlit(x: number, y: number, loose: number): Fit | null {
