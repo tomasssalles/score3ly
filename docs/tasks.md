@@ -125,6 +125,8 @@ The tasks below, in the file's order.
 - [Compare reading a straightened system with a slanted one](#compare-reading-a-straightened-system-with-a-slanted-one)
 - [Compare the symbolic format with plain LilyPond](#compare-the-symbolic-format-with-plain-lilypond)
 - [Pitch guides](#pitch-guides)
+- [Notehead detection on Kinderscenen](#notehead-detection-on-kinderscenen)
+- [Notehead detection on Für Elise](#notehead-detection-on-für-elise)
 - [Sort the statistics' project lists by name](#sort-the-statistics-project-lists-by-name)
 - [Search the statistics' project lists](#search-the-statistics-project-lists)
 - [Keep a run going while another page of the app is open](#keep-a-run-going-while-another-page-of-the-app-is-open)
@@ -866,6 +868,16 @@ If extraction turns out painfully slow: faint labelled lines for the staff lines
 - **The overlay's colour** (decided 2026-12-06, the project owner, if the guides are an overlay): a config parameter of each stage that draws them, like `layout`'s "Overlay color", with the same presets. When the stages after `layout` are planned, it defaults to `layout`'s colour, but it stays a parameter of its own: `layout`'s choice may have been a poor one that the user fixed by hand in `fix_layout` rather than pay for `layout` again.
   - **The ruler and the tint together:** they don't exclude each other, and each covers the other's weak spot.
 - **The experiment then compares four versions of the same crops** (none, the tint, the ruler, both), on systems where the model misread pitches, notes with ledger lines in particular. It counts the readings that become wrong as well as those that become right, in case the guides confuse the model where it was right before.
+
+### Notehead detection on Kinderscenen
+`#experiment`
+
+Look at the notehead detection (the task "Pitch guides": two templates measured on the whole page, turned per staff, passes with the heads found masked; `packages/imaging/scripts/notehead-experiment/`) on Kinderscenen (first edition, `testset/schumann_kinderscenen_first_edition.orig.pdf`) as closely as was done on Consolations: understand where the remaining mistakes come from and how the method could be improved. Known so far (p. 3, system 2; a low-resolution scan, 9.5 px per staff space): pass 2's heads were all false, on beams; the half note of measure 3 is missed; the page has only one clean hollow head, so the slit stays a rectangle.
+
+### Notehead detection on Für Elise
+`#experiment`
+
+The same for Für Elise (Leipzig edition, `testset/beethoven_fuer_elise_leipzig.orig.pdf`). Known so far (p. 2, system 3; a scan at 37.8 px per staff space): one sixteenth rest still matches the filled template; two high notes with ledger lines are missed (the E in measure 3, the E above the bass staff in measure 2); the slit is measured from false holes (rests, sharps, flags), too round and off centre; at half size one head is lost (the first eighth of measure 4).
 
 ### Sort the statistics' project lists by name
 `#optional`
