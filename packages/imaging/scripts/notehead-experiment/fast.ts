@@ -52,6 +52,9 @@ if (process.env.CLOSE) {
   }
   enc = clo;
 }
+// The filled regions, labelled (for the hole measurement with HOLEV): REGION[p] is the region's index, or -1.
+const REGION = new Int32Array(W * H).fill(-1);
+const REGIONS: number[][] = [];
 {
   const seen = new Uint8Array(W * H);
   for (let start = 0; start < W * H; start++) {
@@ -69,7 +72,7 @@ if (process.env.CLOSE) {
         if (!enc[q] && !seen[q]) { seen[q] = 1; region.push(q); }
       }
     }
-    if (!border && region.length < 0.6 * S * S) for (const p of region) ink[p] = 1;
+    if (!border && region.length < 0.6 * S * S) { for (const p of region) { ink[p] = 1; REGION[p] = REGIONS.length; } REGIONS.push(region); }
   }
 }
 
@@ -507,8 +510,11 @@ const t1 = performance.now();
 // its semi-axes as shares of the head's, is the slit (scaled with the template's three sizes). Fewer than 3 holes:
 // the default below.
 let HOLE: { a: number; b: number; th: number } | null = null;
+const HOLEV = Number(process.env.HOLEV ?? 0);
 if (TIN) {
   HOLE = TIN.hole ? { a: TIN.hole.a * S, b: TIN.hole.b * S, th: TIN.hole.th } : null;
+} else if (process.env.HOLE_MEASURED && HOLEV > 0) {
+  HOLE = measureHoles();
 } else if (process.env.HOLE_MEASURED) {
   const holes: { a: number; b: number; th: number; ox: number; oy: number }[] = [];
   const seenHoles: [number, number][] = [];
@@ -536,6 +542,121 @@ if (TIN) {
     HOLE = { a: median(holes.map((h) => h.a)) * T.a, b: median(holes.map((h) => h.b)) * T.b, th: median(holes.map((h) => h.th)) };
     console.error(`slit from ${holes.length} holes: semi-axes ${(HOLE.a / T.a).toFixed(2)} and ${(HOLE.b / T.b).toFixed(2)} of the head's, tilt ${((-HOLE.th * 180) / Math.PI).toFixed(1)}° to its staff (the head's ${((-T.th * 180) / Math.PI).toFixed(1)}°); the holes' centres off the heads' by a median of ${median(holes.map((h) => Math.hypot(h.ox, h.oy))).toFixed(1)} px`);
   } else console.error(`only ${holes.length} holes measured`);
+}
+// HOLEV=n (2026-12-09): the hole measurement improved step by step, each level adding to the ones before.
+// 1. Each filled region is measured whole (its own pixels, not those inside the fit), and once, with the fit whose
+//    centre is nearest to it.
+// 2. The hole must belong to the fit: all of it inside 0.85 of the fitted ellipse, its centre within 0.3 of the
+//    ellipse's radius from the fit's centre (a chord's pocket between two touching heads sits at the edge).
+// 3. Its area at least 10% of the fitted ellipse's.
+// 4. Fewer than 3 holes: the hollow heads are found with the default slit, and the paper inside each (connected to
+//    the paper nearest its centre, within 0.85 of its ellipse) is measured, with the rules of 2 and 3.
+// 5. The holes must agree: when the spread of either semi-axis (interquartile range over median) is over 0.3, the
+//    default slit is used instead.
+function measureHoles(): { a: number; b: number; th: number } | null {
+  type H = { a: number; b: number; th: number; off: number; area: number; x: number; y: number };
+  const rEll = (dx: number, dy: number, k: number, st: number) => {
+    const c = Math.cos(T.th + ANG[st]), s = Math.sin(T.th + ANG[st]);
+    const u = dx * c + dy * s, v = -dx * s + dy * c;
+    return Math.sqrt((u / (T.a * k)) ** 2 + (v / (T.b * k)) ** 2);
+  };
+  const shape = (pts: number[], f: Fit): H => {
+    let mx = 0, my = 0;
+    for (const p of pts) { mx += p % W; my += (p - (p % W)) / W; }
+    mx /= pts.length; my /= pts.length;
+    let sxx = 0, syy = 0, sxy = 0;
+    for (const p of pts) { const x = p % W, y = (p - x) / W; sxx += (x - mx) ** 2; syy += (y - my) ** 2; sxy += (x - mx) * (y - my); }
+    sxx /= pts.length; syy /= pts.length; sxy /= pts.length;
+    const tr = sxx + syy, det = sxx * syy - sxy * sxy, disc = Math.sqrt(Math.max(0, tr * tr / 4 - det));
+    return { a: (2 * Math.sqrt(tr / 2 + disc)) / (T.a * f.k), b: (2 * Math.sqrt(Math.max(0, tr / 2 - disc))) / (T.b * f.k), th: 0.5 * Math.atan2(2 * sxy, sxx - syy) - ANG[f.st ?? 0], off: rEll(mx - f.mx, my - f.my, f.k, f.st ?? 0), area: pts.length / (Math.PI * T.a * T.b * f.k * f.k), x: mx, y: my };
+  };
+  const belongs = (pts: number[], f: Fit, h: H) => {
+    if (HOLEV >= 2) {
+      if (h.off > 0.3) return `off centre (${h.off.toFixed(2)})`;
+      for (const p of pts) { const x = p % W, y = (p - x) / W; if (rEll(x - f.mx, y - f.my, f.k, f.st ?? 0) > 0.85) return "reaches past 0.85"; }
+    }
+    if (HOLEV >= 3 && h.area < 0.1) return `small (${(h.area * 100).toFixed(0)}% of the head)`;
+    return "";
+  };
+  const list = process.env.HOLES_LIST;
+  // 1.-3.: the filled regions inside filled fits
+  const best = new Map<number, { f: Fit; d: number }>();
+  for (const f of fits) {
+    const ids = new Set<number>();
+    for (const [dx, dy] of band(f.k, 0, 0.95, f.st ?? 0)) {
+      const X = f.mx + dx, Y = f.my + dy;
+      if (X >= 0 && Y >= 0 && X < W && Y < H && REGION[Y * W + X] >= 0) ids.add(REGION[Y * W + X]);
+    }
+    for (const id of ids) {
+      const reg = REGIONS[id];
+      let mx = 0, my = 0;
+      for (const p of reg) { mx += p % W; my += (p - (p % W)) / W; }
+      const d = Math.hypot(mx / reg.length - f.mx, my / reg.length - f.my);
+      const b = best.get(id);
+      if (!b || d < b.d) best.set(id, { f, d });
+    }
+  }
+  const holes: H[] = [];
+  let rejected = 0;
+  for (const [id, { f }] of best) {
+    const reg = REGIONS[id], h = shape(reg, f), why = belongs(reg, f, h);
+    if (list) console.error(`hole at (${h.x.toFixed(0)}, ${h.y.toFixed(0)}), ${reg.length} px, ${(h.area * 100).toFixed(0)}% of the head, off ${h.off.toFixed(2)}: ${why || "kept"}`);
+    if (why) { rejected++; continue; }
+    holes.push(h);
+  }
+  console.error(`holes: ${holes.length} kept, ${rejected} rejected`);
+  // 4.: from hollow heads found with the default slit
+  if (HOLEV >= 4 && holes.length < 3) {
+    HOLE = { a: 0.8 * T.a, b: 0.3 * T.b, th: T.th };
+    const slits = STAVES.map((_, st) => [0.9, 1, 1.1].map((k) => slit(k, st)));
+    const cands: Fit[] = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (raw[y * W + x]) continue;
+      const stf = nearestStaff(x, y);
+      let bf: Fit | null = null;
+      for (const sh of slits[stf]) {
+        const st = count(PRAW, sh.strip, x, y, NaN, 0.3 * sh.strip.n); if (st < 0 || st / sh.strip.n > 0.3) continue;
+        const bo = count(PRAW, sh.body, x, y, 0.8 * sh.body.n, NaN); if (bo < 0 || bo / sh.body.n < 0.8) continue;
+        const o = count(PFAT, sh.ring, x, y, NaN, RING_MAX * sh.ring.n); if (o < 0 || o / sh.ring.n > RING_MAX) continue;
+        const score = bo / sh.body.n - st / sh.strip.n - o / sh.ring.n;
+        if (!bf || score > bf.score) bf = { kind: "hollow", x, y, score, k: sh.k, mx: x, my: y, st: stf };
+      }
+      if (bf) cands.push(bf);
+    }
+    cands.sort((p, q) => q.score - p.score);
+    const heads: Fit[] = [];
+    for (const f of cands) if (!heads.some((g) => Math.hypot(g.x - f.x, g.y - f.y) < Math.max(T.a, T.b) * 0.9)) heads.push(f);
+    for (const f of heads) {
+      // the paper nearest the centre, then the paper connected to it within 0.85 of the ellipse
+      let seed = -1, sd = Infinity;
+      for (const [dx, dy] of band(f.k, 0, 0.3, f.st ?? 0)) { const X = f.mx + dx, Y = f.my + dy; if (!raw[Y * W + X] && Math.hypot(dx, dy) < sd) { sd = Math.hypot(dx, dy); seed = Y * W + X; } }
+      if (seed < 0) continue;
+      const pts = [seed], seen = new Set([seed]);
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i], x = p % W, y = (p - x) / W;
+        for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const X = x + ex, Y = y + ey, q = Y * W + X;
+          if (X < 0 || Y < 0 || X >= W || Y >= H || seen.has(q) || raw[q] || rEll(X - f.mx, Y - f.my, f.k, f.st ?? 0) > 0.85) continue;
+          seen.add(q); pts.push(q);
+        }
+      }
+      const h = shape(pts, f);
+      // (the flood stops at 0.85, so only the centre and the size are checked here)
+      const why = h.off > 0.3 ? `off centre (${h.off.toFixed(2)})` : h.area < 0.1 ? `small (${(h.area * 100).toFixed(0)}%)` : "";
+      if (list) console.error(`hollow head at (${f.x}, ${f.y}): paper ${pts.length} px, ${(h.area * 100).toFixed(0)}% of the head, off ${h.off.toFixed(2)}: ${why || "kept"}`);
+      if (!why) holes.push(h);
+    }
+    console.error(`holes from ${heads.length} hollow heads found with the default slit: ${holes.length} kept`);
+    HOLE = null;
+  }
+  if (holes.length < 3) { console.error(`only ${holes.length} holes`); return null; }
+  const q = (xs: number[], t: number) => { const s2 = [...xs].sort((p, r) => p - r); return s2[Math.floor(t * (s2.length - 1))]; };
+  const spread = (xs: number[]) => (q(xs, 0.75) - q(xs, 0.25)) / median(xs);
+  const sa = spread(holes.map((h) => h.a)), sb = spread(holes.map((h) => h.b));
+  const out = { a: median(holes.map((h) => h.a)) * T.a, b: median(holes.map((h) => h.b)) * T.b, th: median(holes.map((h) => h.th)) };
+  console.error(`slit from ${holes.length} holes: semi-axes ${(out.a / T.a).toFixed(2)} and ${(out.b / T.b).toFixed(2)} of the head's, tilt ${((-out.th * 180) / Math.PI).toFixed(1)}° to its staff (the head's ${((-T.th * 180) / Math.PI).toFixed(1)}°); spread ${sa.toFixed(2)} and ${sb.toFixed(2)}; centres off by a median of ${median(holes.map((h) => h.off)).toFixed(2)} of the radius`);
+  if (HOLEV >= 5 && (sa > 0.3 || sb > 0.3)) { console.error(`the holes disagree: the default slit instead`); return null; }
+  return out;
 }
 // Without enough holes, the slit falls back to default proportions of the head (not the rectangle): semi-axes 0.8 and
 // 0.3 of the head's, the head's tilt. HOLE_FORCE="a,b,tilt" sets it by hand (shares of the head's semi-axes, tilt in
