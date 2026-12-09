@@ -181,6 +181,15 @@ if (process.env.LEDGERS) {
                       for (const q of byLen) { sxy += (q.c - mx) * ((q.r[0] + q.r[1]) / 2 - my); sxx += (q.c - mx) ** 2; }
                       const m = sxx ? sxy / sxx : 0, tol = Math.max(1, 0.05 * S);
                       good = byLen.filter((q) => Math.abs((q.r[0] + q.r[1]) / 2 - (my + m * (q.c - mx))) <= tol);
+                      // ...and parallel to its staff: over the clean columns' span, the fit drifts from the staff's
+                      // lines by at most 1.5 px (the lines' own course, as followed)
+                      if (good.length) {
+                        const c0 = good[0].c, c1 = good[good.length - 1].c;
+                        const mStaff = c1 > c0 ? (edge[c1] - edge[c0]) / (c1 - c0) : 0;
+                        const drift = Math.abs(m - mStaff) * (c1 - c0);
+                        if (process.env.LEDGER_DBG) console.error(`ledger ${c0}..${c1} at row ${rowAt(c0)}: ${good.length} clean columns, drift ${drift.toFixed(2)} px`);
+                        if (drift > Number(process.env.LEDGER_DRIFT ?? 1.5)) good = [];
+                      }
                     }
                     if (good.length < 0.8 * cl.length || good.length < 0.5 * S) good = [];
                   }
