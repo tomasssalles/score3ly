@@ -696,6 +696,7 @@ if (process.env.EDGE2) {
     const st = f.st ?? 0, a = T.a * f.k, b = T.b * f.k, c = Math.cos(T.th + ANG[st]), sn = Math.sin(T.th + ANG[st]);
     const cx = f.mx, cy = f.my;
     let agree = 0, counted = 0;
+    const rs: string[] = [];
     for (let j = 0; j < 16; j++) {
       const ph = (j * Math.PI) / 8, ux = a * Math.cos(ph), vy = b * Math.sin(ph);
       const dx = ux * c - vy * sn, dy = ux * sn + vy * c;
@@ -708,6 +709,7 @@ if (process.env.EDGE2) {
       const r = q / 20;
       const dbg = process.env.EDGEDBG && Math.hypot(f.x - Number(process.env.EDGEDBG.split(',')[0]), f.y - Number(process.env.EDGEDBG.split(',')[1])) < 4;
       if (dbg) { const [X, Y] = pt(1.3); console.error(`  dir ${j}: ink ends at ${r.toFixed(2)}; at 1.3: owner ${X >= 0 && Y >= 0 && X < W && Y < H ? owner[Y * W + X] : '-'} (self ${i}), line ${onLine(X, Y)}, stem ${X >= 0 && Y >= 0 && X < W && Y < H ? thinVertical(X, Y) : '-'}`); }
+      rs.push(r.toFixed(2));
       if (r >= 0.8 && r <= 1.25) { agree++; counted++; continue; }
       if (r > 1.25) {
         // the ink goes on past the edge: ignore the direction if, anywhere along that ink (followed from 1.25 up to 2.5),
@@ -724,6 +726,7 @@ if (process.env.EDGE2) {
       counted++;
     }
     const ok = counted >= 6 && agree >= 0.75 * counted;
+    if (process.env.EDGEALL) console.error(`edgeall ${f.kind} ${f.x.toFixed(1)} ${f.y.toFixed(1)} ${agree} ${counted} ${rs.join(',')}`);
     if (!ok) removed.push(`${f.kind} (${f.x.toFixed(0)}, ${f.y.toFixed(0)}) ${agree}/${counted}`);
     return ok;
   });
