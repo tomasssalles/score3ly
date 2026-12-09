@@ -653,6 +653,78 @@ if (process.env.PASSES) {
     if (fresh.length) console.error(`pass ${pass}: ${fresh.length} more: ${fresh.map((f) => `${f.kind} (${f.x.toFixed(0)}, ${f.y.toFixed(0)})`).join(", ")}`);
   }
 }
+// EDGE2=1: the edge test after all passes, with every head found known. In each of the 16 directions the ink is
+// followed outwards; it agrees when it turns to paper between 0.8 and 1.25 of the ellipse's radius, fails when it
+// stops sooner, and where it runs on, the direction is ignored if what it runs into (the point at 1.3 of the radius)
+// is another head found, a staff line or ledger line's row (bits of lines stay on heads after removal), or a thin
+// vertical stroke (a stem: ink at most 0.3 staff spaces wide across and at least 1 staff space tall); else it fails.
+// A head is kept when at least 75% of the directions not ignored agree (and at least 6 are left).
+if (process.env.EDGE2) {
+  const owner = new Int32Array(W * H).fill(-1);
+  kept.forEach((f, i) => { for (const [dx, dy] of band(f.k * 1.1, 0, 1, f.st ?? 0)) { const X = f.mx + dx, Y = f.my + dy; if (X >= 0 && Y >= 0 && X < W && Y < H) owner[Y * W + X] = i; } });
+  const onLine = (x: number, y: number) => STAVES.some((st, i) => {
+    const sp = st.height / 4, mid = st.y + (x - st.x) * Math.tan(ANG[i]);
+    const k = Math.round((y - mid) / sp);
+    if (Math.abs(k) > 2 + 6) return false; // the five lines and up to six ledger lines beyond each side
+    if (Math.abs(k) % 1 !== 0) return false;
+    return Math.abs(y - (mid + k * sp)) <= Math.max(1.5, 0.12 * sp) && (Math.abs(k) <= 2 || true);
+  });
+  const thinVertical = (x: number, y: number) => {
+    if (!raw[y * W + x]) return false;
+    let a = x, b = x, c = y, d = y;
+    while (a > 0 && raw[y * W + a - 1]) a--;
+    while (b < W - 1 && raw[y * W + b + 1]) b++;
+    while (c > 0 && raw[(c - 1) * W + x]) c--;
+    while (d < H - 1 && raw[(d + 1) * W + x]) d++;
+    return b - a + 1 <= 0.3 * S && d - c + 1 >= S;
+  };
+  // within 1.5 of another head's ellipse: touching chord heads leave a bulge of ink just beyond the edge
+  const EDGE_NEAR = Number(process.env.EDGE_NEAR ?? 1.5);
+  const nearOther = (X: number, Y: number, i: number) => kept.some((g, j) => {
+    if (j === i || Math.abs(X - g.mx) > 3 * T.a * g.k || Math.abs(Y - g.my) > 3 * T.a * g.k) return false;
+    const c = Math.cos(T.th + ANG[g.st ?? 0]), s = Math.sin(T.th + ANG[g.st ?? 0]), dx = X - g.mx, dy = Y - g.my;
+    const u = dx * c + dy * s, v = -dx * s + dy * c;
+    return (u / (T.a * g.k)) ** 2 + (v / (T.b * g.k)) ** 2 <= EDGE_NEAR ** 2;
+  });
+  const before = kept.length, removed: string[] = [];
+  const keep = kept.filter((f, i) => {
+    const st = f.st ?? 0, a = T.a * f.k, b = T.b * f.k, c = Math.cos(T.th + ANG[st]), sn = Math.sin(T.th + ANG[st]);
+    const cx = f.mx, cy = f.my;
+    let agree = 0, counted = 0;
+    for (let j = 0; j < 16; j++) {
+      const ph = (j * Math.PI) / 8, ux = a * Math.cos(ph), vy = b * Math.sin(ph);
+      const dx = ux * c - vy * sn, dy = ux * sn + vy * c;
+      const pt = (r: number): [number, number] => [Math.round(cx + r * dx), Math.round(cy + r * dy)];
+      const at = (r: number) => { const [X, Y] = pt(r); return X >= 0 && Y >= 0 && X < W && Y < H && ink[Y * W + X] === 1; };
+      // in steps of 0.05, counted in whole steps (adding 0.05 drifts: 1.25 came out as 1.2500000000000002)
+      let q = f.kind === "hollow" ? 15 : 0;
+      while (q <= 20 && !at(q / 20)) q++;
+      while (q <= 32 && at(q / 20)) q++;
+      const r = q / 20;
+      const dbg = process.env.EDGEDBG && Math.hypot(f.x - Number(process.env.EDGEDBG.split(',')[0]), f.y - Number(process.env.EDGEDBG.split(',')[1])) < 4;
+      if (dbg) { const [X, Y] = pt(1.3); console.error(`  dir ${j}: ink ends at ${r.toFixed(2)}; at 1.3: owner ${X >= 0 && Y >= 0 && X < W && Y < H ? owner[Y * W + X] : '-'} (self ${i}), line ${onLine(X, Y)}, stem ${X >= 0 && Y >= 0 && X < W && Y < H ? thinVertical(X, Y) : '-'}`); }
+      if (r >= 0.8 && r <= 1.25) { agree++; counted++; continue; }
+      if (r > 1.25) {
+        // the ink goes on past the edge: ignore the direction if, anywhere along that ink (followed from 1.25 up to 2.5),
+        // it runs into another head, a staff or ledger line's row, or a thin vertical stroke
+        let excuse = false;
+        for (let q2 = 25; q2 <= 50 && !excuse; q2++) {
+          const [X, Y] = pt(q2 / 20);
+          if (X < 0 || Y < 0 || X >= W || Y >= H || ink[Y * W + X] !== 1) break;
+          excuse = (owner[Y * W + X] >= 0 && owner[Y * W + X] !== i) || nearOther(X, Y, i) || onLine(X, Y) || thinVertical(X, Y);
+          if (dbg && excuse) console.error(`    dir ${j} at ${(q2 / 20).toFixed(2)} (${X}, ${Y}): owner ${owner[Y * W + X]}, near ${nearOther(X, Y, i)}, line ${onLine(X, Y)}, stem ${thinVertical(X, Y)}`);
+        }
+        if (excuse) continue;
+      }
+      counted++;
+    }
+    const ok = counted >= 6 && agree >= 0.75 * counted;
+    if (!ok) removed.push(`${f.kind} (${f.x.toFixed(0)}, ${f.y.toFixed(0)}) ${agree}/${counted}`);
+    return ok;
+  });
+  kept.length = 0; kept.push(...keep);
+  console.error(`edge test: ${before - kept.length} removed${removed.length ? ": " + removed.join(", ") : ""}`);
+}
 const t4 = performance.now();
 if (process.env.PASSES) console.error(`passes ${((t4 - t3) / 1000).toFixed(2)} s`);
 writeFileSync(outPath, kept.map((f) => `${f.kind} ${f.x.toFixed(1)} ${f.y.toFixed(1)} ${f.pass}`).join("\n") + "\n");
