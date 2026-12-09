@@ -128,6 +128,7 @@ The tasks below, in the file's order.
 - [Notehead detection on Kinderscenen](#notehead-detection-on-kinderscenen)
 - [Notehead detection on Für Elise](#notehead-detection-on-für-elise)
 - [Fix the notehead templates by hand](#fix-the-notehead-templates-by-hand)
+- [Templates for what is mistaken for noteheads](#templates-for-what-is-mistaken-for-noteheads)
 - [Sort the statistics' project lists by name](#sort-the-statistics-project-lists-by-name)
 - [Search the statistics' project lists](#search-the-statistics-project-lists)
 - [Keep a run going while another page of the app is open](#keep-a-run-going-while-another-page-of-the-app-is-open)
@@ -914,6 +915,16 @@ The same for Für Elise (Leipzig edition, `testset/beethoven_fuer_elise_leipzig.
 `#optional` `#idea`
 
 The project owner (2026-12-09), for the notehead detection (the task "Pitch guides"): let people fix the templates when the measurement was poor. For each kind (filled, hollow), the user scrolls through the score to a note of that kind, a simplified template is laid over it (e.g. the outer ring and the horizontal band in the slit), and they zoom in until it sits on the notehead; then sliders for the angle, the eccentricity and the rest until the template fits the head exactly. That would also save scores whose templates were measured badly.
+
+### Templates for what is mistaken for noteheads
+`#optional` `#idea`
+
+The project owner (2026-12-09), for the notehead detection (the task "Pitch guides"): templates for the symbols that cause false positives (sharps, flats, naturals, rests, clefs), matched first and used to rule out heads found on them. The templates would come from a small collection drawn from several typesettings (e.g. Verovio with different fonts and settings), scaled by the staff space. For another release.
+
+- **The false positives that prompted it** (2026-12-09, at staff spaces of 16 to 28 px): a sixteenth rest's lower blob (Für Elise), a key signature's sharp whose crossing the print thickened into a blob (Consolations, at 28 px only), and the lower curl of a treble clef in a clef change (Für Elise, the first of its three heads). The edge test, during the matching or after it, doesn't remove them without removing real heads as well. Those that only worry little (the owner: the model has to tell them apart by context, as a person does): the ball of a treble clef's tail, and the bowls of "p" and "o" in dynamics and text.
+- **As a veto, not a search** (Claude's assessment): a window around each candidate head is matched against the symbols ("is this blob part of a sharp, a rest, a clef?"), a few dozen windows per system instead of every position, so it costs little next to the head matching; a search of every position with ten symbols in two or three fonts would cost 10 to 30 times the head matching, seconds per system.
+- **Risks:** fonts. Verovio's are modern, and old plates (worn, or 19th-century shapes) often won't match; a missed veto only leaves things as they are now. A wrong veto loses a real head, which is worse: a flat's bowl looks like a hollow head with a stem, and an accidental stands right against a chord. So a veto needs a clear match of the whole symbol, not only of the part over the head.
+- **Possibly better:** learn the symbols from the page itself, like the head template: start from the typeset shapes, keep only confident matches, measure the engraver's own shapes from them, and match again.
 
 ### Sort the statistics' project lists by name
 `#optional`
