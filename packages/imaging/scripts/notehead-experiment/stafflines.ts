@@ -209,8 +209,12 @@ if (process.env.LEDGERS) {
                         const m2 = sxx2 ? sxy2 / sxx2 : 0, c0 = all[0].c, c1 = all[n2 - 1].c;
                         const mStaff = c1 > c0 ? (edge[c1] - edge[c0]) / (c1 - c0) : 0;
                         const drift = Math.abs(m2 - mStaff) * (c1 - c0), lim = Number(process.env.LEDGER_DRIFT ?? 0.15 * S);
-                        const ok = R - L + 1 <= 4 * S && drift <= lim;
-                        if (process.env.LEDGER_DBG) console.error(`ledger ${L}..${R} (${((R - L + 1) / S).toFixed(1)} sp) at row ${rowAt(x)}: drift ${drift.toFixed(2)} px: ${ok ? "kept" : "rejected"}`);
+                        // ...and straight as a whole: every followed column's middle within max(1.5 px, 0.08 staff
+                        // spaces) of the straight-line fit (a tie or a slur's arc bends away from it)
+                        let dev = 0;
+                        for (const q of all) dev = Math.max(dev, Math.abs((q.r[0] + q.r[1]) / 2 - (my2 + m2 * (q.c - mx2))));
+                        const ok = R - L + 1 <= 4 * S && drift <= lim && dev <= Math.max(1.5, 0.08 * S);
+                        if (process.env.LEDGER_DBG) console.error(`ledger ${L}..${R} (${((R - L + 1) / S).toFixed(1)} sp) at row ${rowAt(x)}: drift ${drift.toFixed(2)} px, off the line ${dev.toFixed(2)} px: ${ok ? "kept" : "rejected"}`);
                         good = ok ? all : [];
                         if (ok) { stretchL = L; stretchR = R; }
                       }
