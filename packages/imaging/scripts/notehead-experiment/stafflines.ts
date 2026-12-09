@@ -113,9 +113,9 @@ for (const line of lines) for (let x = 0; x < W; x++) {
 // its top and bottom rows are taken relative to the followed row; every other column takes those of the nearest
 // such column, if one is within maxGap columns.
 const mask = new Uint8Array(W * H);
-function markBand(xs: number[], rowAt: (x: number) => number, clean: (r: [number, number]) => boolean, maxGap: number) {
+function markBand(xs: number[], rowAt: (x: number) => number, clean: (r: [number, number]) => boolean, maxGap: number, only?: Set<number>) {
   const top = new Map<number, number>(), bot = new Map<number, number>();
-  for (const x of xs) { const r = run(x, rowAt(x)); if (r && clean(r)) { top.set(x, r[0] - rowAt(x)); bot.set(x, r[1] - rowAt(x)); } }
+  for (const x of xs) { const r = run(x, rowAt(x)); if (r && clean(r) && (!only || only.has(x))) { top.set(x, r[0] - rowAt(x)); bot.set(x, r[1] - rowAt(x)); } }
   const cleanXs = [...top.keys()].sort((a, b) => a - b);
   if (!cleanXs.length) return;
   let j = 0;
@@ -141,6 +141,7 @@ function markBand(xs: number[], rowAt: (x: number) => number, clean: (r: [number
 //    staff space: a notehead or a stem; a ledger line always carries a note, a slur or hairpin seldom has a head on
 //    it). In them, the run of ink through the row is erased where it is no thicker than twice a staff line (ledger lines
 //    are often heavier than staff lines).
+const STRICT = !!process.env.STRICT_LEDGERS;
 if (process.env.LEDGERS) {
   for (let si = 0; si < staves.length; si++) {
     const top = lines[si * 5], bottom = lines[si * 5 + 4];
@@ -161,12 +162,34 @@ if (process.env.LEDGERS) {
               let crossed = false;
               for (let c = x; c <= x1 && !crossed; c++) { const rr = run(c, rowAt(c)); if (rr && rr[1] - rr[0] + 1 > 0.5 * S) crossed = true; }
               if (crossed) {
-                for (let c = x; c <= x1; c++) {
-                  const rr = run(c, rowAt(c));
-                  if (!rr || rr[1] - rr[0] + 1 > 2 * thickness) continue;
-                  for (let y = rr[0]; y <= rr[1]; y++) removed[y * W + c] = 1;
+                // STRICT_LEDGERS (2026-12-09): a ledger only where it looks like one. Its clean columns (runs no longer
+                // than twice a staff line) must agree: lengths within max(1.5 px, 20%) of their median, middles within
+                // max(1 px, 0.05 staff spaces) of their straight-line fit; at least 80% of the clean columns agree, and
+                // those that do add up to at least half a staff space. Only they are erased, and the rest of the
+                // stretch is completed from them (the mask's rows).
+                const cl: { c: number; r: [number, number] }[] = [];
+                for (let c = x; c <= x1; c++) { const rr = run(c, rowAt(c)); if (rr && rr[1] - rr[0] + 1 <= 2 * thickness) cl.push({ c, r: rr }); }
+                let good = cl;
+                if (STRICT) {
+                  good = [];
+                  if (cl.length) {
+                    const lens = cl.map((q) => q.r[1] - q.r[0] + 1).sort((a, b) => a - b), Lm = lens[Math.floor(lens.length / 2)];
+                    const byLen = cl.filter((q) => Math.abs(q.r[1] - q.r[0] + 1 - Lm) <= Math.max(1.5, 0.2 * Lm));
+                    if (byLen.length >= 2) {
+                      const n = byLen.length, mx = byLen.reduce((a, q) => a + q.c, 0) / n, my = byLen.reduce((a, q) => a + (q.r[0] + q.r[1]) / 2, 0) / n;
+                      let sxy = 0, sxx = 0;
+                      for (const q of byLen) { sxy += (q.c - mx) * ((q.r[0] + q.r[1]) / 2 - my); sxx += (q.c - mx) ** 2; }
+                      const m = sxx ? sxy / sxx : 0, tol = Math.max(1, 0.05 * S);
+                      good = byLen.filter((q) => Math.abs((q.r[0] + q.r[1]) / 2 - (my + m * (q.c - mx))) <= tol);
+                    }
+                    if (good.length < 0.8 * cl.length || good.length < 0.5 * S) good = [];
+                  }
                 }
-                markBand([...Array(x1 - x + 1).keys()].map((i) => x + i), rowAt, (r) => r[1] - r[0] + 1 <= 2 * thickness, x1 - x + 1);
+                for (const q of good) for (let y = q.r[0]; y <= q.r[1]; y++) removed[y * W + q.c] = 1;
+                if (good.length) {
+                  const ok = new Set(good.map((q) => q.c));
+                  markBand([...Array(x1 - x + 1).keys()].map((i) => x + i), rowAt, (r) => true, x1 - x + 1, ok);
+                }
               }
             }
             x = x1 + 1;
