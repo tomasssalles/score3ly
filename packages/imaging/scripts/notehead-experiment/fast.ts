@@ -247,10 +247,13 @@ if (STROKES) {
     }
   }
   // beams
-  type Run = { y0: number; y1: number };
-  type Chain = { x0: number; runs: Run[]; c: number; len: number };
+  // BEAMS2=1 (2026-12-09): no thickness limit (runs of any length, no median limit), and a chain survives up to
+  // max(2, 0.25 staff spaces) columns without a fitting run (where a stem joins, a column's run is longer)
+  const BEAMS2 = !!process.env.BEAMS2, GAP = BEAMS2 ? Math.max(2, Math.round(0.25 * S)) : 0;
+  type Run = { y0: number; y1: number; x: number };
+  type Chain = { x0: number; runs: Run[]; c: number; len: number; last: number };
   const open: Chain[] = [], done: Chain[] = [];
-  const minL = 0.2 * S, maxL = 2 * T.b, dc = Math.max(2, 0.1 * S), dl = Math.max(2, 0.15 * S);
+  const minL = 0.2 * S, maxL = BEAMS2 ? Infinity : 2 * T.b, dc = Math.max(2, 0.1 * S), dl = Math.max(2, 0.15 * S);
   for (let x = 0; x <= W; x++) {
     const runs: Run[] = [];
     if (x < W) {
@@ -260,7 +263,7 @@ if (STROKES) {
         let y1 = y;
         while (y1 + 1 < H && raw[(y1 + 1) * W + x]) y1++;
         const L = y1 - y + 1;
-        if (L >= minL && L <= maxL) runs.push({ y0: y, y1 });
+        if (L >= minL && L <= maxL) runs.push({ y0: y, y1, x });
         y = y1 + 1;
       }
     }
@@ -273,21 +276,22 @@ if (STROKES) {
         const d = Math.abs(c - ch.c);
         if (d <= dc && Math.abs(L - ch.len) <= dl && d < bd) { bd = d; bi = i; }
       });
-      if (bi < 0) { done.push(ch); continue; }
+      if (bi < 0) { if (x < W && x - ch.last <= GAP) next.push(ch); else done.push(ch); continue; }
       used.add(bi);
       const r = runs[bi];
-      ch.runs.push(r); ch.c = (r.y0 + r.y1) / 2; ch.len = r.y1 - r.y0 + 1;
+      ch.runs.push(r); ch.c = (r.y0 + r.y1) / 2; ch.len = r.y1 - r.y0 + 1; ch.last = x;
       next.push(ch);
     }
-    runs.forEach((r, i) => { if (!used.has(i)) next.push({ x0: x, runs: [r], c: (r.y0 + r.y1) / 2, len: r.y1 - r.y0 + 1 }); });
+    runs.forEach((r, i) => { if (!used.has(i)) next.push({ x0: x, runs: [r], c: (r.y0 + r.y1) / 2, len: r.y1 - r.y0 + 1, last: x }); });
     open.length = 0; open.push(...next);
   }
   let beams = 0;
-  if (process.env.BEAMDBG) { const [bx0, bx1, by0, by1] = process.env.BEAMDBG.split(",").map(Number); for (const ch of done) { if (ch.x0 > bx1 || ch.x0 + ch.runs.length < bx0 || ch.c < by0 || ch.c > by1 || ch.runs.length < 0.5 * S) continue; const ls = ch.runs.map((r) => r.y1 - r.y0 + 1).sort((a, b) => a - b); console.error(`chain x ${ch.x0}..${ch.x0 + ch.runs.length - 1} (span ${(ch.runs.length / S).toFixed(2)} sp), runs median ${(ls[Math.floor(ls.length / 2)] / S).toFixed(2)} sp, max ${(ls[ls.length - 1] / S).toFixed(2)} sp, middle y ${((ch.runs[0].y0 + ch.runs[0].y1) / 2).toFixed(0)}..${ch.c.toFixed(0)}`); } }
+  if (process.env.BEAMDBG) { const [bx0, bx1, by0, by1] = process.env.BEAMDBG.split(",").map(Number); for (const ch of done) { if (ch.x0 > bx1 || ch.last < bx0 || ch.c < by0 || ch.c > by1 || ch.last - ch.x0 + 1 < 0.5 * S) continue; const ls = ch.runs.map((r) => r.y1 - r.y0 + 1).sort((a, b) => a - b); console.error(`chain x ${ch.x0}..${ch.last} (span ${((ch.last - ch.x0 + 1) / S).toFixed(2)} sp, ${ch.runs.length} runs), runs median ${(ls[Math.floor(ls.length / 2)] / S).toFixed(2)} sp, max ${(ls[ls.length - 1] / S).toFixed(2)} sp, middle y ${((ch.runs[0].y0 + ch.runs[0].y1) / 2).toFixed(0)}..${ch.c.toFixed(0)}`); } }
   for (const ch of done) {
     const n = ch.runs.length;
-    if (n < 2 * S) continue;
-    const xs = ch.runs.map((_, i) => ch.x0 + i), cs = ch.runs.map((r) => (r.y0 + r.y1) / 2);
+    if (ch.last - ch.x0 + 1 < 2 * S) continue;
+    const inDbg = process.env.BEAMDBG && (() => { const [bx0, bx1, by0, by1] = process.env.BEAMDBG!.split(",").map(Number); return !(ch.x0 > bx1 || ch.last < bx0 || ch.c < by0 || ch.c > by1); })();
+    const xs = ch.runs.map((r) => r.x), cs = ch.runs.map((r) => (r.y0 + r.y1) / 2);
     const mx = xs.reduce((a, b) => a + b) / n, my = cs.reduce((a, b) => a + b) / n;
     let sxy = 0, sxx = 0;
     for (let i = 0; i < n; i++) { sxy += (xs[i] - mx) * (cs[i] - my); sxx += (xs[i] - mx) ** 2; }
@@ -295,13 +299,14 @@ if (STROKES) {
     if (Math.abs(m) > Math.tan((35 * Math.PI) / 180)) continue;
     let res = 0;
     for (let i = 0; i < n; i++) res += (cs[i] - (my + m * (xs[i] - mx))) ** 2;
+    if (inDbg) { const l = ch.runs.map((r) => r.y1 - r.y0 + 1).sort((a, b) => a - b); console.error(`  tests x ${ch.x0}..${ch.last}: slope ${(Math.atan(m) * 180 / Math.PI).toFixed(1)}°, off the line ${(Math.sqrt(res / n) / S).toFixed(3)} sp (max 0.1), thickness spread ${((l[Math.floor(0.9 * (n - 1))] - l[Math.floor(0.1 * (n - 1))]) / S).toFixed(2)} sp (max 0.25)`); }
     if (Math.sqrt(res / n) > 0.1 * S) continue;
     const lens = ch.runs.map((r) => r.y1 - r.y0 + 1).sort((a, b) => a - b);
     // thinner than the page's head (its short axis), and evenly thick (a head's runs grow and shrink across it)
-    if (lens[Math.floor(n / 2)] > 0.9 * 2 * T.b) continue;
+    if (!BEAMS2 && lens[Math.floor(n / 2)] > 0.9 * 2 * T.b) continue;
     if (lens[Math.floor(0.9 * (n - 1))] - lens[Math.floor(0.1 * (n - 1))] > 0.25 * S) continue;
     beams++;
-    ch.runs.forEach((r, i) => { for (let y = r.y0; y <= r.y1; y++) if (!stroke[y * W + ch.x0 + i]) stroke[y * W + ch.x0 + i] = 1; });
+    ch.runs.forEach((r) => { for (let y = r.y0; y <= r.y1; y++) if (!stroke[y * W + r.x]) stroke[y * W + r.x] = 1; });
   }
   console.error(`strokes: ${beams} beams`);
   if (process.env.STROKES_PIC) {
