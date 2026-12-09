@@ -167,8 +167,11 @@ if (process.env.LEDGERS) {
                 // max(1 px, 0.05 staff spaces) of their straight-line fit; at least 80% of the clean columns agree, and
                 // those that do add up to at least half a staff space. Only they are erased, and the rest of the
                 // stretch is completed from them (the mask's rows).
+                // a ledger may be much heavier than a staff line (Clair de lune at 20 px: lines 2 px, ledgers 5): its clean runs
+                // are at most max(twice a staff line, 0.3 staff spaces) with STRICT_LEDGERS
+                const maxL = STRICT ? Math.max(2 * thickness, 0.3 * S) : 2 * thickness;
                 const cl: { c: number; r: [number, number] }[] = [];
-                for (let c = x; c <= x1; c++) { const rr = run(c, rowAt(c)); if (rr && rr[1] - rr[0] + 1 <= 2 * thickness) cl.push({ c, r: rr }); }
+                for (let c = x; c <= x1; c++) { const rr = run(c, rowAt(c)); if (rr && rr[1] - rr[0] + 1 <= maxL) cl.push({ c, r: rr }); }
                 let good = cl, stretchL = x, stretchR = x1;
                 if (STRICT) {
                   good = [];
@@ -194,7 +197,7 @@ if (process.env.LEDGERS) {
                           let c = from.c + dir, y = (from.r[0] + from.r[1]) / 2, gap = 0, end = from.c;
                           while (c >= 0 && c < W) {
                             const rr = run(c, Math.round(y));
-                            if (rr && rr[1] - rr[0] + 1 <= 2 * thickness && Math.abs((rr[0] + rr[1]) / 2 - y) <= 1.5) { y = (rr[0] + rr[1]) / 2; all.push({ c, r: rr }); end = c; gap = 0; }
+                            if (rr && rr[1] - rr[0] + 1 <= maxL && Math.abs((rr[0] + rr[1]) / 2 - y) <= 1.5) { y = (rr[0] + rr[1]) / 2; all.push({ c, r: rr }); end = c; gap = 0; }
                             else if (rr && gap < 1.6 * S) gap++;
                             else break;
                             c += dir;
