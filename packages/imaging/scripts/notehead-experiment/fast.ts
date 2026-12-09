@@ -330,10 +330,63 @@ const STROKE_MAX = 0.3;
 // touching neighbours take a few directions); a blob that only happens to fill the ellipse (a rest's hook, a flag,
 // a beam's end) runs on or stops short in more. At least EDGE_MIN (12) of 16 must agree. For the slit template
 // the walk starts at 0.75 of the radius, beyond the hole.
-const EDGE = !!process.env.EDGE, EDGE_MIN = Number(process.env.EDGE_MIN ?? 12);
+// EDGE3=1: EDGE2's test (below) during the matching instead of after it: a direction whose ink runs on past 1.25
+// is ignored if, along that ink (from 1.25 to 2.5), it reaches a head accepted in an earlier pass (masked, or within
+// 1.5 of its ellipse), a staff or ledger line's row, or a thin vertical stroke. In pass 1 no head is accepted yet,
+// so a chord's heads that touch can fail there and be found in a later pass, next to a masked neighbour.
+const EDGE3 = !!process.env.EDGE3;
+const EDGE = !!process.env.EDGE || EDGE3, EDGE_MIN = Number(process.env.EDGE_MIN ?? 12);
+const ACCEPTED: Fit[] = [];
+let MASKED: Uint8Array | null = null;
+const onLineG = (x: number, y: number) => STAVES.some((st, i) => {
+  const sp = st.height / 4, mid = st.y + (x - st.x) * Math.tan(ANG[i]);
+  const k = Math.round((y - mid) / sp);
+  if (Math.abs(k) > 8) return false;
+  return Math.abs(y - (mid + k * sp)) <= Math.max(1.5, 0.12 * sp);
+});
+const thinVerticalG = (x: number, y: number) => {
+  if (!raw[y * W + x]) return false;
+  let a = x, b = x, c = y, d = y;
+  while (a > 0 && raw[y * W + a - 1]) a--;
+  while (b < W - 1 && raw[y * W + b + 1]) b++;
+  while (c > 0 && raw[(c - 1) * W + x]) c--;
+  while (d < H - 1 && raw[(d + 1) * W + x]) d++;
+  return b - a + 1 <= 0.3 * S && d - c + 1 >= S;
+};
+const nearAccepted = (X: number, Y: number) => ACCEPTED.some((g) => {
+  if (Math.abs(X - g.mx) > 3 * T.a * g.k || Math.abs(Y - g.my) > 3 * T.a * g.k) return false;
+  const c = Math.cos(T.th + ANG[g.st ?? 0]), s = Math.sin(T.th + ANG[g.st ?? 0]), dx = X - g.mx, dy = Y - g.my;
+  const u = dx * c + dy * s, v = -dx * s + dy * c;
+  return (u / (T.a * g.k)) ** 2 + (v / (T.b * g.k)) ** 2 <= 1.5 ** 2;
+});
 function edgeOk(cx: number, cy: number, k: number, st: number, from: number): boolean {
   if (!EDGE) return true;
   const a = T.a * k, b = T.b * k, c = Math.cos(T.th + ANG[st]), sn = Math.sin(T.th + ANG[st]);
+  if (EDGE3) {
+    let agree = 0, counted = 0;
+    for (let i = 0; i < 16; i++) {
+      const ph = (i * Math.PI) / 8, ux = a * Math.cos(ph), vy = b * Math.sin(ph);
+      const dx = ux * c - vy * sn, dy = ux * sn + vy * c;
+      const pt = (r: number): [number, number] => [Math.round(cx + r * dx), Math.round(cy + r * dy)];
+      const at = (r: number) => { const [X, Y] = pt(r); return X >= 0 && Y >= 0 && X < W && Y < H && ink[Y * W + X] === 1; };
+      let q = Math.round(from * 20);
+      while (q <= 20 && !at(q / 20)) q++;
+      while (q <= 32 && at(q / 20)) q++;
+      const r = q / 20;
+      if (r >= 0.8 && r <= 1.25) { agree++; counted++; continue; }
+      if (r > 1.25) {
+        let excuse = false;
+        for (let q2 = 25; q2 <= 50 && !excuse; q2++) {
+          const [X, Y] = pt(q2 / 20);
+          if (X < 0 || Y < 0 || X >= W || Y >= H || ink[Y * W + X] !== 1) break;
+          excuse = (MASKED !== null && MASKED[Y * W + X] === 1) || nearAccepted(X, Y) || onLineG(X, Y) || thinVerticalG(X, Y);
+        }
+        if (excuse) continue;
+      }
+      counted++;
+    }
+    return counted >= 6 && agree >= 0.75 * counted;
+  }
   let agree = 0;
   for (let i = 0; i < 16; i++) {
     const ph = (i * Math.PI) / 8, ux = a * Math.cos(ph), vy = b * Math.sin(ph);
@@ -595,6 +648,7 @@ function oneEach(cands: Fit[], already: Fit[]): Fit[] {
   return out;
 }
 const kept: (Fit & { pass?: number })[] = oneEach(fits, []).map((f) => ({ ...f, pass: 1 }));
+ACCEPTED.push(...kept);
 
 // PROBE="x,y;x,y": both templates placed by hand near each point (within 0.35 staff spaces), the best placement of
 // each by its score whatever the limits, each measure against its limit (pass 1's counts).
@@ -628,6 +682,7 @@ if (process.env.PROBE) {
 const t3 = performance.now();
 if (process.env.PASSES) {
   const masked = new Uint8Array(W * H);
+  MASKED = masked;
   const PRING = PFAT.slice();
   PR = PRING;
   const recount = (y: number) => {
@@ -654,7 +709,7 @@ if (process.env.PASSES) {
       if (possible(x, y)) { const f = testSlit(x, y, 0); if (f) cands.push(f); }
     }
     fresh = oneEach(cands, kept);
-    for (const f of fresh) kept.push({ ...f, pass });
+    for (const f of fresh) { kept.push({ ...f, pass }); ACCEPTED.push(f); }
     if (fresh.length) console.error(`pass ${pass}: ${fresh.length} more: ${fresh.map((f) => `${f.kind} (${f.x.toFixed(0)}, ${f.y.toFixed(0)})`).join(", ")}`);
   }
 }
