@@ -162,6 +162,7 @@ function nearestStaff(x: number, y: number): number {
   return best;
 }
 const ells: Ell[] = [];
+const seedsAt: [number, number, number, number][] = [];
 for (const c of cores) {
   if (c.w > 1.2 * S || c.h > 0.8 * S || c.w < 0.2 * S) continue;
   // the fat ink within 0.8 staff spaces, connected to the core's centre
@@ -189,12 +190,15 @@ for (const c of cores) {
   const tr = sxx + syy, det = sxx * syy - sxy * sxy, disc = Math.sqrt(Math.max(0, tr * tr / 4 - det));
   const l1 = tr / 2 + disc, l2 = tr / 2 - disc;
   // a filled ellipse with semi-axes a, b has variances a²/4 and b²/4 along its axes
+  seedsAt.push([mx, my, 2 * Math.sqrt(l1), 2 * Math.sqrt(Math.max(l2, 0))]);
   ells.push({ a: 2 * Math.sqrt(l1), b: 2 * Math.sqrt(Math.max(l2, 0)), th: 0.5 * Math.atan2(2 * sxy, sxx - syy) - ANG[nearestStaff(mx, my)] });
 }
 const median = (xs: number[]) => { const s = [...xs].sort((p, q) => p - q); return s[Math.floor(s.length / 2)]; };
 // TEMPLATE_IN=<file>: the notehead (and the slit) measured elsewhere, e.g. on all systems of the page (written there
 // with TEMPLATE_OUT), in staff spaces; else measured here.
 const TIN = process.env.TEMPLATE_IN ? JSON.parse(readFileSync(process.env.TEMPLATE_IN, "utf8")) : null;
+// SEEDS_DUMP=file: the seeds' centres and semi-axes
+if (process.env.SEEDS_DUMP) writeFileSync(process.env.SEEDS_DUMP, JSON.stringify(seedsAt));
 const T: Ell = TIN ? { a: TIN.a * S, b: TIN.b * S, th: TIN.th } : { a: median(ells.map((e) => e.a)), b: median(ells.map((e) => e.b)), th: median(ells.map((e) => e.th)) };
 if (TIN) console.error(`template from ${process.env.TEMPLATE_IN}: ${(2 * T.a / S).toFixed(2)} × ${(2 * T.b / S).toFixed(2)} staff spaces, tilt ${((-T.th * 180) / Math.PI).toFixed(1)}° to its staff`);
 else console.error(`template from ${ells.length} seeds: ${(2 * T.a / S).toFixed(2)} × ${(2 * T.b / S).toFixed(2)} staff spaces, tilt ${((-T.th * 180) / Math.PI).toFixed(1)}° to its staff (up to the right)`);
@@ -676,7 +680,8 @@ function measureHoles(): { a: number; b: number; th: number } | null {
   }
   // HOLES_DUMP=file: every hole looked at, with its pixels (x, y pairs) and why it was rejected ("" when kept)
   if (process.env.HOLES_DUMP) writeFileSync(process.env.HOLES_DUMP, JSON.stringify({ W, used: holes.length >= 3, holes: dump.map((d) => ({ kind: d.kind, why: d.why, pts: d.pts.flatMap((p) => [p % W, (p - (p % W)) / W]) })) }));
-  if (holes.length < 3) { console.error(`only ${holes.length} holes`); return null; }
+  const HOLE_MIN = Number(process.env.HOLE_MIN ?? 3);
+  if (holes.length < HOLE_MIN) { console.error(`only ${holes.length} holes`); return null; }
   const q = (xs: number[], t: number) => { const s2 = [...xs].sort((p, r) => p - r); return s2[Math.floor(t * (s2.length - 1))]; };
   const spread = (xs: number[]) => (q(xs, 0.75) - q(xs, 0.25)) / median(xs);
   const sa = spread(holes.map((h) => h.a)), sb = spread(holes.map((h) => h.b));
