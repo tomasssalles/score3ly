@@ -108,6 +108,30 @@ for (const line of lines) for (let x = 0; x < W; x++) {
   for (let y = r[0]; y <= r[1]; y++) removed[y * W + x] = 1;
 }
 
+// The mask (<prefix>.lines.raw) is row-based (2026-12-09): a line's pixels are the ink within its own rows, also
+// where it merges with something (a head, a stem). In the columns where the line is alone (the runs erased above),
+// its top and bottom rows are taken relative to the followed row; every other column takes those of the nearest
+// such column, if one is within maxGap columns.
+const mask = new Uint8Array(W * H);
+function markBand(xs: number[], rowAt: (x: number) => number, clean: (r: [number, number]) => boolean, maxGap: number) {
+  const top = new Map<number, number>(), bot = new Map<number, number>();
+  for (const x of xs) { const r = run(x, rowAt(x)); if (r && clean(r)) { top.set(x, r[0] - rowAt(x)); bot.set(x, r[1] - rowAt(x)); } }
+  const cleanXs = [...top.keys()].sort((a, b) => a - b);
+  if (!cleanXs.length) return;
+  let j = 0;
+  for (const x of xs) {
+    while (j + 1 < cleanXs.length && Math.abs(cleanXs[j + 1] - x) <= Math.abs(cleanXs[j] - x)) j++;
+    const c = cleanXs[j];
+    if (Math.abs(c - x) > maxGap) continue;
+    for (let y = rowAt(x) + top.get(c)!; y <= rowAt(x) + bot.get(c)!; y++) if (at(x, y)) mask[y * W + x] = 1;
+  }
+}
+{
+  const S0 = staves.length ? staves[0].height / 4 : 10;
+  const all = [...Array(W).keys()];
+  for (const line of lines) markBand(all, (x) => Math.round(line[x]), (r) => r[1] - r[0] + 1 <= thickness + 2, Math.round(2 * S0));
+}
+
 
 // 5. Ledger lines (if LEDGERS is set): short straight lines at whole staff spaces above the top line and below the
 //    bottom one. For each such row (up to 6 above and below, following the staff's lines) and each small offset from
@@ -136,10 +160,13 @@ if (process.env.LEDGERS) {
             if (len >= 1.2 * S && len <= 4 * S) {
               let crossed = false;
               for (let c = x; c <= x1 && !crossed; c++) { const rr = run(c, rowAt(c)); if (rr && rr[1] - rr[0] + 1 > 0.5 * S) crossed = true; }
-              if (crossed) for (let c = x; c <= x1; c++) {
-                const rr = run(c, rowAt(c));
-                if (!rr || rr[1] - rr[0] + 1 > 2 * thickness) continue;
-                for (let y = rr[0]; y <= rr[1]; y++) removed[y * W + c] = 1;
+              if (crossed) {
+                for (let c = x; c <= x1; c++) {
+                  const rr = run(c, rowAt(c));
+                  if (!rr || rr[1] - rr[0] + 1 > 2 * thickness) continue;
+                  for (let y = rr[0]; y <= rr[1]; y++) removed[y * W + c] = 1;
+                }
+                markBand([...Array(x1 - x + 1).keys()].map((i) => x + i), rowAt, (r) => r[1] - r[0] + 1 <= 2 * thickness, x1 - x + 1);
               }
             }
             x = x1 + 1;
@@ -159,6 +186,6 @@ for (let i = 0; i < W * H; i++) {
 }
 writeFileSync(`${prefix}.removed.pgm`, Buffer.concat([Buffer.from(`P5\n${W} ${H}\n255\n`), pgm]));
 // <prefix>.lines.raw: the mask, 1 where a staff or ledger line's own pixels are (what removal erases), else 0
-writeFileSync(`${prefix}.lines.raw`, Buffer.from(removed));
+writeFileSync(`${prefix}.lines.raw`, Buffer.from(mask));
 writeFileSync(`${prefix}.marked.ppm`, Buffer.concat([Buffer.from(`P6\n${W} ${H}\n255\n`), ppm]));
 console.log(`threshold ${threshold}, line thickness ${thickness} px`);
