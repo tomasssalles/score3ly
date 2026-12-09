@@ -22,7 +22,7 @@ def crop(name, top, bot, cs):
 cs = [(s["center"], s) for s in staves]
 w, hh, st = crop("region", min(c for c, _ in cs) * H - 6 * sp, max(c for c, _ in cs) * H + 6 * sp, cs)
 tl, _ = sh(f"LEDGERS=1 node {X}/stafflines.ts {d}/region.raw {w} {hh} '{st}' {d}/region && convert {d}/region.removed.pgm -depth 8 gray:{d}/region-l.raw")
-env = dict(os.environ, HOLE_MEASURED="1", TEMPLATE_OUT=f"{d}/tpl.json", STAVES=st)
+env = dict(os.environ, HOLE_MEASURED="1", TEMPLATE_OUT=f"{d}/tpl.json", HOLES_DUMP=f"{d}/holes.json", STAVES=st)
 tm, log = sh(f"node {X}/fast.ts {d}/region-l.raw {w} {hh} {sp} /dev/null", env)
 print(f"{d} at {scale}: page {W}×{H}, staff space {sp:.1f} px; template from all systems ({w}×{hh} px): lines {tl:.2f} s, measuring {tm:.2f} s")
 print("  " + log.strip().replace("\n", "\n  "))

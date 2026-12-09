@@ -600,6 +600,7 @@ function measureHoles(): { a: number; b: number; th: number } | null {
     return agree;
   };
   const list = process.env.HOLES_LIST;
+  const dump: { kind: string; why: string; pts: number[] }[] = [];
   // 1.-3.: the filled regions inside filled fits
   const best = new Map<number, { f: Fit; d: number }>();
   for (const f of fits) {
@@ -622,6 +623,7 @@ function measureHoles(): { a: number; b: number; th: number } | null {
   for (const [id, { f }] of best) {
     const reg = REGIONS[id], h = shape(reg, f), why = belongs(reg, f, h);
     if (list) console.error(`hole at (${h.x.toFixed(0)}, ${h.y.toFixed(0)}), ${reg.length} px, ${(h.area * 100).toFixed(0)}% of the head, off ${h.off.toFixed(2)}: ${why || "kept"}`);
+    dump.push({ kind: "region", why, pts: reg });
     if (why) { rejected++; continue; }
     holes.push(h);
   }
@@ -666,11 +668,14 @@ function measureHoles(): { a: number; b: number; th: number } | null {
       const ring = HOLEV >= 7 ? ringOk(f) : 16;
       const why = h.off > 0.3 ? `off centre (${h.off.toFixed(2)})` : h.area < 0.1 ? `small (${(h.area * 100).toFixed(0)}%)` : ring < 12 ? `no ring (${ring}/16)` : "";
       if (list) console.error(`hollow head at (${f.x}, ${f.y}): paper ${pts.length} px, ${(h.area * 100).toFixed(0)}% of the head, off ${h.off.toFixed(2)}: ${why || "kept"}`);
+      dump.push({ kind: "bootstrap", why, pts });
       if (!why) holes.push(h);
     }
     console.error(`holes from ${heads.length} hollow heads found with the default slit: ${holes.length} kept`);
     HOLE = null;
   }
+  // HOLES_DUMP=file: every hole looked at, with its pixels (x, y pairs) and why it was rejected ("" when kept)
+  if (process.env.HOLES_DUMP) writeFileSync(process.env.HOLES_DUMP, JSON.stringify({ W, used: holes.length >= 3, holes: dump.map((d) => ({ kind: d.kind, why: d.why, pts: d.pts.flatMap((p) => [p % W, (p - (p % W)) / W]) })) }));
   if (holes.length < 3) { console.error(`only ${holes.length} holes`); return null; }
   const q = (xs: number[], t: number) => { const s2 = [...xs].sort((p, r) => p - r); return s2[Math.floor(t * (s2.length - 1))]; };
   const spread = (xs: number[]) => (q(xs, 0.75) - q(xs, 0.25)) / median(xs);
