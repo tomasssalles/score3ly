@@ -219,8 +219,25 @@ if (process.env.LEDGERS) {
                         // spaces) of the straight-line fit (a tie or a slur's arc bends away from it)
                         let dev = 0;
                         for (const q of all) dev = Math.max(dev, Math.abs((q.r[0] + q.r[1]) / 2 - (my2 + m2 * (q.c - mx2))));
-                        const ok = R - L + 1 <= 4 * S && drift <= lim && dev <= Math.max(1.5, 0.08 * S);
-                        if (process.env.LEDGER_DBG) console.error(`ledger ${L}..${R} (${((R - L + 1) / S).toFixed(1)} sp) at row ${rowAt(x)}: drift ${drift.toFixed(2)} px, off the line ${dev.toFixed(2)} px: ${ok ? "kept" : "rejected"}`);
+                        // ...and its ink must be there all along (COVER, 2026-12-09): what crosses a ledger can only add
+                        // ink, so across the whole stroke, crossings included, the band the fit and the clean columns'
+                        // median thickness describe must be ink: at least 90% of it, and in every column at least half
+                        // (a letter's tops, a series of hills, leave holes in it)
+                        let cover = 1, worst = 1;
+                        if (process.env.LEDGER_COVER !== "0") {
+                          const th = [...all.map((q) => q.r[1] - q.r[0] + 1)].sort((a, b) => a - b)[Math.floor(all.length / 2)];
+                          let inkN = 0, tot = 0;
+                          // (the two columns at each end left out: a ledger's ends taper)
+                          for (let c = c0 + 2; c <= c1 - 2; c++) {
+                            const mid = my2 + m2 * (c - mx2), t = Math.round(mid - (th - 1) / 2);
+                            let k = 0;
+                            for (let y = t; y < t + th; y++) k += at(c, y);
+                            inkN += k; tot += th; worst = Math.min(worst, k / th);
+                          }
+                          cover = tot ? inkN / tot : 0;
+                        }
+                        const ok = R - L + 1 <= 4 * S && drift <= lim && dev <= Math.max(1.5, 0.08 * S) && cover >= 0.9 && worst >= 0.5;
+                        if (process.env.LEDGER_DBG) console.error(`ledger ${L}..${R} (${((R - L + 1) / S).toFixed(1)} sp) at row ${rowAt(x)}: drift ${drift.toFixed(2)} px, off the line ${dev.toFixed(2)} px, ink ${(cover * 100).toFixed(0)}% (worst column ${(worst * 100).toFixed(0)}%): ${ok ? "kept" : "rejected"}`);
                         good = ok ? all : [];
                         if (ok) { stretchL = L; stretchR = R; }
                       }
