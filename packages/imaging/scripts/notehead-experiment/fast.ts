@@ -553,6 +553,10 @@ if (TIN) {
 //    the paper nearest its centre, within 0.85 of its ellipse) is measured, with the rules of 2 and 3.
 // 5. The holes must agree: when the spread of either semi-axis (interquartile range over median) is over 0.3, the
 //    default slit is used instead.
+// 6. Rule 2's limit is the fitted ellipse itself (1.0, not 0.85): a slit-shaped hole reaches nearly the head's ends.
+// 7. A ring of ink around the hole: in 16 directions from the fit's centre, past the hole's paper, the ink must
+//    start before 0.95 of the ellipse and end between 0.8 and 1.25 of it (as the edge test), in at least 12. A rest's
+//    pocket or a letter's loop is bounded by thin strokes or by ink of another shape. Also for level 4's holes.
 function measureHoles(): { a: number; b: number; th: number } | null {
   type H = { a: number; b: number; th: number; off: number; area: number; x: number; y: number };
   const rEll = (dx: number, dy: number, k: number, st: number) => {
@@ -573,10 +577,27 @@ function measureHoles(): { a: number; b: number; th: number } | null {
   const belongs = (pts: number[], f: Fit, h: H) => {
     if (HOLEV >= 2) {
       if (h.off > 0.3) return `off centre (${h.off.toFixed(2)})`;
-      for (const p of pts) { const x = p % W, y = (p - x) / W; if (rEll(x - f.mx, y - f.my, f.k, f.st ?? 0) > 0.85) return "reaches past 0.85"; }
+      const lim = HOLEV >= 6 ? 1.0 : 0.85;
+      for (const p of pts) { const x = p % W, y = (p - x) / W; if (rEll(x - f.mx, y - f.my, f.k, f.st ?? 0) > lim) return `reaches past ${lim}`; }
     }
+    if (HOLEV >= 7) { const n = ringOk(f); if (n < 12) return `no ring (${n}/16)`; }
     if (HOLEV >= 3 && h.area < 0.1) return `small (${(h.area * 100).toFixed(0)}% of the head)`;
     return "";
+  };
+  const ringOk = (f: Fit) => {
+    const a = T.a * f.k, b = T.b * f.k, c = Math.cos(T.th + ANG[f.st ?? 0]), sn = Math.sin(T.th + ANG[f.st ?? 0]);
+    let agree = 0;
+    for (let j = 0; j < 16; j++) {
+      const ph = (j * Math.PI) / 8, ux = a * Math.cos(ph), vy = b * Math.sin(ph);
+      const dx = ux * c - vy * sn, dy = ux * sn + vy * c;
+      const at = (q: number) => { const X = Math.round(f.mx + (q / 20) * dx), Y = Math.round(f.my + (q / 20) * dy); return X >= 0 && Y >= 0 && X < W && Y < H && raw[Y * W + X] === 1; };
+      let q = 0;
+      while (q <= 19 && !at(q)) q++;
+      if (q > 19) continue; // no ink before 0.95: open
+      while (q <= 32 && at(q)) q++;
+      if (q >= 16 && q <= 25) agree++;
+    }
+    return agree;
   };
   const list = process.env.HOLES_LIST;
   // 1.-3.: the filled regions inside filled fits
@@ -642,7 +663,8 @@ function measureHoles(): { a: number; b: number; th: number } | null {
       }
       const h = shape(pts, f);
       // (the flood stops at 0.85, so only the centre and the size are checked here)
-      const why = h.off > 0.3 ? `off centre (${h.off.toFixed(2)})` : h.area < 0.1 ? `small (${(h.area * 100).toFixed(0)}%)` : "";
+      const ring = HOLEV >= 7 ? ringOk(f) : 16;
+      const why = h.off > 0.3 ? `off centre (${h.off.toFixed(2)})` : h.area < 0.1 ? `small (${(h.area * 100).toFixed(0)}%)` : ring < 12 ? `no ring (${ring}/16)` : "";
       if (list) console.error(`hollow head at (${f.x}, ${f.y}): paper ${pts.length} px, ${(h.area * 100).toFixed(0)}% of the head, off ${h.off.toFixed(2)}: ${why || "kept"}`);
       if (!why) holes.push(h);
     }
