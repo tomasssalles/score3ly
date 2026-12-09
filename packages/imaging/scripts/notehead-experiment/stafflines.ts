@@ -167,7 +167,7 @@ if (process.env.LEDGERS) {
                 // STRICT_LEDGERS (2026-12-09): a ledger only where it looks like one. Its clean columns (runs no longer
                 // than twice a staff line) must agree: lengths within max(1.5 px, 20%) of their median, middles within
                 // max(1 px, 0.05 staff spaces) of their straight-line fit; at least 80% of the clean columns agree, and
-                // those that do add up to at least half a staff space. Only they are erased, and the rest of the
+                // those that do add up to at least 0.35 staff spaces (LEDGER_MINCLEAN; 0.5 missed ledgers shortened beside an accidental). Only they are erased, and the rest of the
                 // stretch is completed from them (the mask's rows).
                 // a ledger may be much heavier than a staff line (Clair de lune at 20 px: lines 2 px, ledgers 5): its clean runs
                 // are at most max(twice a staff line, 0.3 staff spaces) with STRICT_LEDGERS
@@ -187,7 +187,7 @@ if (process.env.LEDGERS) {
                       const m = sxx ? sxy / sxx : 0, tol = Math.max(1, 0.05 * S);
                       good = byLen.filter((q) => Math.abs((q.r[0] + q.r[1]) / 2 - (my + m * (q.c - mx))) <= tol);
                       if (process.env.LEDGER_BOX) { const [bx0, bx1, by0, by1] = process.env.LEDGER_BOX.split(",").map(Number); if (x1 >= bx0 && x <= bx1 && rowAt(x) >= by0 && rowAt(x) <= by1) console.error(`stretch ${x}..${x1} row ${rowAt(x)} (offset ${o}): ${cl.length} clean columns ${cl.map((q) => q.c).join(",")}; ${byLen.length} of even thickness; ${good.length} on the line; need at least ${(0.8 * cl.length).toFixed(1)} and ${(0.5 * S).toFixed(1)}`); }
-                      if (good.length < 0.8 * cl.length || good.length < Number(process.env.LEDGER_MINCLEAN ?? 0.5) * S) good = [];
+                      if (good.length < 0.8 * cl.length || good.length < Number(process.env.LEDGER_MINCLEAN ?? 0.35) * S) good = [];
                       // FOLLOW (2026-12-09): the stroke is followed beyond the stretch in both directions, as a line:
                       // column by column, a thin run (at most twice a staff line) whose middle stays within 1.5 px of the
                       // previous one; through runs that merge with something (a head, a stem) for up to 1.6 staff spaces;
