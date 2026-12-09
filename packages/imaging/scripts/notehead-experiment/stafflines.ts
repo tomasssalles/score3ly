@@ -169,7 +169,7 @@ if (process.env.LEDGERS) {
                 // stretch is completed from them (the mask's rows).
                 const cl: { c: number; r: [number, number] }[] = [];
                 for (let c = x; c <= x1; c++) { const rr = run(c, rowAt(c)); if (rr && rr[1] - rr[0] + 1 <= 2 * thickness) cl.push({ c, r: rr }); }
-                let good = cl;
+                let good = cl, stretchL = x, stretchR = x1;
                 if (STRICT) {
                   good = [];
                   if (cl.length) {
@@ -181,23 +181,46 @@ if (process.env.LEDGERS) {
                       for (const q of byLen) { sxy += (q.c - mx) * ((q.r[0] + q.r[1]) / 2 - my); sxx += (q.c - mx) ** 2; }
                       const m = sxx ? sxy / sxx : 0, tol = Math.max(1, 0.05 * S);
                       good = byLen.filter((q) => Math.abs((q.r[0] + q.r[1]) / 2 - (my + m * (q.c - mx))) <= tol);
-                      // ...and parallel to its staff: over the clean columns' span, the fit drifts from the staff's
-                      // lines by at most 1.5 px (the lines' own course, as followed)
+                      if (good.length < 0.8 * cl.length || good.length < 0.5 * S) good = [];
+                      // FOLLOW (2026-12-09): the stroke is followed beyond the stretch in both directions, as a line:
+                      // column by column, a thin run (at most twice a staff line) whose middle stays within 1.5 px of the
+                      // previous one; through runs that merge with something (a head, a stem) for up to 1.6 staff spaces;
+                      // it ends at paper. The whole stroke must be at most 4 staff spaces long, and the difference
+                      // between its two ends' distances to the staff (the drift) at most LEDGER_DRIFT px (0.15 staff
+                      // spaces by default): a hairpin or a slur runs on and fails.
                       if (good.length) {
-                        const c0 = good[0].c, c1 = good[good.length - 1].c;
+                        const all = [...good];
+                        const follow = (from: { c: number; r: [number, number] }, dir: number) => {
+                          let c = from.c + dir, y = (from.r[0] + from.r[1]) / 2, gap = 0, end = from.c;
+                          while (c >= 0 && c < W) {
+                            const rr = run(c, Math.round(y));
+                            if (rr && rr[1] - rr[0] + 1 <= 2 * thickness && Math.abs((rr[0] + rr[1]) / 2 - y) <= 1.5) { y = (rr[0] + rr[1]) / 2; all.push({ c, r: rr }); end = c; gap = 0; }
+                            else if (rr && gap < 1.6 * S) gap++;
+                            else break;
+                            c += dir;
+                          }
+                          return end;
+                        };
+                        const L = Math.min(x, follow(good[0], -1)), R = Math.max(x1, follow(good[good.length - 1], 1));
+                        all.sort((a, b) => a.c - b.c);
+                        const n2 = all.length, mx2 = all.reduce((a, q) => a + q.c, 0) / n2, my2 = all.reduce((a, q) => a + (q.r[0] + q.r[1]) / 2, 0) / n2;
+                        let sxy2 = 0, sxx2 = 0;
+                        for (const q of all) { sxy2 += (q.c - mx2) * ((q.r[0] + q.r[1]) / 2 - my2); sxx2 += (q.c - mx2) ** 2; }
+                        const m2 = sxx2 ? sxy2 / sxx2 : 0, c0 = all[0].c, c1 = all[n2 - 1].c;
                         const mStaff = c1 > c0 ? (edge[c1] - edge[c0]) / (c1 - c0) : 0;
-                        const drift = Math.abs(m - mStaff) * (c1 - c0);
-                        if (process.env.LEDGER_DBG) console.error(`ledger ${c0}..${c1} at row ${rowAt(c0)}: ${good.length} clean columns, drift ${drift.toFixed(2)} px`);
-                        if (drift > Number(process.env.LEDGER_DRIFT ?? 1.5)) good = [];
+                        const drift = Math.abs(m2 - mStaff) * (c1 - c0), lim = Number(process.env.LEDGER_DRIFT ?? 0.15 * S);
+                        const ok = R - L + 1 <= 4 * S && drift <= lim;
+                        if (process.env.LEDGER_DBG) console.error(`ledger ${L}..${R} (${((R - L + 1) / S).toFixed(1)} sp) at row ${rowAt(x)}: drift ${drift.toFixed(2)} px: ${ok ? "kept" : "rejected"}`);
+                        good = ok ? all : [];
+                        if (ok) { stretchL = L; stretchR = R; }
                       }
                     }
-                    if (good.length < 0.8 * cl.length || good.length < 0.5 * S) good = [];
                   }
                 }
                 for (const q of good) for (let y = q.r[0]; y <= q.r[1]; y++) removed[y * W + q.c] = 1;
                 if (good.length) {
                   const ok = new Set(good.map((q) => q.c));
-                  markBand([...Array(x1 - x + 1).keys()].map((i) => x + i), rowAt, (r) => true, x1 - x + 1, ok);
+                  markBand([...Array(stretchR - stretchL + 1).keys()].map((i) => stretchL + i), rowAt, (r) => true, stretchR - stretchL + 1, ok);
                 }
               }
             }
