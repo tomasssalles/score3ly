@@ -227,8 +227,9 @@ function runningCounts(img: Uint8Array): Int32Array {
 const STROKES = !!process.env.STROKES;
 const stroke = new Uint8Array(W * H); // 1 beam, 2 vertical
 if (STROKES) {
-  // vertical strokes
-  for (let x = 0; x < W; x++) {
+  // vertical strokes: off unless VSTROKES=1 (the project owner, 2026-12-09: kept for later; meant for heads found in
+  // thick bar lines, but stems bothered no one and the rule risks ruling out real heads)
+  if (process.env.VSTROKES) for (let x = 0; x < W; x++) {
     let y = 0;
     while (y < H) {
       if (!raw[y * W + x]) { y++; continue; }
@@ -318,6 +319,28 @@ const fatNS = new Uint8Array(W * H);
 for (let i = 0; i < W * H; i++) fatNS[i] = fat[i] && !isStroke[i] ? 1 : 0;
 const PRAW = runningCounts(raw), PFAT = runningCounts(fat), PSTR = runningCounts(isStroke), PFATNS = runningCounts(fatNS);
 const STROKE_MAX = 0.3;
+// EDGE=1: the edge test. From the fitted centre, in 16 directions around the template's ellipse, the ink (holes
+// filled) is followed outwards until it turns to paper; the direction agrees when that happens between 0.8 and 1.25
+// times the ellipse's radius in that direction. A head's outline agrees almost all round (its stem and a chord's
+// touching neighbours take a few directions); a blob that only happens to fill the ellipse (a rest's hook, a flag,
+// a beam's end) runs on or stops short in more. At least EDGE_MIN (12) of 16 must agree. For the slit template
+// the walk starts at 0.75 of the radius, beyond the hole.
+const EDGE = !!process.env.EDGE, EDGE_MIN = Number(process.env.EDGE_MIN ?? 12);
+function edgeOk(cx: number, cy: number, k: number, st: number, from: number): boolean {
+  if (!EDGE) return true;
+  const a = T.a * k, b = T.b * k, c = Math.cos(T.th + ANG[st]), sn = Math.sin(T.th + ANG[st]);
+  let agree = 0;
+  for (let i = 0; i < 16; i++) {
+    const ph = (i * Math.PI) / 8, ux = a * Math.cos(ph), vy = b * Math.sin(ph);
+    const dx = ux * c - vy * sn, dy = ux * sn + vy * c;
+    const at = (r: number) => { const X = Math.round(cx + r * dx), Y = Math.round(cy + r * dy); return X >= 0 && Y >= 0 && X < W && Y < H && ink[Y * W + X] === 1; };
+    let r = from;
+    while (r <= 1.0 && !at(r)) r += 0.05; // (the slit template: past any paper of the hole)
+    while (r <= 1.6 && at(r)) r += 0.05;
+    if (r >= 0.8 && r <= 1.25) agree++;
+  }
+  return agree >= EDGE_MIN;
+}
 
 // A zone: its rows' runs (dy, from dx0 to dx1) and its size.
 type Zone = { dy: Int32Array; x0: Int32Array; x1: Int32Array; n: number };
@@ -401,6 +424,7 @@ function testFilled(x: number, y: number): Fit | null {
     if (STROKES) { const si = count(PSTR, sh.inside, x, y, NaN, STROKE_MAX * sh.inside.n); if (si < 0 || si / sh.inside.n > STROKE_MAX) continue; }
     const fr = count(PR, sh.ring, x, y, NaN, RING_MAX * sh.ring.n);
     if (fr < 0 || fr / sh.ring.n > RING_MAX) continue;
+    if (!edgeOk(x, y, sh.k, st, 0)) continue;
     const score = fin / sh.inside.n - fr / sh.ring.n;
     if (!bestFit || score > bestFit.score) bestFit = { x, y, score, k: sh.k };
   }
@@ -422,7 +446,7 @@ const t1 = performance.now();
 // fitted ellipse, pixels that are paper on the image but ink after the hole filling, at least 0.03 staff spaces
 // squared of them. Each hole's second moments give an ellipse (semi-axes and tilt); the median over the holes,
 // its semi-axes as shares of the head's, is the slit (scaled with the template's three sizes). Fewer than 3 holes:
-// the rectangle.
+// the default below.
 let HOLE: { a: number; b: number; th: number } | null = null;
 if (TIN) {
   HOLE = TIN.hole ? { a: TIN.hole.a * S, b: TIN.hole.b * S, th: TIN.hole.th } : null;
@@ -452,7 +476,18 @@ if (TIN) {
   if (holes.length >= 3) {
     HOLE = { a: median(holes.map((h) => h.a)) * T.a, b: median(holes.map((h) => h.b)) * T.b, th: median(holes.map((h) => h.th)) };
     console.error(`slit from ${holes.length} holes: semi-axes ${(HOLE.a / T.a).toFixed(2)} and ${(HOLE.b / T.b).toFixed(2)} of the head's, tilt ${((-HOLE.th * 180) / Math.PI).toFixed(1)}° to its staff (the head's ${((-T.th * 180) / Math.PI).toFixed(1)}°); the holes' centres off the heads' by a median of ${median(holes.map((h) => Math.hypot(h.ox, h.oy))).toFixed(1)} px`);
-  } else console.error(`only ${holes.length} holes measured: the rectangular slit`);
+  } else console.error(`only ${holes.length} holes measured`);
+}
+// Without enough holes, the slit falls back to default proportions of the head (not the rectangle): semi-axes 0.8 and
+// 0.3 of the head's, the head's tilt. HOLE_FORCE="a,b,tilt" sets it by hand (shares of the head's semi-axes, tilt in
+// degrees up to the right, relative to the staff).
+if (process.env.HOLE_FORCE) {
+  const [fa, fb, ft] = process.env.HOLE_FORCE.split(",").map(Number);
+  HOLE = { a: fa * T.a, b: fb * T.b, th: (-ft * Math.PI) / 180 };
+  console.error(`slit set by hand: semi-axes ${fa} and ${fb} of the head's, tilt ${ft}°`);
+} else if (!HOLE && (TIN || process.env.HOLE_MEASURED)) {
+  HOLE = { a: 0.8 * T.a, b: 0.3 * T.b, th: T.th };
+  console.error(`slit by default: semi-axes 0.8 and 0.3 of the head's, the head's tilt`);
 }
 if (process.env.TEMPLATE_OUT) {
   writeFileSync(process.env.TEMPLATE_OUT, JSON.stringify({ a: T.a / S, b: T.b / S, th: T.th, hole: HOLE && { a: HOLE.a / S, b: HOLE.b / S, th: HOLE.th } }) + "\n");
@@ -472,6 +507,7 @@ function testSlit(x: number, y: number, loose: number): Fit | null {
     if (STROKES) { const sb = count(PSTR, sh.body, x, y, NaN, STROKE_MAX * sh.body.n); if (sb < 0 || sb / sh.body.n > STROKE_MAX) continue; }
     const o = count(PR, sh.ring, x, y, NaN, (RING_MAX + loose) * sh.ring.n);
     if (o < 0 || o / sh.ring.n > RING_MAX + loose) continue;
+    if (!edgeOk(x, y, sh.k, stf, 0.75)) continue;
     const score = bo / sh.body.n - st / sh.strip.n - o / sh.ring.n;
     if (!best || score > best.score) best = { kind: "hollow", x, y, score, k: sh.k, mx: x, my: y, st: stf };
   }

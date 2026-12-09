@@ -127,6 +127,7 @@ The tasks below, in the file's order.
 - [Pitch guides](#pitch-guides)
 - [Notehead detection on Kinderscenen](#notehead-detection-on-kinderscenen)
 - [Notehead detection on Für Elise](#notehead-detection-on-für-elise)
+- [Fix the notehead templates by hand](#fix-the-notehead-templates-by-hand)
 - [Sort the statistics' project lists by name](#sort-the-statistics-project-lists-by-name)
 - [Search the statistics' project lists](#search-the-statistics-project-lists)
 - [Keep a run going while another page of the app is open](#keep-a-run-going-while-another-page-of-the-app-is-open)
@@ -862,6 +863,10 @@ If extraction turns out painfully slow: faint labelled lines for the staff lines
       - **Kinderscenen** (first edition, p. 3, system 2; a low-resolution scan, 9.5 px per staff space): pass 1 found nearly every filled head; **pass 2's 11 heads were all false, on beams**: once the heads at a beam's ends are masked, a short stretch of a double beam (as thick as a head at that resolution) passes the filled template, the risk of masking we expected. Needs a guard (e.g. rejecting heads on a long thick stroke, the stroke test). No clean hollow head, so the rectangle slit; the half note of measure 3 missed. 0.13 s line removal, 0.31 s matching.
     - **The templates measured on all systems of the page** (2026-12-08, the project owner; in production perhaps on all pages; `TEMPLATE_OUT`/`TEMPLATE_IN` in `fast.ts`, `run-page.py`): every staff the staves script found, lines and ledger lines removed, the head and the slit measured there, then used on the system. Für Elise: 311 seeds instead of 69, the head 1.50 × 1.07 staff spaces instead of 1.46 × 1.01, tilt 34.7° instead of 32.0°; **the sixteenth rests nearly all gone** (one left); the two high notes with ledger lines still missed; the slit still measured from false holes. Kinderscenen: 200 seeds, the same shape; only one clean hollow head on the page, so the rectangle slit again; pass 2's false heads on beams unchanged (masking, not measurement). Measuring took 0.75 + 0.90 s (Kinderscenen), 2.6 + 10.1 s (Für Elise at full size; lines + measuring), once per page or for all pages.
     - **Resolution** (2026-12-08): Für Elise at half size (18.9 px per staff space, the templates measured on the page at that size): one head fewer (41 of 42: the first eighth of measure 4), the centres within a median of 1.5 px and at most 3.8 px of the full-size ones (at full size; at most 0.1 staff spaces); no visible degradation, and 3 to 4 times faster (measuring 0.83 + 2.45 s, the system 0.28 + 0.82 s). Scaling every page to a standard staff space (about 20 px) before detection looks worth it.
+    - **Since 2026-12-09:** vertical strokes are out of the algorithm (kept for later, `VSTROKES`; see "Notehead detection on Kinderscenen"), beams stay. When too few holes are measured, the slit falls back to default proportions (semi-axes 0.8 and 0.3 of the head's, the head's tilt), not the rectangle; `HOLE_FORCE` sets it by hand.
+    - **The edge test** (2026-12-09, `EDGE`, the idea of testing roundness): from the fitted centre, in 16 directions around the template's ellipse, the ink (holes filled) is followed outwards until it turns to paper; a direction agrees when that happens between 0.8 and 1.25 of the ellipse's radius there; at least 12 must agree (for the slit template the walk starts beyond the hole). Results: Kinderscenen, the last 4 false heads on beams gone, no real head lost; Für Elise unchanged at 12 (the rest goes at 13, the flag at 14); Clair de lune unchanged; **Consolations loses a real head** (one of a chord's two heads a second apart, side by side, with a ledger line: its neighbour takes too many directions). Not kept as it is; ideas: count a direction as agreeing when the ink running on is another head already found (after the passes), or allow more directions on the side where a neighbour sits.
+    - **To do: a check for the hole measurement,** the equivalent of the seeds' (a hole must belong to a hollow head: one enclosed component, deduplicated as a component, near the head's centre, within about 0.15 staff spaces; elongated roughly along the head; its area a plausible share of the head's), so that sharps, pedal stars and flags don't make the slit (as on Für Elise).
+    - **A rule to look at first if clean heads are ever hard to find on a score:** a seed's core may be at most 0.8 staff spaces tall (and 1.2 wide); the project owner finds it odd.
     - **The drafts** (`packages/imaging/scripts/notehead-experiment/`, throwaway, with a README): `stafflines.ts` (staff lines, `LEDGERS` for ledger lines), `templates.ts` (both templates; `HBAND` the horizontal band, `MASK` the masked sweep, `ONE`/`SLITONE` the single-template trials, `PROBE` the diagnosis, a 7th argument for the debugging pictures). To be rewritten for `packages/imaging` when built.
     - **Not yet run:** the Consolations experiment itself (pitches and durations with and without dots); the template matching now makes it possible.
     - **The image's size at the provider:** the stretch crops (1063 and 1526 px wide) are under Claude's 1568 px limit, so the dots reach the model as drawn; on system crops (2576 px, scaled to about 60%) a dot's size must be set from the size the model receives.
@@ -886,6 +891,12 @@ Look at the notehead detection (the task "Pitch guides": two templates measured 
 - **Stroke ink must still count in the outer ring.** A first version discounted it there, as masked heads are: on Für Elise, the lower of a double beam wasn't detected while the upper was, the upper no longer counted in the lower's ring, and the lower beam passed as a row of heads (11 false heads). Discounting in the ring is only safe for ink certainly identified; rejecting templates on stroke ink is safe regardless.
 - **Kinderscenen's stems** nearly vanish in the binary image (faint grey strokes in this scan), so its vertical strokes are mostly bar lines.
 
+**Vertical strokes taken out again** (2026-12-09, the project owner): they were meant to keep heads out of thick bar lines (a repeat's), but stems bothered no one and the rule risks ruling out real heads; kept in the code for later (`VSTROKES`), off. Only the beams stay in the algorithm.
+
+**The half note of measure 3, with an elliptical slit** (2026-12-09): the slit set by hand (`HOLE_FORCE`: semi-axes 0.75 and 0.4 of the head's, tilt 40° to the staff, the head's 39°; the hole's two slivers lie inside it) finds it (body 90% ink); so do 0.7 × 0.35 at 40°, 0.7 × 0.3 at 50°, and the new default (0.8 × 0.3, the head's tilt), which now replaces the rectangle when too few holes are measured.
+
+**The edge test** (2026-12-09, `EDGE` in `fast.ts`; see the task "Pitch guides"): it removed the last 4 false heads on beams (two beams of measure 4, found in pass 1 and 2), no real head lost: Kinderscenen now has none on beams.
+
 ### Notehead detection on Für Elise
 `#experiment`
 
@@ -896,6 +907,13 @@ The same for Für Elise (Leipzig edition, `testset/beethoven_fuer_elise_leipzig.
 - **The "head lost at half size" was a false head at full size,** on the flag of the first eighth of measure 4 (inside 95% fat ink, ring 20%); at half size the flag doesn't match, and the real head above it is found at both sizes. So half size is better here, not worse.
 - **False heads:** at full size, the sixteenth rest in measure 2 (its hook a round blob: inside 94%, ring 23%) and that flag; at half size only the rest. The model can judge both.
 - **The false holes** (35 measured on the page): holes in sharps, in the pedal marks' stars, and in flags, each counted about twice. On the page, after hole filling, a sharp's small holes are filled and its body becomes a solid blob that the filled template accepts; the hole measurement then trusts that fit and measures the sharp's hole. Deduplicating by the hole's centroid isn't enough (two fits on one blob see different parts of the hole). Needed: a check that a hole belongs to a hollow head: one enclosed component, deduplicated as a component, near the head's centre (within about 0.15 staff spaces), elongated roughly along the head, its area a plausible share of the head's.
+
+**The edge test** (2026-12-09): at its default (12 of 16 directions) it leaves the rest and the flag; at 13 the rest goes, at 14 both (40 heads, no real head lost here). But on Consolations already 12 removes a real head (one of a chord's two heads a second apart, side by side), so a stricter limit costs chords.
+
+### Fix the notehead templates by hand
+`#optional` `#idea`
+
+The project owner (2026-12-09), for the notehead detection (the task "Pitch guides"): let people fix the templates when the measurement was poor. For each kind (filled, hollow), the user scrolls through the score to a note of that kind, a simplified template is laid over it (e.g. the outer ring and the horizontal band in the slit), and they zoom in until it sits on the notehead; then sliders for the angle, the eccentricity and the rest until the template fits the head exactly. That would also save scores whose templates were measured badly.
 
 ### Sort the statistics' project lists by name
 `#optional`
