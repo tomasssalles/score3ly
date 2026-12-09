@@ -219,8 +219,10 @@ function runningCounts(img: Uint8Array): Int32Array {
 //   staff spaces) no steeper than 35°, its median run is under 0.9 of the head's height (thinner than a head, which
 //   in old prints is not by much), and its runs are evenly long (the middle 80% within 0.25 staff spaces: a head's
 //   grow and shrink across it). Never vertical.
-// - Vertical strokes: in each column, the vertical runs of ink at least 3 staff spaces long: bar lines (at least a
-//   staff's height), thick or thin, and stems, which a head doesn't use either.
+// - Vertical strokes: in each column, the vertical runs of ink at least a staff's height long (4 staff spaces: bar
+//   lines, thick or thin, and long stems), and of them only the pixels whose horizontal run is at most 0.6 staff
+//   spaces: a column through a chord's touching heads (three or four of them can reach a staff's height) is wide
+//   across at every head, so it isn't marked; a stem is, except where it joins its head.
 // A template's inside (filled) or body (slit) may hold at most 30% stroke ink.
 const STROKES = !!process.env.STROKES;
 const stroke = new Uint8Array(W * H); // 1 beam, 2 vertical
@@ -232,7 +234,14 @@ if (STROKES) {
       if (!raw[y * W + x]) { y++; continue; }
       let y1 = y;
       while (y1 + 1 < H && raw[(y1 + 1) * W + x]) y1++;
-      if (y1 - y + 1 >= 3 * S) for (let r = y; r <= y1; r++) stroke[r * W + x] = 2;
+      if (y1 - y + 1 >= 4 * S) for (let r = y; r <= y1; r++) {
+        // ...and only where the ink is thin across: its horizontal run at most 0.6 staff spaces (a head is about 1.5
+        // wide, so a column through a chord's touching heads isn't a stroke)
+        let a = x, b = x;
+        while (a > 0 && raw[r * W + a - 1]) a--;
+        while (b < W - 1 && raw[r * W + b + 1]) b++;
+        if (b - a + 1 <= 0.6 * S) stroke[r * W + x] = 2;
+      }
       y = y1 + 1;
     }
   }
