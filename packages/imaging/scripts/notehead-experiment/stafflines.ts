@@ -158,7 +158,9 @@ if (process.env.LEDGERS) {
             let x1 = x;
             while (x1 + 1 < W && inkNear(x1 + 1)) x1++;
             const len = x1 - x + 1;
+            if (process.env.LEDGER_BOX && len >= 0.5 * S) { const [bx0, bx1, by0, by1] = process.env.LEDGER_BOX.split(",").map(Number); if (x1 >= bx0 && x <= bx1 && rowAt(x) >= by0 && rowAt(x) <= by1) console.error(`stretch of ink ${x}..${x1} row ${rowAt(x)} (offset ${o}): ${(len / S).toFixed(2)} staff spaces (need 1.2 to 4, i.e. ${(1.2 * S).toFixed(1)} to ${(4 * S).toFixed(1)} px)`); }
             if (len >= 1.2 * S && len <= 4 * S) {
+              if (process.env.LEDGER_BOX) { const [bx0, bx1, by0, by1] = process.env.LEDGER_BOX.split(",").map(Number); if (x1 >= bx0 && x <= bx1 && rowAt(x) >= by0 && rowAt(x) <= by1) console.error(`candidate ${x}..${x1} row ${rowAt(x)} (offset ${o}), ${((x1 - x + 1) / S).toFixed(2)} staff spaces`); }
               let crossed = false;
               for (let c = x; c <= x1 && !crossed; c++) { const rr = run(c, rowAt(c)); if (rr && rr[1] - rr[0] + 1 > 0.5 * S) crossed = true; }
               if (crossed) {
@@ -184,6 +186,7 @@ if (process.env.LEDGERS) {
                       for (const q of byLen) { sxy += (q.c - mx) * ((q.r[0] + q.r[1]) / 2 - my); sxx += (q.c - mx) ** 2; }
                       const m = sxx ? sxy / sxx : 0, tol = Math.max(1, 0.05 * S);
                       good = byLen.filter((q) => Math.abs((q.r[0] + q.r[1]) / 2 - (my + m * (q.c - mx))) <= tol);
+                      if (process.env.LEDGER_BOX) { const [bx0, bx1, by0, by1] = process.env.LEDGER_BOX.split(",").map(Number); if (x1 >= bx0 && x <= bx1 && rowAt(x) >= by0 && rowAt(x) <= by1) console.error(`stretch ${x}..${x1} row ${rowAt(x)} (offset ${o}): ${cl.length} clean columns ${cl.map((q) => q.c).join(",")}; ${byLen.length} of even thickness; ${good.length} on the line; need at least ${(0.8 * cl.length).toFixed(1)} and ${(0.5 * S).toFixed(1)}`); }
                       if (good.length < 0.8 * cl.length || good.length < 0.5 * S) good = [];
                       // FOLLOW (2026-12-09): the stroke is followed beyond the stretch in both directions, as a line:
                       // column by column, a thin run (at most twice a staff line) whose middle stays within 1.5 px of the
