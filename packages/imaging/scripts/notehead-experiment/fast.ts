@@ -385,6 +385,7 @@ function edgeOk(cx: number, cy: number, k: number, st: number, from: number): bo
       }
       counted++;
     }
+    if (process.env.EDGEDBG) { const [qx, qy] = process.env.EDGEDBG.split(",").map(Number); if (Math.abs(cx - qx) <= 4 && Math.abs(cy - qy) <= 4) console.error(`edge3 at (${cx}, ${cy}) size ${k} from ${from}: ${agree}/${counted}`); }
     return counted >= 6 && agree >= 0.75 * counted;
   }
   let agree = 0;
