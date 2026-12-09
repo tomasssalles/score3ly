@@ -158,5 +158,7 @@ for (let i = 0; i < W * H; i++) {
   ppm[3 * i + 2] = removed[i] ? 0 : gray[i];
 }
 writeFileSync(`${prefix}.removed.pgm`, Buffer.concat([Buffer.from(`P5\n${W} ${H}\n255\n`), pgm]));
+// <prefix>.lines.raw: the mask, 1 where a staff or ledger line's own pixels are (what removal erases), else 0
+writeFileSync(`${prefix}.lines.raw`, Buffer.from(removed));
 writeFileSync(`${prefix}.marked.ppm`, Buffer.concat([Buffer.from(`P6\n${W} ${H}\n255\n`), ppm]));
 console.log(`threshold ${threshold}, line thickness ${thickness} px`);

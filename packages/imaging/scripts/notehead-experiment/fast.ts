@@ -34,6 +34,13 @@ for (let t = 0; t < 256; t++) {
 }
 const raw = new Uint8Array(W * H);
 for (let i = 0; i < W * H; i++) raw[i] = gray[i] <= threshold ? 1 : 0;
+// LINEMASK=file (2026-12-09): the image keeps its staff and ledger lines, and the file marks their own pixels (1, as
+// stafflines.ts would erase them). The lines are ignored where it matters instead of removed: the slit template has
+// no horizontal band, and line pixels inside its hole count as paper (rawNL); the holes are found with the lines as
+// ink (a head in a space keeps its ring whole), and two holes separated only by a line's pixels are one (a head on a
+// line).
+const LM: Uint8Array | null = process.env.LINEMASK ? new Uint8Array(readFileSync(process.env.LINEMASK)) : null;
+const rawNL = LM ? raw.map((v, i) => (v && !LM[i] ? 1 : 0)) : raw;
 const ink = raw.slice();
 // CLOSE=r: holes are looked for on the ink closed by a square of r pixels each way (dilated, then eroded), so a hollow
 // head whose ring has a crack of up to about 2r pixels still encloses its hole; only the hole is filled, on the ink.
@@ -55,6 +62,7 @@ if (process.env.CLOSE) {
 // The filled regions, labelled (for the hole measurement with HOLEV): REGION[p] is the region's index, or -1.
 const REGION = new Int32Array(W * H).fill(-1);
 const REGIONS: number[][] = [];
+const comps: { px: number[]; border: boolean }[] = [], compOf = new Int32Array(W * H).fill(-1);
 {
   const seen = new Uint8Array(W * H);
   for (let start = 0; start < W * H; start++) {
@@ -72,7 +80,63 @@ const REGIONS: number[][] = [];
         if (!enc[q] && !seen[q]) { seen[q] = 1; region.push(q); }
       }
     }
+    if (LM) { comps.push({ px: region, border }); for (const p of region) compOf[p] = comps.length - 1; continue; }
     if (!border && region.length < 0.6 * S * S) { for (const p of region) { ink[p] = 1; REGION[p] = REGIONS.length; } REGIONS.push(region); }
+  }
+  if (LM) {
+    // union the paper components on either side of a run of line pixels (one column), the run joining them
+    const parent = comps.map((_, i) => i), extra: number[][] = comps.map(() => []);
+    const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+    const sz = comps.map((c) => c.px.length), bord = comps.map((c) => c.border);
+    for (let x = 0; x < W; x++) {
+      let y = 0;
+      while (y < H) {
+        if (!LM[y * W + x]) { y++; continue; }
+        let y1 = y;
+        while (y1 + 1 < H && LM[(y1 + 1) * W + x]) y1++;
+        const a = y > 0 ? compOf[(y - 1) * W + x] : -1, b = y1 < H - 1 ? compOf[(y1 + 1) * W + x] : -1;
+        // only while both stay small: a ring lying on a line is marked as line too, and must not join its hole to the
+        // staff space beyond
+        const small = (r: number) => !bord[r] && sz[r] < 0.6 * S * S;
+        if (a >= 0 && b >= 0 && find(a) !== find(b) && small(find(a)) && small(find(b)) && sz[find(a)] + sz[find(b)] + y1 - y + 1 < 0.6 * S * S) {
+          const ra = find(a), rb = find(b);
+          parent[rb] = ra; for (const p of extra[rb]) extra[ra].push(p);
+          sz[ra] += sz[rb] + y1 - y + 1; bord[ra] = bord[ra] || bord[rb];
+          for (let r = y; r <= y1; r++) extra[ra].push(r * W + x);
+        } else if (a >= 0 && b >= 0 && find(a) === find(b) && small(find(a))) { for (let r = y; r <= y1; r++) extra[find(a)].push(r * W + x); sz[find(a)] += y1 - y + 1; }
+        y = y1 + 1;
+      }
+    }
+    const size = new Map<number, number>(), border = new Map<number, boolean>(), members = new Map<number, number[]>();
+    comps.forEach((c, i) => { const r = find(i); size.set(r, (size.get(r) ?? 0) + c.px.length); border.set(r, (border.get(r) ?? false) || c.border); if (!members.has(r)) members.set(r, []); members.get(r)!.push(i); });
+    for (const [r, n] of size) {
+      if (border.get(r) || n + extra[r].length >= 0.6 * S * S) continue;
+      const all: number[] = [];
+      for (const i of members.get(r)!) for (const p of comps[i].px) all.push(p);
+      for (const p of extra[r]) all.push(p);
+      for (const p of all) REGION[p] = REGIONS.length; // (not filled into the ink: see below)
+      REGIONS.push(all);
+    }
+    // The ink for the templates is filled as without the mask, on the image without the line pixels: filling every
+    // pocket the lines enclose (between lines and bar lines, stems, heads) would make fat ink of them.
+    const seen2 = new Uint8Array(W * H);
+    for (let start = 0; start < W * H; start++) {
+      if (rawNL[start] || seen2[start]) continue;
+      const region = [start];
+      seen2[start] = 1;
+      let border = false;
+      for (let k = 0; k < region.length; k++) {
+        const p = region[k], x = p % W, y = (p - x) / W;
+        if (x === 0 || y === 0 || x === W - 1 || y === H - 1) border = true;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+          const q = ny * W + nx;
+          if (!rawNL[q] && !seen2[q]) { seen2[q] = 1; region.push(q); }
+        }
+      }
+      if (!border && region.length < 0.6 * S * S) for (const p of region) ink[p] = 1;
+    }
   }
 }
 
@@ -329,7 +393,7 @@ const isStroke = new Uint8Array(W * H);
 for (let i = 0; i < W * H; i++) isStroke[i] = stroke[i] ? 1 : 0;
 const fatNS = new Uint8Array(W * H);
 for (let i = 0; i < W * H; i++) fatNS[i] = fat[i] && !isStroke[i] ? 1 : 0;
-const PRAW = runningCounts(raw), PFAT = runningCounts(fat), PSTR = runningCounts(isStroke), PFATNS = runningCounts(fatNS);
+const PRAW = runningCounts(raw), PSTRIP = runningCounts(rawNL), PFAT = runningCounts(fat), PSTR = runningCounts(isStroke), PFATNS = runningCounts(fatNS);
 const STROKE_MAX = 0.3;
 // EDGE=1: the edge test. From the fitted centre, in 16 directions around the template's ellipse, the ink (holes
 // filled) is followed outwards until it turns to paper; the direction agrees when that happens between 0.8 and 1.25
@@ -462,12 +526,12 @@ function slit(k: number, st = 0) {
       const ch = Math.cos(HOLE.th + ANG[st]), sh = Math.sin(HOLE.th + ANG[st]);
       const uh = dx * ch + dy * sh, vh = -dx * sh + dy * ch;
       const rh = Math.sqrt((uh / (HOLE.a * k)) ** 2 + (vh / (HOLE.b * k)) ** 2);
-      if (rh <= 0.9) { if (Math.abs(dy) > 0.15 * S) strip.push([dx, dy]); }
+      if (rh <= 0.9) { if (LM || Math.abs(dy) > 0.15 * S) strip.push([dx, dy]); }
       else if (rh >= 1.1) body.push([dx, dy]);
       continue;
     }
     if (Math.abs(v) <= 0.25 * b && Math.abs(u) <= 0.7 * a) {
-      if (Math.abs(dy) <= 0.15 * S) continue;
+      if (!LM && Math.abs(dy) <= 0.15 * S) continue;
       strip.push([dx, dy]);
     } else body.push([dx, dy]);
   }
@@ -584,17 +648,17 @@ function measureHoles(): { a: number; b: number; th: number } | null {
       const lim = HOLEV >= 6 ? 1.0 : 0.85;
       for (const p of pts) { const x = p % W, y = (p - x) / W; if (rEll(x - f.mx, y - f.my, f.k, f.st ?? 0) > lim) return `reaches past ${lim}`; }
     }
-    if (HOLEV >= 7) { const n = ringOk(f); if (n < 12) return `no ring (${n}/16)`; }
+    if (HOLEV >= 7) { const n = ringOk(f, new Set(pts)); if (n < 12) return `no ring (${n}/16)`; }
     if (HOLEV >= 3 && h.area < 0.1) return `small (${(h.area * 100).toFixed(0)}% of the head)`;
     return "";
   };
-  const ringOk = (f: Fit) => {
+  const ringOk = (f: Fit, hole: Set<number>) => {
     const a = T.a * f.k, b = T.b * f.k, c = Math.cos(T.th + ANG[f.st ?? 0]), sn = Math.sin(T.th + ANG[f.st ?? 0]);
     let agree = 0;
     for (let j = 0; j < 16; j++) {
       const ph = (j * Math.PI) / 8, ux = a * Math.cos(ph), vy = b * Math.sin(ph);
       const dx = ux * c - vy * sn, dy = ux * sn + vy * c;
-      const at = (q: number) => { const X = Math.round(f.mx + (q / 20) * dx), Y = Math.round(f.my + (q / 20) * dy); return X >= 0 && Y >= 0 && X < W && Y < H && raw[Y * W + X] === 1; };
+      const at = (q: number) => { const X = Math.round(f.mx + (q / 20) * dx), Y = Math.round(f.my + (q / 20) * dy); return X >= 0 && Y >= 0 && X < W && Y < H && raw[Y * W + X] === 1 && !hole.has(Y * W + X); };
       let q = 0;
       while (q <= 19 && !at(q)) q++;
       if (q > 19) continue; // no ink before 0.95: open
@@ -607,7 +671,36 @@ function measureHoles(): { a: number; b: number; th: number } | null {
   const dump: { kind: string; why: string; pts: number[] }[] = [];
   // 1.-3.: the filled regions inside filled fits
   const best = new Map<number, { f: Fit; d: number }>();
-  for (const f of fits) {
+  // With the line mask, the holes are found with the lines as ink, so a head whose ring touches the lines needn't have
+  // a filled fit (on the ink without the lines, its hole is open): every region is a candidate, the head's ellipse
+  // placed at its centroid (size 1).
+  if (LM) REGIONS.forEach((reg, id) => {
+    let mx = 0, my = 0;
+    for (const p of reg) { mx += p % W; my += (p - (p % W)) / W; }
+    mx /= reg.length; my /= reg.length;
+    // ...where the head's shape fits around it, as the filled template would on the image with the hole filled:
+    // the ellipse (inside 0.95) at least 0.9 ink or hole, the ring (1.2 to 1.6) at most 0.25 ink without the
+    // lines, near the centroid (within 0.3 staff spaces) at one of the three sizes; the best such position is the fit
+    const inReg = new Set(reg), stf = nearestStaff(Math.round(mx), Math.round(my));
+    let bf: Fit | null = null;
+    const M = Math.ceil(0.3 * S);
+    if (reg.length < 0.5 * Math.PI * T.a * T.b * 1.1 * 1.1) for (const k of [0.9, 1, 1.1]) {
+      const ins = band(k, 0, 0.95, stf), ring = band(k, 1.2, 1.6, stf);
+      for (let Y = Math.round(my) - M; Y <= Math.round(my) + M; Y++) for (let X = Math.round(mx) - M; X <= Math.round(mx) + M; X++) {
+        let a = 0, n = 0;
+        for (const [dx, dy] of ins) { const x = X + dx, y = Y + dy; n++; if (x >= 0 && y >= 0 && x < W && y < H && (raw[y * W + x] || inReg.has(y * W + x))) a++; }
+        if (a < 0.9 * n) continue;
+        let o = 0;
+        for (const [dx, dy] of ring) { const x = X + dx, y = Y + dy; if (x >= 0 && y >= 0 && x < W && y < H && rawNL[y * W + x] && !inReg.has(y * W + x)) o++; }
+        if (o > 0.25 * ring.length) continue;
+        const score = a / n - o / ring.length;
+        if (!bf || score > bf.score) bf = { kind: "filled", x: X, y: Y, score, k, mx: X, my: Y, st: stf };
+      }
+    }
+    if (bf) best.set(id, { f: bf, d: 0 });
+    else if (process.env.HOLES_LIST) console.error(`hole at (${mx.toFixed(0)}, ${my.toFixed(0)}), ${reg.length} px: no head's shape around it`);
+  });
+  if (!LM) for (const f of fits) {
     const ids = new Set<number>();
     for (const [dx, dy] of band(f.k, 0, 0.95, f.st ?? 0)) {
       const X = f.mx + dx, Y = f.my + dy;
@@ -642,7 +735,7 @@ function measureHoles(): { a: number; b: number; th: number } | null {
       const stf = nearestStaff(x, y);
       let bf: Fit | null = null;
       for (const sh of slits[stf]) {
-        const st = count(PRAW, sh.strip, x, y, NaN, 0.3 * sh.strip.n); if (st < 0 || st / sh.strip.n > 0.3) continue;
+        const st = count(PSTRIP, sh.strip, x, y, NaN, 0.3 * sh.strip.n); if (st < 0 || st / sh.strip.n > 0.3) continue;
         const bo = count(PRAW, sh.body, x, y, 0.8 * sh.body.n, NaN); if (bo < 0 || bo / sh.body.n < 0.8) continue;
         const o = count(PFAT, sh.ring, x, y, NaN, RING_MAX * sh.ring.n); if (o < 0 || o / sh.ring.n > RING_MAX) continue;
         const score = bo / sh.body.n - st / sh.strip.n - o / sh.ring.n;
@@ -656,20 +749,20 @@ function measureHoles(): { a: number; b: number; th: number } | null {
     for (const f of heads) {
       // the paper nearest the centre, then the paper connected to it within 0.85 of the ellipse
       let seed = -1, sd = Infinity;
-      for (const [dx, dy] of band(f.k, 0, 0.3, f.st ?? 0)) { const X = f.mx + dx, Y = f.my + dy; if (!raw[Y * W + X] && Math.hypot(dx, dy) < sd) { sd = Math.hypot(dx, dy); seed = Y * W + X; } }
+      for (const [dx, dy] of band(f.k, 0, 0.3, f.st ?? 0)) { const X = f.mx + dx, Y = f.my + dy; if (!rawNL[Y * W + X] && Math.hypot(dx, dy) < sd) { sd = Math.hypot(dx, dy); seed = Y * W + X; } }
       if (seed < 0) continue;
       const pts = [seed], seen = new Set([seed]);
       for (let i = 0; i < pts.length; i++) {
         const p = pts[i], x = p % W, y = (p - x) / W;
         for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
           const X = x + ex, Y = y + ey, q = Y * W + X;
-          if (X < 0 || Y < 0 || X >= W || Y >= H || seen.has(q) || raw[q] || rEll(X - f.mx, Y - f.my, f.k, f.st ?? 0) > 0.85) continue;
+          if (X < 0 || Y < 0 || X >= W || Y >= H || seen.has(q) || rawNL[q] || rEll(X - f.mx, Y - f.my, f.k, f.st ?? 0) > 0.85) continue;
           seen.add(q); pts.push(q);
         }
       }
       const h = shape(pts, f);
       // (the flood stops at 0.85, so only the centre and the size are checked here)
-      const ring = HOLEV >= 7 ? ringOk(f) : 16;
+      const ring = HOLEV >= 7 ? ringOk(f, new Set(pts)) : 16;
       const why = h.off > 0.3 ? `off centre (${h.off.toFixed(2)})` : h.area < 0.1 ? `small (${(h.area * 100).toFixed(0)}%)` : ring < 12 ? `no ring (${ring}/16)` : "";
       if (list) console.error(`hollow head at (${f.x}, ${f.y}): paper ${pts.length} px, ${(h.area * 100).toFixed(0)}% of the head, off ${h.off.toFixed(2)}: ${why || "kept"}`);
       dump.push({ kind: "bootstrap", why, pts });
@@ -712,7 +805,7 @@ function testSlit(x: number, y: number, loose: number): Fit | null {
   // (no rule that the middle be paper: a line through a hollow head puts ink exactly there)
   let best: Fit | null = null;
   for (const sh of SLITSBY[stf]) {
-    const st = count(PRAW, sh.strip, x, y, NaN, (0.3 + loose) * sh.strip.n);
+    const st = count(PSTRIP, sh.strip, x, y, NaN, (0.3 + loose) * sh.strip.n);
     if (st < 0 || st / sh.strip.n > 0.3 + loose) continue;
     const bo = count(PRAW, sh.body, x, y, (0.8 - loose) * sh.body.n, NaN);
     if (bo < 0 || bo / sh.body.n < 0.8 - loose) continue;
@@ -760,7 +853,7 @@ function nearest(sites: (i: number) => boolean): Float64Array {
 const FILTER = !!process.env.FILTER;
 const tf0 = performance.now();
 const toInk = FILTER ? nearest((i) => raw[i] === 1) : new Float64Array(0);
-const toPaper = FILTER ? nearest((i) => raw[i] === 0) : new Float64Array(0);
+const toPaper = FILTER ? nearest((i) => rawNL[i] === 0) : new Float64Array(0);
 const dInk = Math.max(...SLITSBY.flat().map((sh) => bound(sh.body, 0.8)));
 const dPaper = Math.max(...SLITSBY.flat().map((sh) => bound(sh.strip, 0.7)));
 const tf1 = performance.now();
