@@ -576,6 +576,10 @@ function testFilled(x: number, y: number): Fit | null {
   for (const [dx, dy] of band(bestFit.k * 1.1, 0, 1, st)) if (fatAt(x + dx, y + dy)) { n++; sx += x + dx; sy += y + dy; }
   return { kind: "filled", x: sx / n, y: sy / n, score: bestFit.score, k: bestFit.k, mx: x, my: y, st };
 }
+// CLUSTERS: see below (candFilled, candSlit).
+const CLUSTERS = !!process.env.CLUSTERS, CL_RING = Number(process.env.CL_RING ?? 0.6);
+type Cand = Fit & { inside: number };
+const cands0: Cand[] = [];
 // NEAR_OUT=file (2026-12-10): near misses of pass 1, for tuning: positions where a template fails, but by little
 // (filled: inside at least 0.8 fat ink, ring at most 0.35; slit: body at least 0.7, slit at most 0.4 ink, ring at
 // most 0.35), with all their measures; the best per 0.35 staff spaces kept.
@@ -585,7 +589,8 @@ for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
   if (dist[y * W + x] < CORE) continue;
   const f = testFilled(x, y);
   if (f) fits.push(f);
-  else if (NEAR) {
+  else if (CLUSTERS) candFilled(x, y);
+  if (!f && NEAR) {
     const st = nearestStaff(x, y);
     for (const sh of SHAPES[st]) {
       const fin = count(PFAT, sh.inside, x, y, 0.8 * sh.inside.n, NaN) / sh.inside.n;
@@ -934,6 +939,46 @@ function testSlit(x: number, y: number, loose: number): Fit | null {
   }
   return best;
 }
+// CLUSTERS=1 (2026-12-10, the project owner): touching heads that rule each other out. A chord's heads can each fail
+// alone, the ring (or the edge test) catching the neighbours, so none is found in pass 1 and later passes can't add
+// any. Pass 1 collects candidates: positions where a template passes everything but the ring (at most CL_RING, 0.6)
+// or the edge test. When the passes find nothing more, the candidates that touch are grouped into clusters, and each
+// cluster's subsets are judged as outcomes: a subset is valid when no two members' bodies overlap (beyond 5% of the
+// smaller), none overlaps a head found, and every member passes the ring with the other members' ellipses (1.1)
+// discounted, and the edge test with them as excuses. The valid subset with the most members wins (then the best
+// summed score); it is accepted, and the passes go on from it (and the clusters again, at most 3 rounds). A false
+// head among real ones is built from their ink, so it overlaps them, and only the real ones can be chosen together.
+// (CLUSTERS, CL_RING and the candidates are declared before pass 1, which collects them)
+function candFilled(x: number, y: number) {
+  const st = nearestStaff(x, y);
+  let best: Cand | null = null;
+  for (const sh of SHAPES[st]) {
+    const fin = count(PF, sh.inside, x, y, 0.9 * sh.inside.n, NaN);
+    if (fin < 0 || fin / sh.inside.n < 0.9) continue;
+    if (STROKES) { const si = count(PSTR, sh.inside, x, y, NaN, STROKE_MAX * sh.inside.n); if (si < 0 || si / sh.inside.n > STROKE_MAX) continue; }
+    const fr = count(PR, sh.ring, x, y, NaN, CL_RING * sh.ring.n);
+    if (fr < 0) continue;
+    const score = fin / sh.inside.n - fr / sh.ring.n;
+    if (!best || score > best.score) best = { kind: "filled", x, y, score, k: sh.k, mx: x, my: y, st, inside: fin / sh.inside.n };
+  }
+  if (best) cands0.push(best);
+}
+function candSlit(x: number, y: number) {
+  const stf = nearestStaff(x, y);
+  let best: Cand | null = null;
+  for (const sh of (isFinite(BAND_FAR) && farFromStaves(x, y) ? SLITSBAND : SLITSBY)[stf]) {
+    const so = count(PSTRIP, sh.strip, x, y, NaN, 0.3 * sh.strip.n);
+    if (so < 0 || so / sh.strip.n > 0.3) continue;
+    const bo = count(PB, sh.body, x, y, 0.8 * sh.body.n, NaN);
+    if (bo < 0 || bo / sh.body.n < 0.8) continue;
+    if (STROKES) { const sb = count(PSTR, sh.body, x, y, NaN, STROKE_MAX * sh.body.n); if (sb < 0 || sb / sh.body.n > STROKE_MAX) continue; }
+    const o = count(PR, sh.ring, x, y, NaN, CL_RING * sh.ring.n);
+    if (o < 0) continue;
+    const score = bo / sh.body.n - so / sh.strip.n - o / sh.ring.n;
+    if (!best || score > best.score) best = { kind: "hollow", x, y, score, k: sh.k, mx: x, my: y, st: stf, inside: bo / sh.body.n };
+  }
+  if (best) cands0.push(best);
+}
 // With FILTER: positions that can't pass are skipped, by a test derived from the slit template's own limits.
 // - Its body must be at least 0.8 ink: if the nearest ink is farther than d, every body pixel within d of the centre
 //   is paper, so the body holds at most the pixels farther than d; d_ink is the smallest d for which those are fewer
@@ -998,6 +1043,7 @@ if (process.env.COARSE) {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     if (!possible(x, y)) continue; tests++; const f = testSlit(x, y, 0);
     if (f) { fits.push(f); continue; }
+    if (CLUSTERS) candSlit(x, y);
     if (!NEAR) continue;
     const stf = nearestStaff(x, y);
     for (const sh of (isFinite(BAND_FAR) && farFromStaves(x, y) ? SLITSBAND : SLITSBY)[stf]) {
@@ -1099,7 +1145,103 @@ if (process.env.PASSES) {
   };
   const reach = Math.ceil(1.6 * T.a * 1.1 + 1.1 * T.a * 1.1 + 1);
   let fresh: Fit[] = kept;
-  for (let pass = 2; fresh.length; pass++) {
+  // CLUSTERS (see candFilled): when a pass finds nothing more, the clusters of candidates, at most 3 rounds
+  const clusterStep = (pass: number): Fit[] => {
+    const R11 = (f: Fit) => band(f.k * 1.1, 0, 1, f.st ?? 0).map(([dx, dy]) => (f.my + dy) * W + f.mx + dx).filter((q) => q >= 0 && q < W * H);
+    const body = (f: Fit) => band(f.k, 0, 0.95, f.st ?? 0).map(([dx, dy]) => (f.my + dy) * W + f.mx + dx).filter((q) => q >= 0 && q < W * H);
+    // the candidates still free: not inside a head found, not near one, their body still passing on the free ink
+    const live = cands0.filter((c) => !masked[c.my * W + c.mx] && kept.every((g) => Math.hypot(g.x - c.x, g.y - c.y) >= NMS) && (() => {
+      if (c.kind === "filled") { const sh = SHAPES[c.st ?? 0].find((z) => z.k === c.k)!; return count(PF, sh.inside, c.mx, c.my, NaN, NaN) / sh.inside.n >= 0.9; }
+      const sh = (isFinite(BAND_FAR) && farFromStaves(c.mx, c.my) ? SLITSBAND : SLITSBY)[c.st ?? 0].find((z) => z.k === c.k)!;
+      return count(PB, sh.body, c.mx, c.my, NaN, NaN) / sh.body.n >= 0.8;
+    })());
+    // one per 0.35 staff spaces, the best kept
+    live.sort((p, q) => q.score - p.score);
+    const C: Cand[] = [];
+    for (const c of live) if (C.every((g) => Math.hypot(g.mx - c.mx, g.my - c.my) > 0.35 * S)) C.push(c);
+    // clusters: candidates within reach of each other's ring
+    const linkD = 2 * T.a * 1.1, comp = C.map((_, i) => i);
+    const find = (i: number): number => (comp[i] === i ? i : (comp[i] = find(comp[i])));
+    for (let i = 0; i < C.length; i++) for (let j = i + 1; j < C.length; j++) if (Math.hypot(C[i].mx - C[j].mx, C[i].my - C[j].my) <= linkD) comp[find(j)] = find(i);
+    const groups = new Map<number, number[]>();
+    C.forEach((_, i) => { const r = find(i); if (!groups.has(r)) groups.set(r, []); groups.get(r)!.push(i); });
+    const out: Fit[] = [];
+    let skipped = 0, judged = 0;
+    for (const g of groups.values()) {
+      if (g.length < 2) continue;
+      if (g.length > 14) { skipped++; continue; }
+      judged++;
+      const bodies = g.map((i) => new Set(body(C[i]))), r11 = g.map((i) => new Set(R11(C[i])));
+      // members that overlap a head found can't be chosen
+      const taken = BODYFREE ? used : masked, free = g.map((_, a) => [...bodies[a]].filter((q) => taken[q]).length <= 0.05 * bodies[a].size);
+      const clash = g.map((_, a) => g.map((_, b) => { if (a === b) return false; let n = 0; for (const q of bodies[a]) if (bodies[b].has(q)) n++; return n > 0.05 * Math.min(bodies[a].size, bodies[b].size); }));
+      const valid = (set: number[]) => {
+        let total = 0;
+        for (const a of set) {
+          const c = C[g[a]];
+          const sh = c.kind === "filled" ? SHAPES[c.st ?? 0].find((z) => z.k === c.k)! : (isFinite(BAND_FAR) && farFromStaves(c.mx, c.my) ? SLITSBAND : SLITSBY)[c.st ?? 0].find((z) => z.k === c.k)!;
+          const ringOffs = band(c.k, 1.2, 1.6, c.st ?? 0);
+          let ink = 0;
+          for (const [dx, dy] of ringOffs) {
+            const X = c.mx + dx, Y = c.my + dy;
+            if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+            const q = Y * W + X;
+            if (!fat[q] || masked[q] || set.some((b) => b !== a && r11[b].has(q))) continue;
+            ink++;
+          }
+          const ring = ink / ringOffs.length;
+          if (ring > RING_MAX) return -1;
+          const others = set.filter((b) => b !== a).map((b) => C[g[b]]);
+          ACCEPTED.push(...others);
+          const ok = edgeOk(c.mx, c.my, c.k, c.st ?? 0, c.kind === "filled" ? 0 : 0.75);
+          ACCEPTED.length -= others.length;
+          if (!ok) return -1;
+          total += c.inside - ring;
+          void sh;
+        }
+        return total;
+      };
+      // the subsets without clashes, largest first: the first size with a valid subset wins, the best score among them
+      let best: number[] | null = null, bestScore = -Infinity, bestSize = 0;
+      const n = g.length, sets: number[][] = [];
+      const grow = (i: number, cur: number[]) => {
+        if (i === n) { if (cur.length >= 2) sets.push([...cur]); return; }
+        if (free[i] && cur.every((b) => !clash[i][b])) { cur.push(i); grow(i + 1, cur); cur.pop(); }
+        grow(i + 1, cur);
+      };
+      grow(0, []);
+      sets.sort((p, q) => q.length - p.length);
+      for (const set of sets) {
+        if (set.length < bestSize) break;
+        const sc = valid(set);
+        if (sc < 0) continue;
+        if (set.length > bestSize || sc > bestScore) { best = set; bestScore = sc; bestSize = set.length; }
+      }
+      if (!best) continue;
+      for (const a of best) {
+        const c = C[g[a]];
+        let fit: Fit = { kind: c.kind, x: c.mx, y: c.my, score: c.score, k: c.k, mx: c.mx, my: c.my, st: c.st };
+        if (c.kind === "filled") {
+          let m = 0, sx = 0, sy = 0;
+          for (const [dx, dy] of band(c.k * 1.1, 0, 1, c.st ?? 0)) if (fatAt(c.mx + dx, c.my + dy)) { m++; sx += c.mx + dx; sy += c.my + dy; }
+          if (m) fit = { ...fit, x: sx / m, y: sy / m };
+        }
+        out.push(fit);
+      }
+    }
+    for (const f of out) { kept.push({ ...f, pass }); ACCEPTED.push(f); }
+    console.error(`clusters (pass ${pass}): ${C.length} candidates, ${judged} clusters judged, ${skipped} too large; ${out.length} heads: ${out.map((f) => `${f.kind} (${f.x.toFixed(0)}, ${f.y.toFixed(0)})`).join(", ")}`);
+    return out;
+  };
+  let clusterRounds = 0;
+  for (let pass = 2; ; pass++) {
+    if (!fresh.length) {
+      if (!CLUSTERS || clusterRounds >= 3) break;
+      clusterRounds++;
+      fresh = clusterStep(pass);
+      if (!fresh.length) break;
+      continue;
+    }
     const rows = new Set<number>(), near = new Uint8Array(W * H);
     for (const f of fresh) {
       for (const [dx, dy] of band(f.k * 1.1, 0, 1, f.st ?? 0)) {
