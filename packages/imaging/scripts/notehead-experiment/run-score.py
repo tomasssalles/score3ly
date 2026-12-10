@@ -8,7 +8,7 @@
 #    its staves (the music's width when found, 6 staff spaces above the first staff and below the last); staff and
 #    ledger lines found and masked (stafflines.ts with LEDGERS and STRICT_LEDGERS).
 # 3. The head: the seeds of every page (fast.ts, SEEDS_DUMP), their median.
-# 4. The slit: the holes of every page measured against that head (HEAD_IN, HOLEV=8, HOLES_DUMP), the kept ones of all
+# 4. The slit: the holes of every page measured against that head (HEAD_IN, HOLEV=9: point-symmetric holes only; HOLES_DUMP), the kept ones of all
 #    pages pooled; the bootstrap's (from hollow heads found with the default slit) only if fewer than 3 others; their
 #    median, unless they disagree (spread over 0.3) or are fewer than 3: then the default (0.8 x 0.3 of the head, its
 #    tilt).
@@ -119,7 +119,7 @@ t0 = time.time()
 kept, kept_boot = [], []
 for p in work:
     d = f"{out}/p{p['page']}"
-    fast(p, "/dev/null", HEAD_IN=f"{out}/head.json", HOLE_MEASURED="1", HOLEV="8", HOLES_DUMP=f"{d}/holes.json", HOLES_PTS="0", TEMPLATE_OUT="/dev/null")
+    fast(p, "/dev/null", HEAD_IN=f"{out}/head.json", HOLE_MEASURED="1", HOLEV="9", HOLES_DUMP=f"{d}/holes.json", HOLES_PTS="0", TEMPLATE_OUT="/dev/null")
     hd = json.load(open(f"{d}/holes.json"))
     p["holes"] = {"looked_at": len(hd["holes"]), "kept": sum(1 for x in hd["holes"] if not x["why"] and x["kind"] == "region"), "kept_bootstrap": sum(1 for x in hd["holes"] if not x["why"] and x["kind"] == "bootstrap")}
     for x in hd["holes"]:

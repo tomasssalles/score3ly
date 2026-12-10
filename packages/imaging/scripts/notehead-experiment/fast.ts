@@ -608,7 +608,8 @@ const t1 = performance.now();
 // the default below.
 let HOLE: { a: number; b: number; th: number } | null = null;
 const HOLEV = Number(process.env.HOLEV ?? 0);
-const ROUND = !!process.env.ROUND;
+const ROUND = !!process.env.ROUND || HOLEV >= 9;
+const SYM_MIN = Number(process.env.SYM_MIN ?? 0.85);
 if (TIN) {
   HOLE = TIN.hole ? { a: TIN.hole.a * S, b: TIN.hole.b * S, th: TIN.hole.th } : null;
 } else if (process.env.HOLE_MEASURED && HOLEV > 0) {
@@ -738,10 +739,14 @@ function measureHoles(): { a: number; b: number; th: number } | null {
     if (HOLEV >= 7) { const n = ringOk(f, new Set(pts)); if (n < 12) return `no ring (${n}/16)`; }
     if (HOLEV >= 3 && h.area < 0.1) return `small (${(h.area * 100).toFixed(0)}% of the head)`;
     if (HOLEV >= 8) { const dt = tiltOff(h.th); if (dt > 15) return `tilted ${dt.toFixed(0)}° from the head`; }
+    if (HOLEV >= 9 && h.sym < SYM_MIN) return `not symmetric (${h.sym.toFixed(2)})`;
     return "";
   };
   // 8. (2026-12-10) The hole tilted within 15° of the head (both relative to the staff; an axis, so modulo 180°): real
   //    holes measured 2 to 4° off, the loops of "Ped." on Für Elise 32°.
+  // 9. (2026-12-10) The hole point-symmetric (ROUND's sym, the share of its pixels whose mirror through its centre is
+  //    in it too) at least SYM_MIN, 0.85 by default: on the test set every false hole seen scored 0.83 or less (a
+  //    flag's loop, the pocket between two heads, a clef's loop), real ones from 0.77, nearly all over 0.85. Needs ROUND.
   const tiltOff = (th: number) => { let d = Math.abs(((th - T.th) * 180) / Math.PI) % 180; return Math.min(d, 180 - d); };
   const ringOk = (f: Fit, hole: Set<number>) => {
     const a = T.a * f.k, b = T.b * f.k, c = Math.cos(T.th + ANG[f.st ?? 0]), sn = Math.sin(T.th + ANG[f.st ?? 0]);
@@ -865,7 +870,7 @@ function measureHoles(): { a: number; b: number; th: number } | null {
       const h = shape(pts, f);
       // (the flood stops at 0.85, so only the centre and the size are checked here)
       const ring = HOLEV >= 7 ? ringOk(f, new Set(pts)) : 16;
-      const why = h.off > 0.3 ? `off centre (${h.off.toFixed(2)})` : h.area < 0.1 ? `small (${(h.area * 100).toFixed(0)}%)` : ring < 12 ? `no ring (${ring}/16)` : HOLEV >= 8 && tiltOff(h.th) > 15 ? `tilted ${tiltOff(h.th).toFixed(0)}° from the head` : "";
+      const why = h.off > 0.3 ? `off centre (${h.off.toFixed(2)})` : h.area < 0.1 ? `small (${(h.area * 100).toFixed(0)}%)` : ring < 12 ? `no ring (${ring}/16)` : HOLEV >= 8 && tiltOff(h.th) > 15 ? `tilted ${tiltOff(h.th).toFixed(0)}° from the head` : HOLEV >= 9 && h.sym < SYM_MIN ? `not symmetric (${h.sym.toFixed(2)})` : "";
       if (list) console.error(`hollow head at (${f.x}, ${f.y}): paper ${pts.length} px, ${(h.area * 100).toFixed(0)}% of the head, off ${h.off.toFixed(2)}: ${why || "kept"}`);
       dump.push({ kind: "bootstrap", why, pts, shape: { ...h, ring, k: f.k, fx: f.mx, fy: f.my, tiltOff: tiltOff(h.th) } });
       if (!why) holes.push(h);
