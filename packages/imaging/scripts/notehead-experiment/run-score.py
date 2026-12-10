@@ -125,7 +125,9 @@ for p in work:
     for x in hd["holes"]:
         if not x["why"]:
             (kept if x["kind"] == "region" else kept_boot).append(dict(x["shape"], page=p["page"]))
-pool = kept if len(kept) >= 3 else kept + kept_boot
+# the bootstrap's holes only where no region hole of the same page is (the same hole is often found both ways)
+boot_new = [b for b in kept_boot if not any(k["page"] == b["page"] and ((k["x"] - b["x"]) ** 2 + (k["y"] - b["y"]) ** 2) ** 0.5 < 0.5 * TARGET for k in kept)]
+pool = kept if len(kept) >= 3 else kept + boot_new
 slit = {"from": "region holes" if len(kept) >= 3 else "region and bootstrap holes", "holes": len(pool)}
 if len(pool) >= 3:
     sa = (q([h["a"] for h in pool], 0.75) - q([h["a"] for h in pool], 0.25)) / median([h["a"] for h in pool])
