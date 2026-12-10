@@ -39,6 +39,9 @@ for (let i = 0; i < W * H; i++) raw[i] = gray[i] <= threshold ? 1 : 0;
 // no horizontal band, and line pixels inside its hole count as paper (rawNL); the holes are found with the lines as
 // ink (a head in a space keeps its ring whole), and two holes separated only by a line's pixels are one (a head on a
 // line).
+// NOFILL=1 (2026-12-10): no hole filling: the ink for the templates (and the fat ink) is the image's own; enclosed
+// holes are still found and labelled, for the hole measurement
+const NOFILL = !!process.env.NOFILL;
 const LM: Uint8Array | null = process.env.LINEMASK ? new Uint8Array(readFileSync(process.env.LINEMASK)) : null;
 const rawNL = LM ? raw.map((v, i) => (v && !LM[i] ? 1 : 0)) : raw;
 const ink = raw.slice();
@@ -81,7 +84,7 @@ const comps: { px: number[]; border: boolean }[] = [], compOf = new Int32Array(W
       }
     }
     if (LM) { comps.push({ px: region, border }); for (const p of region) compOf[p] = comps.length - 1; continue; }
-    if (!border && region.length < 0.6 * S * S) { for (const p of region) { ink[p] = 1; REGION[p] = REGIONS.length; } REGIONS.push(region); }
+    if (!border && region.length < 0.6 * S * S) { for (const p of region) { if (!NOFILL) ink[p] = 1; REGION[p] = REGIONS.length; } REGIONS.push(region); }
   }
   if (LM) {
     // union the paper components on either side of a run of line pixels (one column), the run joining them
@@ -135,7 +138,7 @@ const comps: { px: number[]; border: boolean }[] = [], compOf = new Int32Array(W
           if (!rawNL[q] && !seen2[q]) { seen2[q] = 1; region.push(q); }
         }
       }
-      if (!border && region.length < 0.6 * S * S) for (const p of region) ink[p] = 1;
+      if (!border && region.length < 0.6 * S * S && !NOFILL) for (const p of region) ink[p] = 1;
     }
   }
 }
