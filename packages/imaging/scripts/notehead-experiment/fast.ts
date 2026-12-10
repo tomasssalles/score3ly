@@ -545,11 +545,16 @@ const step = Math.max(1, Math.round(S / 10));
 // The ring tests read PR: the fat ink's running counts, or with PASSES, those of the fat ink outside heads found.
 // (stroke ink does count in the outer ring: discounting it let an undetected beam beside a detected one pass)
 let PR = PFAT;
+// BODYFREE=1 (2026-12-10, decided by the project owner): from pass 2 on, a template's body may only count ink that no
+// head found before uses: each found head's ellipse (inside 0.95) is taken out of the body tests' counts (PF for the
+// filled template, PB for the slit's body). Real heads touch but don't overlap, so a head that needs a neighbour's ink
+// to pass isn't one. (Heads found in the same pass may still share ink: see the task.)
+let PF = PFAT, PB = PRAW;
 function testFilled(x: number, y: number): Fit | null {
   const st = nearestStaff(x, y);
   let bestFit: { x: number; y: number; score: number; k: number } | null = null;
   for (const sh of SHAPES[st]) {
-    const fin = count(PFAT, sh.inside, x, y, 0.9 * sh.inside.n, NaN);
+    const fin = count(PF, sh.inside, x, y, 0.9 * sh.inside.n, NaN);
     if (fin < 0 || fin / sh.inside.n < 0.9) continue;
     if (STROKES) { const si = count(PSTR, sh.inside, x, y, NaN, STROKE_MAX * sh.inside.n); if (si < 0 || si / sh.inside.n > STROKE_MAX) continue; }
     const fr = count(PR, sh.ring, x, y, NaN, RING_MAX * sh.ring.n);
@@ -807,7 +812,7 @@ function testSlit(x: number, y: number, loose: number): Fit | null {
   for (const sh of SLITSBY[stf]) {
     const st = count(PSTRIP, sh.strip, x, y, NaN, (0.3 + loose) * sh.strip.n);
     if (st < 0 || st / sh.strip.n > 0.3 + loose) continue;
-    const bo = count(PRAW, sh.body, x, y, (0.8 - loose) * sh.body.n, NaN);
+    const bo = count(PB, sh.body, x, y, (0.8 - loose) * sh.body.n, NaN);
     if (bo < 0 || bo / sh.body.n < 0.8 - loose) continue;
     if (STROKES) { const sb = count(PSTR, sh.body, x, y, NaN, STROKE_MAX * sh.body.n); if (sb < 0 || sb / sh.body.n > STROKE_MAX) continue; }
     const o = count(PR, sh.ring, x, y, NaN, (RING_MAX + loose) * sh.ring.n);
@@ -929,6 +934,17 @@ if (process.env.PROBE) {
 const t3 = performance.now();
 if (process.env.PASSES) {
   const masked = new Uint8Array(W * H);
+  const BODYFREE = !!process.env.BODYFREE, used = new Uint8Array(W * H);
+  const PFU = BODYFREE ? PFAT.slice() : PFAT, PBU = BODYFREE ? PRAW.slice() : PRAW;
+  if (BODYFREE) { PF = PFU; PB = PBU; }
+  const recountUsed = (y: number) => {
+    let a = 0, b = 0;
+    for (let x = 0; x < W; x++) {
+      PFU[y * (W + 1) + x] = a; PBU[y * (W + 1) + x] = b;
+      if (!used[y * W + x]) { a += fat[y * W + x]; b += raw[y * W + x]; }
+    }
+    PFU[y * (W + 1) + W] = a; PBU[y * (W + 1) + W] = b;
+  };
   MASKED = masked;
   const PRING = PFAT.slice();
   PR = PRING;
@@ -947,6 +963,14 @@ if (process.env.PASSES) {
         if (X >= 0 && Y >= 0 && X < W && Y < H) { masked[Y * W + X] = 1; rows.add(Y); }
       }
       for (let y = Math.max(0, f.my - reach); y <= Math.min(H - 1, f.my + reach); y++) for (let x = Math.max(0, f.mx - reach); x <= Math.min(W - 1, f.mx + reach); x++) near[y * W + x] = 1;
+    }
+    if (BODYFREE) {
+      const urows = new Set<number>();
+      for (const f of fresh) for (const [dx, dy] of band(f.k, 0, 0.95, f.st ?? 0)) {
+        const X = f.mx + dx, Y = f.my + dy;
+        if (X >= 0 && Y >= 0 && X < W && Y < H) { used[Y * W + X] = 1; urows.add(Y); }
+      }
+      for (const y of urows) recountUsed(y);
     }
     for (const y of rows) recount(y);
     const cands: Fit[] = [];
