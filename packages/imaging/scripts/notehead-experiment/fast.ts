@@ -393,6 +393,8 @@ const isStroke = new Uint8Array(W * H);
 for (let i = 0; i < W * H; i++) isStroke[i] = stroke[i] ? 1 : 0;
 const fatNS = new Uint8Array(W * H);
 for (let i = 0; i < W * H; i++) fatNS[i] = fat[i] && !isStroke[i] ? 1 : 0;
+// FAT_PIC=file: the fat ink (white on black), for diagnosis
+if (process.env.FAT_PIC) writeFileSync(process.env.FAT_PIC, Buffer.concat([Buffer.from(`P5\n${W} ${H}\n255\n`), Buffer.from(fat.map((v) => (v ? 0 : 255)))]));
 const PRAW = runningCounts(raw), PSTRIP = runningCounts(rawNL), PFAT = runningCounts(fat), PSTR = runningCounts(isStroke), PFATNS = runningCounts(fatNS);
 const STROKE_MAX = 0.3;
 // EDGE=1: the edge test. From the fitted centre, in 16 directions around the template's ellipse, the ink (holes
