@@ -113,9 +113,12 @@ for (const line of lines) for (let x = 0; x < W; x++) {
 // its top and bottom rows are taken relative to the followed row; every other column takes those of the nearest
 // such column, if one is within maxGap columns.
 const mask = new Uint8Array(W * H);
-function markBand(xs: number[], rowAt: (x: number) => number, clean: (r: [number, number]) => boolean, maxGap: number, only?: Set<number>) {
+// A ledger passes the runs its detection accepted (`runs`, by column): they are where the ledger really is. Measuring
+// again at the row tried (as before 2026-12-10) could miss the ledger by a pixel and, with run()'s pixel of tolerance,
+// take a stem or a head touching it instead, whose height was then copied to the whole ledger's width.
+function markBand(xs: number[], rowAt: (x: number) => number, clean: (r: [number, number]) => boolean, maxGap: number, runs?: Map<number, [number, number]>) {
   const top = new Map<number, number>(), bot = new Map<number, number>();
-  for (const x of xs) { const r = run(x, rowAt(x)); if (r && clean(r) && (!only || only.has(x))) { top.set(x, r[0] - rowAt(x)); bot.set(x, r[1] - rowAt(x)); } }
+  for (const x of xs) { const r = runs ? runs.get(x) : run(x, rowAt(x)); if (r && clean(r)) { top.set(x, r[0] - rowAt(x)); bot.set(x, r[1] - rowAt(x)); } }
   const cleanXs = [...top.keys()].sort((a, b) => a - b);
   if (!cleanXs.length) return;
   let j = 0;
@@ -247,8 +250,8 @@ if (process.env.LEDGERS) {
                 if (process.env.LEDGER_FAILS && STRICT && !good.length) console.error(`fail ${x}..${x1} row ${rowAt(x)} (offset ${o}): ${cl.length} clean columns (${cl.map((q) => q.r[1] - q.r[0] + 1).join(",")})`);
                 for (const q of good) for (let y = q.r[0]; y <= q.r[1]; y++) removed[y * W + q.c] = 1;
                 if (good.length) {
-                  const ok = new Set(good.map((q) => q.c));
-                  markBand([...Array(stretchR - stretchL + 1).keys()].map((i) => stretchL + i), rowAt, (r) => true, stretchR - stretchL + 1, ok);
+                  const runs = new Map(good.map((q) => [q.c, q.r] as [number, [number, number]]));
+                  markBand([...Array(stretchR - stretchL + 1).keys()].map((i) => stretchL + i), rowAt, (r) => true, stretchR - stretchL + 1, runs);
                 }
               }
             }
