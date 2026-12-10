@@ -520,7 +520,7 @@ function band(k: number, r0: number, r1: number, st = 0): [number, number][] {
   return out;
 }
 // The slit template's zones (as in templates.ts with HBAND).
-function slit(k: number, st = 0) {
+function slit(k: number, st = 0, hband = !LM) {
   const a = T.a * k, b = T.b * k, c = Math.cos(T.th + ANG[st]), s = Math.sin(T.th + ANG[st]);
   const R = Math.ceil(a + 1), strip: [number, number][] = [], body: [number, number][] = [];
   for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
@@ -531,12 +531,12 @@ function slit(k: number, st = 0) {
       const ch = Math.cos(HOLE.th + ANG[st]), sh = Math.sin(HOLE.th + ANG[st]);
       const uh = dx * ch + dy * sh, vh = -dx * sh + dy * ch;
       const rh = Math.sqrt((uh / (HOLE.a * k)) ** 2 + (vh / (HOLE.b * k)) ** 2);
-      if (rh <= 0.9) { if (LM || Math.abs(dy) > 0.15 * S) strip.push([dx, dy]); }
+      if (rh <= 0.9) { if (!hband || Math.abs(dy) > 0.15 * S) strip.push([dx, dy]); }
       else if (rh >= 1.1) body.push([dx, dy]);
       continue;
     }
     if (Math.abs(v) <= 0.25 * b && Math.abs(u) <= 0.7 * a) {
-      if (!LM && Math.abs(dy) <= 0.15 * S) continue;
+      if (hband && Math.abs(dy) <= 0.15 * S) continue;
       strip.push([dx, dy]);
     } else body.push([dx, dy]);
   }
@@ -813,12 +813,21 @@ if (process.env.TEMPLATE_OUT) {
   process.exit(0);
 }
 const SLITSBY = STAVES.map((_, st) => [0.9, 1, 1.1].map((k) => slit(k, st)));
+// BAND_FAR=d (2026-12-10): with the line mask, the slit template has no horizontal band, since the lines in a hole are
+// masked; but a staff that wasn't detected isn't masked. So farther than d staff spaces from every detected staff
+// (from its top or bottom line), where an undetected staff may be, the template with the band is used.
+const BAND_FAR = process.env.BAND_FAR ? Number(process.env.BAND_FAR) : Infinity;
+const SLITSBAND = LM && isFinite(BAND_FAR) ? STAVES.map((_, st) => [0.9, 1, 1.1].map((k) => slit(k, st, true))) : SLITSBY;
+const farFromStaves = (x: number, y: number) => STAVES.every((st, i) => {
+  const sp = st.height / 4, mid = st.y + (x - st.x) * Math.tan(ANG[i]);
+  return Math.abs(y - mid) - 2 * sp > BAND_FAR * sp;
+});
 const SLITS = SLITSBY[0];
 function testSlit(x: number, y: number, loose: number): Fit | null {
   const stf = nearestStaff(x, y);
   // (no rule that the middle be paper: a line through a hollow head puts ink exactly there)
   let best: Fit | null = null;
-  for (const sh of SLITSBY[stf]) {
+  for (const sh of (isFinite(BAND_FAR) && farFromStaves(x, y) ? SLITSBAND : SLITSBY)[stf]) {
     const st = count(PSTRIP, sh.strip, x, y, NaN, (0.3 + loose) * sh.strip.n);
     if (st < 0 || st / sh.strip.n > 0.3 + loose) continue;
     const bo = count(PB, sh.body, x, y, (0.8 - loose) * sh.body.n, NaN);
@@ -869,7 +878,7 @@ const tf0 = performance.now();
 const toInk = FILTER ? nearest((i) => raw[i] === 1) : new Float64Array(0);
 const toPaper = FILTER ? nearest((i) => rawNL[i] === 0) : new Float64Array(0);
 const dInk = Math.max(...SLITSBY.flat().map((sh) => bound(sh.body, 0.8)));
-const dPaper = Math.max(...SLITSBY.flat().map((sh) => bound(sh.strip, 0.7)));
+const dPaper = Math.max(...SLITSBY.flat().concat(SLITSBAND.flat()).map((sh) => bound(sh.strip, 0.7)));
 const tf1 = performance.now();
 if (FILTER) console.error(`filter: ink within ${dInk.toFixed(1)} px, paper within ${dPaper.toFixed(1)} px; maps ${((tf1 - tf0) / 1000).toFixed(2)} s`);
 const possible = (x: number, y: number) => {
