@@ -17,7 +17,7 @@
 //    music, found fewer staves on Kinderscenen pp. 3, 5 and 8 (0.5 and 0.7: 5, 10 and 4 staves of 8, 10 and 8), so
 //    the defaults are the app's; taller strips (0.2 rather than 0.15) found more too.
 //
-// Writes page-<n>.staves.png: each staff's five lines drawn across the music's width (or the page's), red if found in
+// With --save-pages, also each page's image (page-<n>.png). Writes page-<n>.staves.png: each staff's five lines drawn across the music's width (or the page's), red if found in
 // the first pass, blue if only in the second; the music's width as two green vertical lines when found. Also
 // staves.json with every page's staves, and a line per page on the console (with findSkew on the whole page, as
 // `skew_analysis` runs it, for comparison).
@@ -36,6 +36,7 @@ const { values, positionals } = parseArgs({
     step: { type: "string", default: "0.05" },
     "line-coverage": { type: "string", default: "0.3" },
     "staff-coverage": { type: "string", default: "0.4" },
+    "save-pages": { type: "boolean", default: false },
   },
 });
 const [pdfArg, outArg] = positionals;
@@ -186,6 +187,8 @@ for (const n of pageRange(values.pages, doc.numPages)) {
   if (window) merge(union, pass(image, window, 2).staves, middle);
 
   writePng(drawStaves(image, union, window), join(outDir, `page-${n}.staves.png`));
+  // --save-pages: the page image itself too (page-<n>.png), as the app makes it (pageImage)
+  if (values["save-pages"]) writePng(image, join(outDir, `page-${n}.png`));
   report.push({
     page: n,
     width: image.width,

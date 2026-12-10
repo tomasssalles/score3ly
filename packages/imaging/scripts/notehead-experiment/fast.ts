@@ -229,7 +229,7 @@ function nearestStaff(x: number, y: number): number {
   return best;
 }
 const ells: Ell[] = [];
-const seedsAt: [number, number, number, number][] = [];
+const seedsAt: [number, number, number, number, number][] = [];
 for (const c of cores) {
   if (c.w > 1.2 * S || c.h > 0.8 * S || c.w < 0.2 * S) continue;
   // the fat ink within 0.8 staff spaces, connected to the core's centre
@@ -257,7 +257,7 @@ for (const c of cores) {
   const tr = sxx + syy, det = sxx * syy - sxy * sxy, disc = Math.sqrt(Math.max(0, tr * tr / 4 - det));
   const l1 = tr / 2 + disc, l2 = tr / 2 - disc;
   // a filled ellipse with semi-axes a, b has variances a²/4 and b²/4 along its axes
-  seedsAt.push([mx, my, 2 * Math.sqrt(l1), 2 * Math.sqrt(Math.max(l2, 0))]);
+  seedsAt.push([mx, my, 2 * Math.sqrt(l1), 2 * Math.sqrt(Math.max(l2, 0)), 0.5 * Math.atan2(2 * sxy, sxx - syy) - ANG[nearestStaff(mx, my)]]);
   ells.push({ a: 2 * Math.sqrt(l1), b: 2 * Math.sqrt(Math.max(l2, 0)), th: 0.5 * Math.atan2(2 * sxy, sxx - syy) - ANG[nearestStaff(mx, my)] });
 }
 const median = (xs: number[]) => { const s = [...xs].sort((p, q) => p - q); return s[Math.floor(s.length / 2)]; };
@@ -266,7 +266,10 @@ const median = (xs: number[]) => { const s = [...xs].sort((p, q) => p - q); retu
 const TIN = process.env.TEMPLATE_IN ? JSON.parse(readFileSync(process.env.TEMPLATE_IN, "utf8")) : null;
 // SEEDS_DUMP=file: the seeds' centres and semi-axes
 if (process.env.SEEDS_DUMP) writeFileSync(process.env.SEEDS_DUMP, JSON.stringify(seedsAt));
-const T: Ell = TIN ? { a: TIN.a * S, b: TIN.b * S, th: TIN.th } : { a: median(ells.map((e) => e.a)), b: median(ells.map((e) => e.b)), th: median(ells.map((e) => e.th)) };
+// HEAD_IN=<file> (2026-12-10): the head (a, b in staff spaces, th) given, e.g. measured on all pages of a score, and
+// the slit measured here against it
+const HIN = process.env.HEAD_IN ? JSON.parse(readFileSync(process.env.HEAD_IN, "utf8")) : null;
+const T: Ell = TIN ? { a: TIN.a * S, b: TIN.b * S, th: TIN.th } : HIN ? { a: HIN.a * S, b: HIN.b * S, th: HIN.th } : { a: median(ells.map((e) => e.a)), b: median(ells.map((e) => e.b)), th: median(ells.map((e) => e.th)) };
 if (TIN) console.error(`template from ${process.env.TEMPLATE_IN}: ${(2 * T.a / S).toFixed(2)} × ${(2 * T.b / S).toFixed(2)} staff spaces, tilt ${((-T.th * 180) / Math.PI).toFixed(1)}° to its staff`);
 else console.error(`template from ${ells.length} seeds: ${(2 * T.a / S).toFixed(2)} × ${(2 * T.b / S).toFixed(2)} staff spaces, tilt ${((-T.th * 180) / Math.PI).toFixed(1)}° to its staff (up to the right)`);
 
@@ -573,10 +576,26 @@ function testFilled(x: number, y: number): Fit | null {
   for (const [dx, dy] of band(bestFit.k * 1.1, 0, 1, st)) if (fatAt(x + dx, y + dy)) { n++; sx += x + dx; sy += y + dy; }
   return { kind: "filled", x: sx / n, y: sy / n, score: bestFit.score, k: bestFit.k, mx: x, my: y, st };
 }
+// NEAR_OUT=file (2026-12-10): near misses of pass 1, for tuning: positions where a template fails, but by little
+// (filled: inside at least 0.8 fat ink, ring at most 0.35; slit: body at least 0.7, slit at most 0.4 ink, ring at
+// most 0.35), with all their measures; the best per 0.35 staff spaces kept.
+const NEAR = !!process.env.NEAR_OUT;
+const nears: { kind: string; x: number; y: number; k: number; st: number; m: Record<string, number>; score: number }[] = [];
 for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
   if (dist[y * W + x] < CORE) continue;
   const f = testFilled(x, y);
   if (f) fits.push(f);
+  else if (NEAR) {
+    const st = nearestStaff(x, y);
+    for (const sh of SHAPES[st]) {
+      const fin = count(PFAT, sh.inside, x, y, 0.8 * sh.inside.n, NaN) / sh.inside.n;
+      if (fin < 0.8) continue;
+      const fr = count(PFAT, sh.ring, x, y, NaN, NaN) / sh.ring.n;
+      if (fr > 0.35) continue;
+      const si = count(PSTR, sh.inside, x, y, NaN, NaN) / sh.inside.n;
+      nears.push({ kind: "filled", x, y, k: sh.k, st, m: { inside: fin, ring: fr, insideStroke: si }, score: fin - fr });
+    }
+  }
 }
 const t1 = performance.now();
 
@@ -682,7 +701,7 @@ function measureHoles(): { a: number; b: number; th: number } | null {
     return agree;
   };
   const list = process.env.HOLES_LIST;
-  const dump: { kind: string; why: string; pts: number[] }[] = [];
+  const dump: { kind: string; why: string; pts: number[]; shape?: unknown }[] = [];
   // 1.-3.: the filled regions inside filled fits
   const best = new Map<number, { f: Fit; d: number }>();
   // With the line mask, the holes are found with the lines as ink, so a head whose ring touches the lines needn't have
@@ -734,7 +753,7 @@ function measureHoles(): { a: number; b: number; th: number } | null {
   for (const [id, { f }] of best) {
     const reg = REGIONS[id], h = shape(reg, f), why = belongs(reg, f, h);
     if (list) console.error(`hole at (${h.x.toFixed(0)}, ${h.y.toFixed(0)}), ${reg.length} px, ${(h.area * 100).toFixed(0)}% of the head, off ${h.off.toFixed(2)}: ${why || "kept"}`);
-    dump.push({ kind: "region", why, pts: reg });
+    dump.push({ kind: "region", why, pts: reg, shape: { ...h, ring: HOLEV >= 7 ? ringOk(f, new Set(reg)) : -1, k: f.k, fx: f.mx, fy: f.my, tiltOff: tiltOff(h.th) } });
     if (why) { rejected++; continue; }
     holes.push(h);
   }
@@ -779,14 +798,14 @@ function measureHoles(): { a: number; b: number; th: number } | null {
       const ring = HOLEV >= 7 ? ringOk(f, new Set(pts)) : 16;
       const why = h.off > 0.3 ? `off centre (${h.off.toFixed(2)})` : h.area < 0.1 ? `small (${(h.area * 100).toFixed(0)}%)` : ring < 12 ? `no ring (${ring}/16)` : HOLEV >= 8 && tiltOff(h.th) > 15 ? `tilted ${tiltOff(h.th).toFixed(0)}° from the head` : "";
       if (list) console.error(`hollow head at (${f.x}, ${f.y}): paper ${pts.length} px, ${(h.area * 100).toFixed(0)}% of the head, off ${h.off.toFixed(2)}: ${why || "kept"}`);
-      dump.push({ kind: "bootstrap", why, pts });
+      dump.push({ kind: "bootstrap", why, pts, shape: { ...h, ring, k: f.k, fx: f.mx, fy: f.my, tiltOff: tiltOff(h.th) } });
       if (!why) holes.push(h);
     }
     console.error(`holes from ${heads.length} hollow heads found with the default slit: ${holes.length} kept`);
     HOLE = null;
   }
   // HOLES_DUMP=file: every hole looked at, with its pixels (x, y pairs) and why it was rejected ("" when kept)
-  if (process.env.HOLES_DUMP) writeFileSync(process.env.HOLES_DUMP, JSON.stringify({ W, used: holes.length >= 3, holes: dump.map((d) => ({ kind: d.kind, why: d.why, pts: d.pts.flatMap((p) => [p % W, (p - (p % W)) / W]) })) }));
+  if (process.env.HOLES_DUMP) writeFileSync(process.env.HOLES_DUMP, JSON.stringify({ W, used: holes.length >= 3, holes: dump.map((d) => ({ kind: d.kind, why: d.why, shape: d.shape, pts: process.env.HOLES_PTS === "0" ? [] : d.pts.flatMap((p) => [p % W, (p - (p % W)) / W]) })) }));
   const HOLE_MIN = Number(process.env.HOLE_MIN ?? 3);
   if (holes.length < HOLE_MIN) { console.error(`only ${holes.length} holes`); return null; }
   const q = (xs: number[], t: number) => { const s2 = [...xs].sort((p, r) => p - r); return s2[Math.floor(t * (s2.length - 1))]; };
@@ -902,7 +921,22 @@ if (process.env.COARSE) {
     }
   }
 } else {
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!possible(x, y)) continue; tests++; const f = testSlit(x, y, 0); if (f) fits.push(f); }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (!possible(x, y)) continue; tests++; const f = testSlit(x, y, 0);
+    if (f) { fits.push(f); continue; }
+    if (!NEAR) continue;
+    const stf = nearestStaff(x, y);
+    for (const sh of (isFinite(BAND_FAR) && farFromStaves(x, y) ? SLITSBAND : SLITSBY)[stf]) {
+      const bo = count(PRAW, sh.body, x, y, 0.7 * sh.body.n, NaN) / sh.body.n;
+      if (bo < 0.7) continue;
+      const so = count(PSTRIP, sh.strip, x, y, NaN, NaN) / sh.strip.n;
+      if (so > 0.4) continue;
+      const o = count(PFAT, sh.ring, x, y, NaN, NaN) / sh.ring.n;
+      if (o > 0.35) continue;
+      const sb = count(PSTR, sh.body, x, y, NaN, NaN) / sh.body.n;
+      nears.push({ kind: "hollow", x, y, k: sh.k, st: stf, m: { strip: so, body: bo, ring: o, bodyStroke: sb }, score: bo - so - o });
+    }
+  }
 }
 const t2 = performance.now();
 
@@ -1079,6 +1113,50 @@ if (process.env.EDGE2) {
 }
 const t4 = performance.now();
 if (process.env.PASSES) console.error(`passes ${((t4 - t3) / 1000).toFixed(2)} s`);
+// MEASURES_OUT=file (2026-12-10): for every head kept, every measure of both templates at its fit (position, size),
+// the edge test's directions, and where it sits against its staff; JSON lines, for tuning.
+function edgeStats(cx: number, cy: number, k: number, st: number, from: number) {
+  const a = T.a * k, b = T.b * k, c = Math.cos(T.th + ANG[st]), sn = Math.sin(T.th + ANG[st]);
+  const radii: number[] = [], excused: boolean[] = [];
+  for (let i = 0; i < 16; i++) {
+    const ph = (i * Math.PI) / 8, ux = a * Math.cos(ph), vy = b * Math.sin(ph);
+    const dx = ux * c - vy * sn, dy = ux * sn + vy * c;
+    const pt = (r: number): [number, number] => [Math.round(cx + r * dx), Math.round(cy + r * dy)];
+    const at = (r: number) => { const [X, Y] = pt(r); return X >= 0 && Y >= 0 && X < W && Y < H && ink[Y * W + X] === 1; };
+    let q = Math.round(from * 20);
+    while (q <= 20 && !at(q / 20)) q++;
+    while (q <= 32 && at(q / 20)) q++;
+    radii.push(q / 20);
+    let ex = false;
+    if (q / 20 > 1.25) for (let q2 = 25; q2 <= 50 && !ex; q2++) { const [X, Y] = pt(q2 / 20); if (X < 0 || Y < 0 || X >= W || Y >= H || ink[Y * W + X] !== 1) break; ex = onLineG(X, Y) || thinVerticalG(X, Y) || nearAccepted(X, Y); }
+    excused.push(ex);
+  }
+  return { radii, excused };
+}
+if (process.env.MEASURES_OUT) {
+  const lines: string[] = [];
+  const fr = (P: Int32Array, z: Zone, x: number, y: number) => count(P, z, x, y, NaN, NaN) / z.n;
+  for (const f of kept) {
+    const st = f.st ?? 0, kIdx = [0.9, 1, 1.1].indexOf(f.k), x = f.mx, y = f.my;
+    const sh = SHAPES[st][kIdx], useBand = isFinite(BAND_FAR) && farFromStaves(x, y), sl = (useBand ? SLITSBAND : SLITSBY)[st][kIdx];
+    const S0 = STAVES[st], sp = S0.height / 4, mid = S0.y + (x - S0.x) * Math.tan(ANG[st]);
+    const steps = (y - mid) / (sp / 2);
+    lines.push(JSON.stringify({
+      kind: f.kind, x: f.x, y: f.y, mx: x, my: y, k: f.k, pass: f.pass, score: f.score, staff: st,
+      steps, stepsOff: steps - Math.round(steps), beyond: Math.max(0, Math.abs(y - mid) / sp - 2), band: useBand,
+      filled: { inside: fr(PFAT, sh.inside, x, y), ring: fr(PFAT, sh.ring, x, y), insideStroke: fr(PSTR, sh.inside, x, y) },
+      slit: { strip: fr(PSTRIP, sl.strip, x, y), stripRaw: fr(PRAW, sl.strip, x, y), body: fr(PRAW, sl.body, x, y), ring: fr(PFAT, sl.ring, x, y), bodyStroke: fr(PSTR, sl.body, x, y) },
+      edge: edgeStats(x, y, f.k, st, f.kind === "hollow" ? 0.75 : 0),
+    }));
+  }
+  writeFileSync(process.env.MEASURES_OUT, lines.join("\n") + "\n");
+}
+if (NEAR) {
+  nears.sort((p, q) => q.score - p.score);
+  const keptN: typeof nears = [];
+  for (const n of nears) if (!keptN.some((g) => Math.hypot(g.x - n.x, g.y - n.y) < 0.35 * S)) keptN.push(n);
+  writeFileSync(process.env.NEAR_OUT!, keptN.map((n) => JSON.stringify({ ...n, nearestHead: Math.min(...kept.map((g) => Math.hypot(g.mx - n.x, g.my - n.y) / S), 99) })).join("\n") + "\n");
+}
 writeFileSync(outPath, kept.map((f) => `${f.kind} ${f.x.toFixed(1)} ${f.y.toFixed(1)} ${f.pass}`).join("\n") + "\n");
 console.error(`${kept.length} heads; filled ${((t1 - t0) / 1000).toFixed(2)} s, slit ${((t2 - t1) / 1000).toFixed(2)} s (${tests} positions)`);
 
