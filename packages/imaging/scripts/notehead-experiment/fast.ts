@@ -655,8 +655,12 @@ function measureHoles(): { a: number; b: number; th: number } | null {
     }
     if (HOLEV >= 7) { const n = ringOk(f, new Set(pts)); if (n < 12) return `no ring (${n}/16)`; }
     if (HOLEV >= 3 && h.area < 0.1) return `small (${(h.area * 100).toFixed(0)}% of the head)`;
+    if (HOLEV >= 8) { const dt = tiltOff(h.th); if (dt > 15) return `tilted ${dt.toFixed(0)}° from the head`; }
     return "";
   };
+  // 8. (2026-12-10) The hole tilted within 15° of the head (both relative to the staff; an axis, so modulo 180°): real
+  //    holes measured 2 to 4° off, the loops of "Ped." on Für Elise 32°.
+  const tiltOff = (th: number) => { let d = Math.abs(((th - T.th) * 180) / Math.PI) % 180; return Math.min(d, 180 - d); };
   const ringOk = (f: Fit, hole: Set<number>) => {
     const a = T.a * f.k, b = T.b * f.k, c = Math.cos(T.th + ANG[f.st ?? 0]), sn = Math.sin(T.th + ANG[f.st ?? 0]);
     let agree = 0;
@@ -768,7 +772,7 @@ function measureHoles(): { a: number; b: number; th: number } | null {
       const h = shape(pts, f);
       // (the flood stops at 0.85, so only the centre and the size are checked here)
       const ring = HOLEV >= 7 ? ringOk(f, new Set(pts)) : 16;
-      const why = h.off > 0.3 ? `off centre (${h.off.toFixed(2)})` : h.area < 0.1 ? `small (${(h.area * 100).toFixed(0)}%)` : ring < 12 ? `no ring (${ring}/16)` : "";
+      const why = h.off > 0.3 ? `off centre (${h.off.toFixed(2)})` : h.area < 0.1 ? `small (${(h.area * 100).toFixed(0)}%)` : ring < 12 ? `no ring (${ring}/16)` : HOLEV >= 8 && tiltOff(h.th) > 15 ? `tilted ${tiltOff(h.th).toFixed(0)}° from the head` : "";
       if (list) console.error(`hollow head at (${f.x}, ${f.y}): paper ${pts.length} px, ${(h.area * 100).toFixed(0)}% of the head, off ${h.off.toFixed(2)}: ${why || "kept"}`);
       dump.push({ kind: "bootstrap", why, pts });
       if (!why) holes.push(h);

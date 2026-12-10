@@ -1,9 +1,16 @@
 # run2.py <dir> <page png> <scale> <x0 frac> <x1 frac> <system staves "c1,c2"> : the template measured on all systems
 # of the page (every staff the staves script found), then the method run on one system with it.
-import json, subprocess, sys, time
-d, page, scale, x0, x1, sysc = sys.argv[1], sys.argv[2], float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5]), [float(v) for v in sys.argv[6].split(",")]
+import json, os, subprocess, sys, time
+d, page, scale, x0, x1, sysc = sys.argv[1], sys.argv[2], sys.argv[3], float(sys.argv[4]), float(sys.argv[5]), [float(v) for v in sys.argv[6].split(",")]
 X = "/home/user/score3ly/packages/imaging/scripts/notehead-experiment"
 info = json.load(open(f"{d}/staves.json"))[0]
+# scale "auto" (2026-12-10): every page scaled to a standard staff space, TARGET_SP px (20 by default), from the median
+# height of the staves found on it
+if scale == "auto":
+    hs = sorted(s["height"] for s in info["staves"])
+    scale = float(os.environ.get("TARGET_SP", 20)) / (hs[len(hs) // 2] * info["height"] / 4)
+else:
+    scale = float(scale)
 W, H = round(info["width"] * scale), round(info["height"] * scale)
 staves = info["staves"]
 h = staves[0]["height"] * H
