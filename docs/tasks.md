@@ -129,6 +129,7 @@ The tasks below, in the file's order.
 - [Notehead detection on Für Elise](#notehead-detection-on-für-elise)
 - [Fix the notehead templates by hand](#fix-the-notehead-templates-by-hand)
 - [Templates for what is mistaken for noteheads](#templates-for-what-is-mistaken-for-noteheads)
+- [Typesetting parameters measured from the original](#typesetting-parameters-measured-from-the-original)
 - [Sort the statistics' project lists by name](#sort-the-statistics-project-lists-by-name)
 - [Search the statistics' project lists](#search-the-statistics-project-lists)
 - [Keep a run going while another page of the app is open](#keep-a-run-going-while-another-page-of-the-app-is-open)
@@ -954,6 +955,15 @@ The project owner (2026-12-09), for the notehead detection (the task "Pitch guid
 - **As a veto, not a search** (Claude's assessment): a window around each candidate head is matched against the symbols ("is this blob part of a sharp, a rest, a clef?"), a few dozen windows per system instead of every position, so it costs little next to the head matching; a search of every position with ten symbols in two or three fonts would cost 10 to 30 times the head matching, seconds per system.
 - **Risks:** fonts. Verovio's are modern, and old plates (worn, or 19th-century shapes) often won't match; a missed veto only leaves things as they are now. A wrong veto loses a real head, which is worse: a flat's bowl looks like a hollow head with a stem, and an accidental stands right against a chord. So a veto needs a clear match of the whole symbol, not only of the part over the head.
 - **Possibly better:** learn the symbols from the page itself, like the head template: start from the typeset shapes, keep only confident matches, measure the engraver's own shapes from them, and match again.
+
+### Typesetting parameters measured from the original
+`#optional` `#idea`
+
+The project owner (2026-12-10): measure from the original, automatically, the typesetting parameters for Verovio that would make the engraving look as much like it as possible, so the user can engrave with them or with our defaults (which should look very good on their own once tuned). Without an LLM where possible, or as an optional feature, so that nobody has to pay for it.
+
+- **What could be measured, and from what:** the staff space and the staff lines' thickness (the staves, `layout`; the line removal measures the thickness); the page size and margins (the system boxes against the page); the systems per page and measures per system (`layout`'s boxes and bar lines, `extract`'s measures); the noteheads' shape (the notehead templates of the task "Pitch guides": size, proportions, tilt, the hole's shape), matched to the nearest of Verovio's music fonts (Leipzig, Bravura, Petaluma, …) or to its options for them; stem and beam thickness; the text font (the hardest; perhaps only serif or sans and a size, or the closest of a few).
+- **Where:** a computed stage of its own, or part of `engrave` (an option "like the original"), or a step that only measures and writes them; decided when it is built. Its output an artifact of its own (Verovio's options as JSON), perhaps in the downloads, or added to the run report.
+- **Typesetting stays apart from the music** (the app is about the music): the parameters never go into the MEI's musical content. To reconcile: measures per system can't be a Verovio option, it needs system breaks in the MEI, and the engraving was decided to always have Verovio's own breaks, never the original's (`docs/stages/engrave.md`, "No \"as in the original\" breaks"); so either breaks are left out of these parameters, or they go into a separate copy made only for this engraving, with the PDF then no longer engraving exactly the MEI it comes with.
 
 ### Sort the statistics' project lists by name
 `#optional`
