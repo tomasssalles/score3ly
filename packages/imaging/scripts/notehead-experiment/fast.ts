@@ -1028,6 +1028,24 @@ function oneEach(cands: Fit[], already: Fit[]): Fit[] {
 const kept: (Fit & { pass?: number })[] = oneEach(fits, []).map((f) => ({ ...f, pass: 1 }));
 ACCEPTED.push(...kept);
 
+// FILLED_BOX="x0,x1,y0,y1;...": the filled template's measures (pass 1's counts) at every position in each box, the
+// best size by inside minus ring, as JSON lines {x, y, k, inside, ring} into FILLED_BOX_OUT.
+if (process.env.FILLED_BOX) {
+  const lines: string[] = [];
+  for (const box of process.env.FILLED_BOX.split(";")) {
+    const [x0, x1, y0, y1] = box.split(",").map(Number);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const st = nearestStaff(x, y);
+      let b: any = null;
+      for (const sh of SHAPES[st]) {
+        const fin = count(PFAT, sh.inside, x, y, NaN, NaN) / sh.inside.n, fr = count(PFAT, sh.ring, x, y, NaN, NaN) / sh.ring.n;
+        if (!b || fin - fr > b.inside - b.ring) b = { x, y, k: sh.k, inside: fin, ring: fr };
+      }
+      lines.push(JSON.stringify(b));
+    }
+  }
+  writeFileSync(process.env.FILLED_BOX_OUT!, lines.join("\n"));
+}
 // PROBE="x,y;x,y": both templates placed by hand near each point (within 0.35 staff spaces), the best placement of
 // each by its score whatever the limits, each measure against its limit (pass 1's counts).
 if (process.env.PROBE) {
