@@ -608,6 +608,7 @@ const t1 = performance.now();
 // the default below.
 let HOLE: { a: number; b: number; th: number } | null = null;
 const HOLEV = Number(process.env.HOLEV ?? 0);
+const ROUND = !!process.env.ROUND;
 if (TIN) {
   HOLE = TIN.hole ? { a: TIN.hole.a * S, b: TIN.hole.b * S, th: TIN.hole.th } : null;
 } else if (process.env.HOLE_MEASURED && HOLEV > 0) {
@@ -655,7 +656,7 @@ if (TIN) {
 //    start before 0.95 of the ellipse and end between 0.8 and 1.25 of it (as the edge test), in at least 12. A rest's
 //    pocket or a letter's loop is bounded by thin strokes or by ink of another shape. Also for level 4's holes.
 function measureHoles(): { a: number; b: number; th: number } | null {
-  type H = { a: number; b: number; th: number; off: number; area: number; x: number; y: number };
+  type H = { a: number; b: number; th: number; off: number; area: number; x: number; y: number; iou: number; rms: number; worst: number; A: number; B: number; sym: number };
   const rEll = (dx: number, dy: number, k: number, st: number) => {
     const c = Math.cos(T.th + ANG[st]), s = Math.sin(T.th + ANG[st]);
     const u = dx * c + dy * s, v = -dx * s + dy * c;
@@ -669,7 +670,64 @@ function measureHoles(): { a: number; b: number; th: number } | null {
     for (const p of pts) { const x = p % W, y = (p - x) / W; sxx += (x - mx) ** 2; syy += (y - my) ** 2; sxy += (x - mx) * (y - my); }
     sxx /= pts.length; syy /= pts.length; sxy /= pts.length;
     const tr = sxx + syy, det = sxx * syy - sxy * sxy, disc = Math.sqrt(Math.max(0, tr * tr / 4 - det));
-    return { a: (2 * Math.sqrt(tr / 2 + disc)) / (T.a * f.k), b: (2 * Math.sqrt(Math.max(0, tr / 2 - disc))) / (T.b * f.k), th: 0.5 * Math.atan2(2 * sxy, sxx - syy) - ANG[f.st ?? 0], off: rEll(mx - f.mx, my - f.my, f.k, f.st ?? 0), area: pts.length / (Math.PI * T.a * T.b * f.k * f.k), x: mx, y: my };
+    const A = 2 * Math.sqrt(tr / 2 + disc), B = 2 * Math.sqrt(Math.max(0, tr / 2 - disc)), phi = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+    return { a: A / (T.a * f.k), b: B / (T.b * f.k), th: phi - ANG[f.st ?? 0], off: rEll(mx - f.mx, my - f.my, f.k, f.st ?? 0), area: pts.length / (Math.PI * T.a * T.b * f.k * f.k), x: mx, y: my, ...roundness(pts) };
+  };
+  // ROUND (2026-12-10): how much the hole looks like an ellipse (any ellipse: its own). The line rows are left out: the
+  // hole's pixels off the lines, its rows on a line interpolated between its extent right above and right below the
+  // line (when it has both) for the fit only; the ellipse from those pixels' moments. iou: the hole's pixels off the
+  // lines against the ellipse's (pixel centres inside it), off the lines; rms, worst: the hole's edge pixels (a
+  // 4-neighbour outside the hole, none on a line) off the ellipse's outline along the ray from its centre, in px.
+  const roundness = (pts0: number[]) => {
+    const onL = (q: number) => !!(LM && LM[q]);
+    const off = pts0.filter((q) => !onL(q)), inSet = new Set(off);
+    const rowsX = new Map<number, number[]>();
+    for (const q of off) { const x = q % W, y = (q - x) / W; const r = rowsX.get(y); if (r) { r[0] = Math.min(r[0], x); r[1] = Math.max(r[1], x); } else rowsX.set(y, [x, x]); }
+    const fit = off.slice();
+    if (LM) {
+      const ys = [...rowsX.keys()].sort((p, q) => p - q);
+      for (let i = 0; i + 1 < ys.length; i++) {
+        const y0 = ys[i], y1 = ys[i + 1];
+        if (y1 - y0 < 2 || y1 - y0 > 0.5 * S) continue;
+        const [l0, r0] = rowsX.get(y0)!, [l1, r1] = rowsX.get(y1)!;
+        let lineRows = true;
+        for (let y = y0 + 1; y < y1 && lineRows; y++) { let any = false; for (let x = Math.min(l0, l1); x <= Math.max(r0, r1); x++) if (LM[y * W + x]) { any = true; break; } lineRows = any; }
+        if (!lineRows) continue;
+        for (let y = y0 + 1; y < y1; y++) { const t = (y - y0) / (y1 - y0), l = Math.round(l0 + t * (l1 - l0)), r = Math.round(r0 + t * (r1 - r0)); for (let x = l; x <= r; x++) fit.push(y * W + x); }
+      }
+    }
+    let mx = 0, my = 0;
+    for (const p of fit) { mx += p % W; my += (p - (p % W)) / W; }
+    mx /= fit.length; my /= fit.length;
+    let sxx = 0, syy = 0, sxy = 0;
+    for (const p of fit) { const x = p % W, y = (p - x) / W; sxx += (x - mx) ** 2; syy += (y - my) ** 2; sxy += (x - mx) * (y - my); }
+    sxx /= fit.length; syy /= fit.length; sxy /= fit.length;
+    const tr = sxx + syy, det = sxx * syy - sxy * sxy, disc = Math.sqrt(Math.max(0, tr * tr / 4 - det));
+    const A = 2 * Math.sqrt(tr / 2 + disc), B = Math.max(2 * Math.sqrt(Math.max(0, tr / 2 - disc)), 1e-6), phi = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+    const c = Math.cos(phi), s = Math.sin(phi);
+    const r = (x: number, y: number) => { const dx = x - mx, dy = y - my, u = dx * c + dy * s, v = -dx * s + dy * c; return Math.sqrt((u / A) ** 2 + (v / B) ** 2); };
+    const R = Math.ceil(A) + 1;
+    let ell = 0, both = 0;
+    for (let y = Math.floor(my) - R; y <= Math.ceil(my) + R; y++) for (let x = Math.floor(mx) - R; x <= Math.ceil(mx) + R; x++) {
+      if (x < 0 || y < 0 || x >= W || y >= H || onL(y * W + x) || r(x, y) > 1) continue;
+      ell++; if (inSet.has(y * W + x)) both++;
+    }
+    let n = 0, sq = 0, worst = 0;
+    for (const p of off) {
+      const nb = [p - 1, p + 1, p - W, p + W];
+      if (nb.every((q) => inSet.has(q)) || nb.some((q) => onL(q))) continue;
+      const x = p % W, y = (p - x) / W, d = Math.hypot(x - mx, y - my), rr = r(x, y), dev = rr > 0 ? d - d / rr : 0;
+      n++; sq += dev * dev; if (Math.abs(dev) > Math.abs(worst)) worst = dev;
+    }
+    // sym: the share of the hole's pixels off the lines whose mirror through the centre is in the hole too (those
+    // whose mirror falls on a line not counted)
+    let sm = 0, sn = 0;
+    for (const p of off) {
+      const x = p % W, y = (p - x) / W, X = Math.round(2 * mx - x), Y = Math.round(2 * my - y), q = Y * W + X;
+      if (X < 0 || Y < 0 || X >= W || Y >= H || onL(q)) continue;
+      sn++; if (inSet.has(q)) sm++;
+    }
+    return { iou: both / (ell + off.length - both), rms: n ? Math.sqrt(sq / n) : 0, worst, A, B, sym: sn ? sm / sn : 0 };
   };
   const belongs = (pts: number[], f: Fit, h: H) => {
     if (HOLEV >= 2) {
@@ -792,6 +850,17 @@ function measureHoles(): { a: number; b: number; th: number } | null {
           if (X < 0 || Y < 0 || X >= W || Y >= H || seen.has(q) || rawNL[q] || rEll(X - f.mx, Y - f.my, f.k, f.st ?? 0) > 0.85) continue;
           seen.add(q); pts.push(q);
         }
+      }
+      // ROUND: a line's pixels stay in the hole only in columns where the hole's own paper is right above or below the
+      // line; the flood runs on the image without the lines, so it also runs along a line through the ring's ink
+      if (ROUND && LM) {
+        const inH = new Set(pts), keep = (q: number) => {
+          if (!LM[q]) return true;
+          let u = q; while (u >= W && LM[u]) u -= W;
+          let d = q; while (d < W * (H - 1) && LM[d]) d += W;
+          return (inH.has(u) && !raw[u]) || (inH.has(d) && !raw[d]);
+        };
+        const kept2 = pts.filter(keep); pts.length = 0; pts.push(...kept2);
       }
       const h = shape(pts, f);
       // (the flood stops at 0.85, so only the centre and the size are checked here)
