@@ -244,6 +244,7 @@ if (process.env.LEDGERS) {
                     }
                   }
                 }
+                if (process.env.LEDGER_FAILS && STRICT && !good.length) console.error(`fail ${x}..${x1} row ${rowAt(x)} (offset ${o}): ${cl.length} clean columns (${cl.map((q) => q.r[1] - q.r[0] + 1).join(",")})`);
                 for (const q of good) for (let y = q.r[0]; y <= q.r[1]; y++) removed[y * W + q.c] = 1;
                 if (good.length) {
                   const ok = new Set(good.map((q) => q.c));
