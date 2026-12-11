@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const verovio = require("verovio");
 const FONTS = ["Leipzig", "Bravura", "Petaluma", "Leland", "Gootville"];
 const KINDS: [string, string][] = [["sharp", "s"], ["flat", "f"], ["natural", "n"], ["doublesharp", "x"], ["doubleflat", "ff"]];
-const SP = 20;
+const SP = Number(process.env.SP ?? 20);
 const notes = KINDS.map(([, a], i) => `<note xml:id="n${i}" dur="4" oct="4" pname="b"><accid accid="${a}"/></note><rest dur="4"/>`).join("");
 const mei = `<?xml version="1.0" encoding="UTF-8"?><mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.0"><music><body><mdiv><score><scoreDef meter.count="20" meter.unit="4" meter.form="invis"><staffGrp><staffDef n="1" lines="5" clef.shape="G" clef.line="2"/></staffGrp></scoreDef><section><measure n="1"><staff n="1"><layer n="1">${notes}</layer></staff></measure></section></score></mdiv></body></music></mei>`;
 await new Promise<void>((r) => { verovio.module.onRuntimeInitialized = () => r(); });

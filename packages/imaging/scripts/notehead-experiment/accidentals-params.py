@@ -7,8 +7,9 @@
 #   doublesharp: width, height, ink share of its box
 #   doubleflat: width, the two stems' spacing, top, bottom
 import json, sys, statistics as st
-SP = 20.0
+SP = None  # from the glyphs (rendered at accidentals-fonts.ts SP px per staff space)
 G = json.load(open(sys.argv[1]))
+SP = round(next(iter(next(iter(G.values())).values()))["sp"])
 med = lambda xs: st.median(xs) if xs else None
 def cols_runs(R):
     h, w = len(R), len(R[0])
@@ -33,9 +34,9 @@ def strokes(R, minlen):
             if groups and groups[-1][-1][0] == x - 1: groups[-1].append((x, r))
             else: groups.append([(x, r)])
     return C, groups
-def stroke_desc(g, ny):
+def stroke_desc(g, ny, x0=0):
     xs = [x for x, _ in g]
-    return {"x": (xs[0] + xs[-1]) / 2 / SP, "thick": len(xs) / SP, "top": (min(r[0] for _, r in g) - ny) / SP, "bottom": (max(r[1] for _, r in g) - ny) / SP}
+    return {"x": ((xs[0] + xs[-1]) / 2 - x0) / SP, "thick": len(xs) / SP, "top": (min(r[0] for _, r in g) - ny) / SP, "bottom": (max(r[1] for _, r in g) - ny) / SP}
 def bars(R, C, skip, ny):
     # the runs of the columns outside the strokes, two per column: upper and lower bar
     up, lo = [], []
@@ -64,7 +65,7 @@ for font, kinds in G.items():
             C, gs = strokes(R, 0.5 * (y1 - y0 + 1))
             if len(gs) >= 2:
                 a, b = gs[0], gs[-1]
-                d["left"], d["right"] = stroke_desc(a, ny), stroke_desc(b, ny)
+                d["left"], d["right"] = stroke_desc(a, ny, x0), stroke_desc(b, ny, x0)
                 d["spacing"] = d["right"]["x"] - d["left"]["x"]
                 skip = {x for grp in gs for x, _ in grp}
                 u, l = bars(R, C, skip, ny)
@@ -72,9 +73,11 @@ for font, kinds in G.items():
                 if u and l: d["barGap"] = l["y"] - u["y"]
         elif kind == "flat":
             C, gs = strokes(R, 0.6 * (y1 - y0 + 1))
-            s = gs[0]; d["stem"] = stroke_desc(s, ny)
+            if not gs: P.setdefault(kind, {})[font] = d; continue
+            s = gs[0]; d["stem"] = stroke_desc(s, ny, x0)
             sr = s[-1][0]
-            bowl = [(x, y) for x, y in ink if x > sr]
+            bowl = [(x, y) for x, y in ink if x > sr + 0.15 * SP]  # (beyond a serif at the stem's top)
+            if not bowl: P.setdefault(kind, {})[font] = d; continue
             d["bowlWidth"] = (max(x for x, _ in bowl) - sr) / SP
             d["bowlTop"] = (min(y for _, y in bowl) - ny) / SP; d["bowlBottom"] = (max(y for _, y in bowl) - ny) / SP
             # the hole: paper right of the stem enclosed by the bowl, rows where paper lies between stem and ink
@@ -100,8 +103,15 @@ for kind, fonts in P.items():
     F = {f: flat(d) for f, d in fonts.items()}
     keys = sorted(set(k for d in F.values() for k in d))
     res[kind] = {"fonts": F, "default": {k: med([d[k] for d in F.values() if k in d]) for k in keys}}
-    print(f"\n{kind}")
-    print(f"{'':16}" + "".join(f"{f[:8]:>9}" for f in F) + "   default")
-    for k in keys:
-        print(f"{k:16}" + "".join(f"{F[f].get(k, float('nan')):9.2f}" for f in F) + f"{res[kind]['default'][k]:10.2f}")
+    print(f"\n{kind} ({len(F)})")
+    if len(F) <= 6:
+        print(f"{'':16}" + "".join(f"{f[:8]:>9}" for f in F) + "   default")
+        for k in keys:
+            print(f"{k:16}" + "".join(f"{F[f].get(k, float('nan')):9.2f}" for f in F) + f"{res[kind]['default'][k]:10.2f}")
+    else:
+        # many (a score's matches): the median, and the spread (interquartile range) of each parameter
+        q = lambda xs, t: sorted(xs)[int(t * (len(xs) - 1))]
+        for k in keys:
+            xs = [d[k] for d in F.values() if k in d]
+            print(f"{k:16}{res[kind]['default'][k]:8.2f}   ({q(xs, .25):.2f} to {q(xs, .75):.2f}, {len(xs)})")
 json.dump(res, open(sys.argv[2], "w"), indent=1)
