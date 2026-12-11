@@ -6,12 +6,14 @@
 #     head's centre upwards to at least MINLEN (2) staff spaces above it, gaps of up to GAP (0.5) staff spaces bridged (thin stems scaled
 #     down break into pieces: Bendel's had white gaps of 7 px);
 #   down-left: the same, mirrored; up-left and down-right: the odd sides.
+# A stem that leaves the region (dark up to its edge) counts, whatever its length inside it (the region cuts it).
 # Other heads along a stem are dark too, so a stem through a chord is followed. For each head: which of the four it has,
 # and for a stem on an odd side, whether another head found lies along it (its centre within 0.6 staff spaces of the
-# stem's column, between the head and the stem's end).
+# stem's column, between the head and the stem's end, which is followed up to 8 staff spaces), or the other head of a
+# second: on the stem's other side, 0.25 to 0.75 staff spaces behind (not level with it, as a head after an accidental is).
 import json, os, sys
 score, out = sys.argv[1:3]
-MINLEN = float(os.environ.get("MINLEN", 2.0)); GAP = float(os.environ.get("GAP", 0.5)); DARK = float(os.environ.get("DARK", 0.2))
+MINLEN = float(os.environ.get("MINLEN", 2.0)); GAP = float(os.environ.get("GAP", 0.5)); DARK = float(os.environ.get("DARK", 0.2)); FAR = 8
 d = json.load(open(f"{score}/score.json")); head = json.load(open(f"{score}/head.json"))
 res = {}
 for p in d["pages"]:
@@ -38,13 +40,14 @@ for p in d["pages"]:
         bestr, bx = 0, None
         for x in range(round(cx + dx0), round(cx + dx1) + 1):
             y, last, miss = round(cy), round(cy), 0
-            while 0 <= y < h and abs(y - cy) <= need + 2 * gap:  # (long enough is enough)
+            while 0 <= y < h and abs(y - cy) <= FAR * S:  # (far enough to find a chord's other heads on it)
                 if dark(x, y) or dark(x + 1, y): last = y; miss = 0
                 else:
                     miss += 1
                     if miss > gap: break
                 y += dy
             r = abs(last - cy)
+            if not 0 <= y < h and abs(y - last) <= gap + 1: r = need  # it leaves the region still dark: may go on, so it counts
             if r > bestr: bestr, bx = r, x
         return bestr, bx
     out_p = []
@@ -53,7 +56,8 @@ for p in d["pages"]:
         for name, dx0, dx1, dy in (("up-right", 0.3 * a, 1.4 * a, -1), ("down-left", -1.4 * a, -0.3 * a, 1), ("up-left", -1.4 * a, -0.3 * a, -1), ("down-right", 0.3 * a, 1.4 * a, 1)):
             r, bx = reach(cx, cy, dx0, dx1, dy)
             if r >= need:
-                others = any(abs(ox - bx) <= 0.6 * S + a and 0.5 * S < (oy - cy) * dy <= r for _, ox, oy in heads if (ox, oy) != (cx, cy))
+                others = any(abs(ox - bx) <= 0.6 * S + a and (0.5 * S < (oy - cy) * dy <= r or (0.25 * S <= -(oy - cy) * dy <= 0.75 * S and (ox - bx) * (cx - bx) < 0))
+                             for _, ox, oy in heads if (ox, oy) != (cx, cy))
                 places[name] = {"len": r / S, "x": bx, "others": others}
         out_p.append({"kind": kind, "x": cx, "y": cy, "stems": places})
     res[pg] = out_p
