@@ -23,7 +23,7 @@
 # counts and times), and per page p<n>/: heads.txt, measures.jsonl, near.jsonl, seeds.json, holes.json (shapes and
 # verdicts), lines.txt (the line removal's threshold and thickness), centres.png (the heads drawn on the region).
 
-import json, os, subprocess, sys, time
+import json, os, re, subprocess, sys, time
 
 X = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(X, "../../../.."))
@@ -92,6 +92,8 @@ base = {"LINEMASK": "", "NOFILL": "1", "STROKES": "1", "BEAMS2": "1"}
 def env_for(p, **extra):
     d = f"{out}/p{p['page']}"
     e = dict(base, LINEMASK=f"{d}/region.lines.raw", STAVES=open(f"{d}/staves.json").read())
+    th = re.search(r"line thickness (\d+)", open(f"{d}/lines.txt").read())
+    if th: e["LINE_THICK"] = th.group(1)  # beams at least twice as thick as the staff lines
     e.update(extra)
     return e
 

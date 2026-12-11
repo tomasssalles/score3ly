@@ -330,7 +330,10 @@ if (STROKES) {
   type Run = { y0: number; y1: number; x: number };
   type Chain = { x0: number; runs: Run[]; c: number; len: number; last: number };
   const open: Chain[] = [], done: Chain[] = [];
-  const minL = 0.2 * S, maxL = BEAMS2 ? Infinity : 2 * T.b, dc = Math.max(2, 0.1 * S), dl = Math.max(2, 0.15 * S);
+  // LINE_THICK=px (2026-12-11, the project owner): a beam's runs at least twice the staff lines' thickness (else 0.2
+  // staff spaces, which was a staff line's thickness on the Bach: its lines passed as beams)
+  const LT = Number(process.env.LINE_THICK ?? NaN);
+  const minL = isFinite(LT) ? 2 * LT : 0.2 * S, maxL = BEAMS2 ? Infinity : 2 * T.b, dc = Math.max(2, 0.1 * S), dl = Math.max(2, 0.15 * S);
   for (let x = 0; x <= W; x++) {
     const runs: Run[] = [];
     if (x < W) {
