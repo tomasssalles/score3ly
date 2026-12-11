@@ -5,7 +5,7 @@
 # notehead (a key signature; heads within 1 staff space of a match don't count, being often false heads on
 # accidentals). Each glyph is cut out by its own ink: the ink connected to the template's ink at the match, within its box
 # widened by 0.5 staff spaces (a glyph reaching that edge is joined to something else and left out), staff-line pixels
-# kept only where the glyph's ink continues above and below them. Written in accidentals-fonts.ts's format, one "font" per
+# counted as the glyph's where the template expects ink (widened by 2 px), as paper elsewhere. Written in accidentals-fonts.ts's format, one "font" per
 # match, so that accidentals-params.py measures each and takes the median per kind: the score's template.
 import json, glob, os, sys
 score, mdir, out = sys.argv[1:4]
@@ -37,15 +37,16 @@ for p in d["pages"]:
         x0, x1 = max(0, int(m["x"] + bx0 - 0.5 * S)), min(w - 1, int(m["x"] + bx1 + 0.5 * S))
         y0, y1 = max(0, int(m["y"] + by0 - 0.5 * S)), min(h - 1, int(m["y"] + by1 + 0.5 * S))
         ink = lambda x, y: x0 <= x <= x1 and y0 <= y <= y1 and g[y * w + x] <= th
+        # a line's pixel is part of the glyph where the template expects ink (its ink zone at the match, widened by
+        # 2 px), and paper elsewhere: a bar lying on a line keeps its pixels, the lines beside the glyph don't join it
+        expect = set()
+        for a, b in t["ink"]:
+            for dy in range(-2, 3):
+                for dx in range(-2, 3):
+                    if dx * dx + dy * dy <= 4: expect.add((m["x"] + a + dx, m["y"] + b + dy))
         def ok(x, y):
             if not ink(x, y): return False
-            if not lm[y * w + x]: return True
-            # a line's pixel: part of the glyph only where its ink continues right above and below the line
-            u = y
-            while u > y0 and lm[u * w + x]: u -= 1
-            dn = y
-            while dn < y1 and lm[dn * w + x]: dn += 1
-            return ink(x, u) and ink(x, dn) and not lm[u * w + x] and not lm[dn * w + x]
+            return not lm[y * w + x] or (x, y) in expect
         # the glyph: the ink connected to the template's ink at the match (8-connected), within the widened box
         seeds = [(m["x"] + a, m["y"] + b) for a, b in t["ink"] if ok(m["x"] + a, m["y"] + b)]
         comp, todo = set(seeds), list(seeds)
