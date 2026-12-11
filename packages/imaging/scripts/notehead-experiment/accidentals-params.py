@@ -6,7 +6,8 @@
 #   flat: the stem (thickness, top, bottom), the bowl (width right of the stem, top, bottom, the hole's height)
 #   doublesharp: width, height, ink share of its box
 #   doubleflat: width, the two stems' spacing, top, bottom
-import json, sys, statistics as st
+import json, os, sys, statistics as st
+CAP = float(os.environ.get("CAP", 1.0))
 SP = None  # from the glyphs (rendered at accidentals-fonts.ts SP px per staff space)
 G = json.load(open(sys.argv[1]))
 SP = round(next(iter(next(iter(G.values())).values()))["sp"])
@@ -45,7 +46,9 @@ def bars(R, C, skip, ny, between=None, expect=None):
     up, lo = [], []
     for x, runs in enumerate(C):
         if x in skip or (between and not between[0] < x < between[1]): continue
-        rs = [r for r in runs if r[1] - r[0] + 1 <= 0.6 * SP]
+        # (a bar's run: at most CAP staff spaces long, 1 by default since 2026-12-11; it was 0.6, which dropped the heavy
+        # bars of Villa-Lobos where they touch a line or a stroke)
+        rs = [r for r in runs if r[1] - r[0] + 1 <= CAP * SP]
         if expect:
             if not rs: continue
             for (yc, sl, xc), L in zip(expect, (up, lo)):
