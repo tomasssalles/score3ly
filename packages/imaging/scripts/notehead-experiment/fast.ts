@@ -558,6 +558,29 @@ let PR = PFAT;
 // filled template, PB for the slit's body). Real heads touch but don't overlap, so a head that needs a neighbour's ink
 // to pass isn't one. (Heads found in the same pass may still share ink: see the task.)
 let PF = PFAT, PB = PRAW;
+// ACCIDENTALS=file (2026-12-11, the plan "Detecting accidentals", step 3): accidentals found first (accidentals-match.ts's
+// output for this image), those that match clearly (ink zone at least ACC_INK, 0.9; paper zone at most ACC_PAPER, 0.08;
+// surroundings at most ACC_ISO, 0.2) taken as accidentals: their ink (the image's ink on their template, widened by a
+// pixel) is no head's: a filled template's inside and a slit template's body don't count it, from pass 1 on (and with
+// BODYFREE, it starts out used). The ring and the slit still see it as ink.
+const ACC = new Uint8Array(W * H);
+if (process.env.ACCIDENTALS) {
+  const A = JSON.parse(readFileSync(process.env.ACCIDENTALS, "utf8"));
+  const ai = Number(process.env.ACC_INK ?? 0.9), ap = Number(process.env.ACC_PAPER ?? 0.08), as = Number(process.env.ACC_ISO ?? 0.2);
+  const T = new Map<string, [number, number][]>(A.tpls.map((t: { kind: string; k: number; ink: [number, number][] }) => [`${t.kind}/${t.k}`, t.ink]));
+  let n = 0;
+  for (const m of A.matches) {
+    if (m.ink < ai || m.paper > ap || m.iso > as) continue;
+    n++;
+    for (const [a, b] of T.get(`${m.kind}/${m.k}`)!) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const X = m.x + a + dx, Y = m.y + b + dy;
+      if (X >= 0 && Y >= 0 && X < W && Y < H && raw[Y * W + X]) ACC[Y * W + X] = 1;
+    }
+  }
+  PF = runningCounts(fat.map((v, i) => (v && !ACC[i] ? 1 : 0)));
+  PB = runningCounts(raw.map((v, i) => (v && !ACC[i] ? 1 : 0)));
+  console.error(`accidentals: ${n} taken, ${ACC.reduce((a, v) => a + v, 0)} px`);
+}
 function testFilled(x: number, y: number): Fit | null {
   const st = nearestStaff(x, y);
   let bestFit: { x: number; y: number; score: number; k: number } | null = null;
@@ -1125,7 +1148,8 @@ const t3 = performance.now();
 if (process.env.PASSES) {
   const masked = new Uint8Array(W * H);
   const BODYFREE = !!process.env.BODYFREE, used = new Uint8Array(W * H);
-  const PFU = BODYFREE ? PFAT.slice() : PFAT, PBU = BODYFREE ? PRAW.slice() : PRAW;
+  const PFU = BODYFREE ? PF.slice() : PF, PBU = BODYFREE ? PB.slice() : PB;
+  if (BODYFREE) for (let i = 0; i < W * H; i++) if (ACC[i]) used[i] = 1;
   if (BODYFREE) { PF = PFU; PB = PBU; }
   const recountUsed = (y: number) => {
     let a = 0, b = 0;

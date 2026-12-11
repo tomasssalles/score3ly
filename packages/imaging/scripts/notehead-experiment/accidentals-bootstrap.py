@@ -3,8 +3,9 @@
 # p<n>.json per page): ink zone at least INK (0.92) ink, paper zone at most PAPER (0.05), its surroundings at most ISO
 # (0.15) ink, and in context: a notehead to its right at its height (the matcher's `head`), or left of its staff's first
 # notehead (a key signature; heads within 1 staff space of a match don't count, being often false heads on
-# accidentals). Each glyph is cut out: the ink within 3 px of the template drawn at the match, staff-line pixels kept
-# only where the glyph's ink continues above and below them. Written in accidentals-fonts.ts's format, one "font" per
+# accidentals). Each glyph is cut out by its own ink: the ink connected to the template's ink at the match, within its box
+# widened by 0.5 staff spaces (a glyph reaching that edge is joined to something else and left out), staff-line pixels
+# kept only where the glyph's ink continues above and below them. Written in accidentals-fonts.ts's format, one "font" per
 # match, so that accidentals-params.py measures each and takes the median per kind: the score's template.
 import json, glob, os, sys
 score, mdir, out = sys.argv[1:4]
@@ -32,24 +33,35 @@ for p in d["pages"]:
         si = min(range(len(staves)), key=lambda i: abs(staves[i]["y"] - m["y"]))
         if not (m["head"] or m["x"] < first[si]): continue
         t = T[(m["kind"], m["k"])]
-        near = set()
-        for a, b in t["ink"]:
-            for dy in range(-3, 4):
-                for dx in range(-3, 4):
-                    if dx * dx + dy * dy <= 9: near.add((m["x"] + a + dx, m["y"] + b + dy))
-        xs = [x for x, _ in near]; ys = [y for _, y in near]
-        x0, x1, y0, y1 = max(0, min(xs)), min(w - 1, max(xs)), max(0, min(ys)), min(h - 1, max(ys))
-        ink = lambda x, y: 0 <= x < w and 0 <= y < h and g[y * w + x] <= th
-        def keep(x, y):
-            if (x, y) not in near or not ink(x, y): return False
+        bx0, bx1, by0, by1 = t["box"]
+        x0, x1 = max(0, int(m["x"] + bx0 - 0.5 * S)), min(w - 1, int(m["x"] + bx1 + 0.5 * S))
+        y0, y1 = max(0, int(m["y"] + by0 - 0.5 * S)), min(h - 1, int(m["y"] + by1 + 0.5 * S))
+        ink = lambda x, y: x0 <= x <= x1 and y0 <= y <= y1 and g[y * w + x] <= th
+        def ok(x, y):
+            if not ink(x, y): return False
             if not lm[y * w + x]: return True
-            # a line's pixel: kept where the glyph's ink continues right above and below the line
+            # a line's pixel: part of the glyph only where its ink continues right above and below the line
             u = y
-            while u > 0 and lm[u * w + x]: u -= 1
+            while u > y0 and lm[u * w + x]: u -= 1
             dn = y
-            while dn < h - 1 and lm[dn * w + x]: dn += 1
-            return ink(x, u) and ink(x, dn) and (x, u) in near and (x, dn) in near
-        rows = ["".join("1" if keep(x, y) else "0" for x in range(x0, x1 + 1)) for y in range(y0, y1 + 1)]
+            while dn < y1 and lm[dn * w + x]: dn += 1
+            return ink(x, u) and ink(x, dn) and not lm[u * w + x] and not lm[dn * w + x]
+        # the glyph: the ink connected to the template's ink at the match (8-connected), within the widened box
+        seeds = [(m["x"] + a, m["y"] + b) for a, b in t["ink"] if ok(m["x"] + a, m["y"] + b)]
+        comp, todo = set(seeds), list(seeds)
+        while todo:
+            x, y = todo.pop()
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    q = (x + dx, y + dy)
+                    if q not in comp and ok(*q): comp.add(q); todo.append(q)
+        if not comp: continue
+        xs = [x for x, _ in comp]; ys = [y for _, y in comp]
+        cx0, cx1, cy0, cy1 = min(xs), max(xs), min(ys), max(ys)
+        # a glyph that runs into the widened box's edge is joined to something else (a stem, a beam, a head): left out
+        if cx0 <= x0 or cx1 >= x1 or cy0 <= y0 or cy1 >= y1: continue
+        rows = ["".join("1" if (x, y) in comp else "0" for x in range(cx0, cx1 + 1)) for y in range(cy0, cy1 + 1)]
+        x0, y0 = cx0, cy0
         G.setdefault(f"p{pg}:{m['x']},{m['y']}", {})[m["kind"]] = {"rows": rows, "noteY": m["y"] - y0, "noteX": 0, "sp": S, "x0": x0, "y0": y0, "k": m["k"]}
         n += 1
 json.dump(G, open(out, "w"))

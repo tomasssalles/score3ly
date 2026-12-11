@@ -15,7 +15,8 @@
 # 5. The matching on every page with both: line mask, no hole filling, the horizontal band farther than 4 staff
 #    spaces from every staff, body ink not shared, beams, the position filter, passes, the edge test during the matching (EDGE3:
 #    16 directions, at least 75% of those counted agree; a direction whose ink runs on into a head from an earlier pass,
-#    a line's row or a stem isn't counted), and, with RS_CLUSTERS=1, the clusters of touching candidates (CLUSTERS; off since 2026-12-11). Each head's measures
+#    a line's row or a stem isn't counted), and, with RS_CLUSTERS=1, the clusters of touching candidates (CLUSTERS; off since 2026-12-11); with ACC_DIR, a folder of accidentals-match.ts's
+#    p<n>.json, the accidentals found there are no head's ink (ACCIDENTALS). Each head's measures
 #    (MEASURES_OUT) and the near misses (NEAR_OUT).
 #
 # Writes into the output folder: score.json (pages, staves, scales, thresholds, the template and how it was decided,
@@ -157,6 +158,7 @@ t0 = time.time()
 for p in work:
     d = f"{out}/p{p['page']}"
     r, t = fast(p, f"{d}/heads.txt", TEMPLATE_IN=f"{out}/tpl.json", BAND_FAR="4", BODYFREE="1", FILTER="1", PASSES="1", EDGE3="1", **({"CLUSTERS": "1"} if os.environ.get("RS_CLUSTERS", "0") == "1" else {}),
+                **({"ACCIDENTALS": f"{os.environ['ACC_DIR']}/p{p['page']}.json"} if os.environ.get("ACC_DIR") and os.path.exists(f"{os.environ['ACC_DIR']}/p{p['page']}.json") else {}),
                 MEASURES_OUT=f"{d}/measures.jsonl", NEAR_OUT=f"{d}/near.jsonl")
     heads = [l.split() for l in open(f"{d}/heads.txt") if l.strip()]
     p["heads"] = {"all": len(heads), "filled": sum(1 for x in heads if x[0] == "filled"), "hollow": sum(1 for x in heads if x[0] == "hollow"), "later_passes": sum(1 for x in heads if int(x[3]) > 1)}
