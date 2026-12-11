@@ -1,0 +1,107 @@
+# accidentals-params.py <glyphs.json> <out.json> (2026-12-11, the plan "Detecting accidentals"): each glyph rendered
+# by accidentals-fonts.ts measured as a few parameters, in staff spaces (SP = 20 px), vertical positions relative to the
+# note's staff position (positive downwards); then the median over the fonts, the default per kind.
+#   sharp, natural: the two vertical strokes (x of their middles from the glyph's left, thickness, top, bottom), the
+#     two bars (their middle at the glyph's centre, thickness, slope: rise per staff space to the right, positive up)
+#   flat: the stem (thickness, top, bottom), the bowl (width right of the stem, top, bottom, the hole's height)
+#   doublesharp: width, height, ink share of its box
+#   doubleflat: width, the two stems' spacing, top, bottom
+import json, sys, statistics as st
+SP = 20.0
+G = json.load(open(sys.argv[1]))
+med = lambda xs: st.median(xs) if xs else None
+def cols_runs(R):
+    h, w = len(R), len(R[0])
+    out = []
+    for x in range(w):
+        runs, y = [], 0
+        while y < h:
+            if R[y][x] == "1":
+                y0 = y
+                while y < h and R[y][x] == "1": y += 1
+                runs.append((y0, y - 1))
+            else: y += 1
+        out.append(runs)
+    return out
+def strokes(R, minlen):
+    # column groups whose longest run is at least minlen (px)
+    C = cols_runs(R); groups = []
+    for x, runs in enumerate(C):
+        long = [r for r in runs if r[1] - r[0] + 1 >= minlen]
+        if long:
+            r = max(long, key=lambda r: r[1] - r[0])
+            if groups and groups[-1][-1][0] == x - 1: groups[-1].append((x, r))
+            else: groups.append([(x, r)])
+    return C, groups
+def stroke_desc(g, ny):
+    xs = [x for x, _ in g]
+    return {"x": (xs[0] + xs[-1]) / 2 / SP, "thick": len(xs) / SP, "top": (min(r[0] for _, r in g) - ny) / SP, "bottom": (max(r[1] for _, r in g) - ny) / SP}
+def bars(R, C, skip, ny):
+    # the runs of the columns outside the strokes, two per column: upper and lower bar
+    up, lo = [], []
+    for x, runs in enumerate(C):
+        if x in skip: continue
+        rs = [r for r in runs if r[1] - r[0] + 1 <= 0.6 * SP]
+        if len(rs) >= 2:
+            rs.sort(); up.append((x, rs[0])); lo.append((x, rs[-1]))
+    def fit(L):
+        if len(L) < 3: return None
+        xs = [x for x, _ in L]; ys = [(r[0] + r[1]) / 2 for _, r in L]
+        mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+        sxx = sum((x - mx) ** 2 for x in xs); m = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx if sxx else 0
+        cx = len(R[0]) / 2
+        return {"y": (my + m * (cx - mx) - ny) / SP, "thick": med([r[1] - r[0] + 1 for _, r in L]) / SP, "slope": -m}
+    return fit(up), fit(lo)
+P = {}
+for font, kinds in G.items():
+    for kind, g in kinds.items():
+        R, ny = g["rows"], g["noteY"]
+        h, w = len(R), len(R[0])
+        ink = [(x, y) for y in range(h) for x in range(w) if R[y][x] == "1"]
+        x0, x1 = min(x for x, _ in ink), max(x for x, _ in ink); y0, y1 = min(y for _, y in ink), max(y for _, y in ink)
+        d = {"width": (x1 - x0 + 1) / SP, "height": (y1 - y0 + 1) / SP, "top": (y0 - ny) / SP, "bottom": (y1 - ny) / SP}
+        if kind in ("sharp", "natural"):
+            C, gs = strokes(R, 0.5 * (y1 - y0 + 1))
+            if len(gs) >= 2:
+                a, b = gs[0], gs[-1]
+                d["left"], d["right"] = stroke_desc(a, ny), stroke_desc(b, ny)
+                d["spacing"] = d["right"]["x"] - d["left"]["x"]
+                skip = {x for grp in gs for x, _ in grp}
+                u, l = bars(R, C, skip, ny)
+                d["bar1"], d["bar2"] = u, l
+                if u and l: d["barGap"] = l["y"] - u["y"]
+        elif kind == "flat":
+            C, gs = strokes(R, 0.6 * (y1 - y0 + 1))
+            s = gs[0]; d["stem"] = stroke_desc(s, ny)
+            sr = s[-1][0]
+            bowl = [(x, y) for x, y in ink if x > sr]
+            d["bowlWidth"] = (max(x for x, _ in bowl) - sr) / SP
+            d["bowlTop"] = (min(y for _, y in bowl) - ny) / SP; d["bowlBottom"] = (max(y for _, y in bowl) - ny) / SP
+            # the hole: paper right of the stem enclosed by the bowl, rows where paper lies between stem and ink
+            hole = 0
+            for y in range(h):
+                row = R[y]; xs = [x for x in range(sr + 1, w) if row[x] == "1"]
+                if xs and any(row[x] == "0" for x in range(sr + 1, max(xs))): hole += 1
+            d["holeHeight"] = hole / SP
+        elif kind == "doublesharp":
+            d["ink"] = len(ink) / ((x1 - x0 + 1) * (y1 - y0 + 1))
+        elif kind == "doubleflat":
+            C, gs = strokes(R, 0.6 * (y1 - y0 + 1))
+            if len(gs) >= 2: d["stemSpacing"] = stroke_desc(gs[-1], ny)["x"] - stroke_desc(gs[0], ny)["x"]
+        P.setdefault(kind, {})[font] = d
+def flat(d, pre=""):
+    out = {}
+    for k, v in d.items():
+        if isinstance(v, dict): out.update(flat(v, pre + k + "."))
+        elif v is not None: out[pre + k] = v
+    return out
+res = {}
+for kind, fonts in P.items():
+    F = {f: flat(d) for f, d in fonts.items()}
+    keys = sorted(set(k for d in F.values() for k in d))
+    res[kind] = {"fonts": F, "default": {k: med([d[k] for d in F.values() if k in d]) for k in keys}}
+    print(f"\n{kind}")
+    print(f"{'':16}" + "".join(f"{f[:8]:>9}" for f in F) + "   default")
+    for k in keys:
+        print(f"{k:16}" + "".join(f"{F[f].get(k, float('nan')):9.2f}" for f in F) + f"{res[kind]['default'][k]:10.2f}")
+json.dump(res, open(sys.argv[2], "w"), indent=1)
