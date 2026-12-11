@@ -37,14 +37,21 @@ def strokes(R, minlen):
 def stroke_desc(g, ny, x0=0):
     xs = [x for x, _ in g]
     return {"x": ((xs[0] + xs[-1]) / 2 - x0) / SP, "thick": len(xs) / SP, "top": (min(r[0] for _, r in g) - ny) / SP, "bottom": (max(r[1] for _, r in g) - ny) / SP}
-def bars(R, C, skip, ny, between=None):
+def bars(R, C, skip, ny, between=None, expect=None):
     # the runs of the columns outside the strokes (with `between`, only those between them: a natural's bars), two
-    # per column: upper and lower bar
+    # per column: upper and lower bar. With `expect` (the template's bars at a score's match: y at a column, slope,
+    # that column), each bar takes the run whose centre is closest to the template's bar at that column; else the
+    # topmost and the bottommost run.
     up, lo = [], []
     for x, runs in enumerate(C):
         if x in skip or (between and not between[0] < x < between[1]): continue
         rs = [r for r in runs if r[1] - r[0] + 1 <= 0.6 * SP]
-        if len(rs) >= 2:
+        if expect:
+            if not rs: continue
+            for (yc, sl, xc), L in zip(expect, (up, lo)):
+                ye = yc - sl * (x - xc)
+                L.append((x, min(rs, key=lambda r: abs((r[0] + r[1]) / 2 - ye))))
+        elif len(rs) >= 2:
             rs.sort(); up.append((x, rs[0])); lo.append((x, rs[-1]))
     def line(L):
         xs = [x for x, _ in L]; ys = [(r[0] + r[1]) / 2 for _, r in L]
@@ -82,7 +89,7 @@ for font, kinds in G.items():
                 d["left"], d["right"] = stroke_desc(a, ny, x0), stroke_desc(b, ny, x0)
                 d["spacing"] = d["right"]["x"] - d["left"]["x"]
                 skip = {x for grp in gs for x, _ in grp}
-                u, l = bars(R, C, skip, ny, (a[-1][0], b[0][0]) if kind == "natural" else None)
+                u, l = bars(R, C, skip, ny, (a[-1][0], b[0][0]) if kind == "natural" else None, g.get("expect"))
                 d["bar1"], d["bar2"] = u, l
                 if u and l: d["barGap"] = l["y"] - u["y"]
         elif kind == "flat":

@@ -11,6 +11,8 @@ import json, glob, os, sys
 score, mdir, out = sys.argv[1:4]
 INK, PAPER, ISO = (float(os.environ.get(k, d)) for k, d in (("INK", 0.92), ("PAPER", 0.05), ("ISO", 0.15)))
 d = json.load(open(f"{score}/score.json"))
+# the template the matches were made with (the defaults unless PARAMS), for the bars' expected places
+DP = json.load(open(os.environ.get("PARAMS", os.path.join(os.path.dirname(os.path.abspath(__file__)), "accidentals-defaults.json"))))
 G, n = {}, 0
 for p in d["pages"]:
     if not p.get("region"): continue
@@ -63,7 +65,13 @@ for p in d["pages"]:
         if cx0 <= x0 or cx1 >= x1 or cy0 <= y0 or cy1 >= y1: continue
         rows = ["".join("1" if (x, y) in comp else "0" for x in range(cx0, cx1 + 1)) for y in range(cy0, cy1 + 1)]
         x0, y0 = cx0, cy0
-        G.setdefault(f"p{pg}:{m['x']},{m['y']}", {})[m["kind"]] = {"rows": rows, "noteY": m["y"] - y0, "noteX": 0, "sp": S, "x0": x0, "y0": y0, "k": m["k"]}
+        # the template's bars where accidentals-params.py looks for the glyph's (sharp, natural): each bar's centre
+        # line in the glyph's pixels (y at the template's middle column, the slope, that column)
+        expect = None
+        if m["kind"] in ("sharp", "natural"):
+            q = DP[m["kind"]]["default"]; sk = S * m["k"]; xc = m["x"] + sk * q["width"] / 2 - x0
+            expect = [[m["y"] + sk * q[f"{b}.y"] - y0, q[f"{b}.slope"], xc] for b in ("bar1", "bar2")]
+        G.setdefault(f"p{pg}:{m['x']},{m['y']}", {})[m["kind"]] = {"rows": rows, "noteY": m["y"] - y0, "noteX": 0, "sp": S, "x0": x0, "y0": y0, "k": m["k"], "expect": expect}
         n += 1
 json.dump(G, open(out, "w"))
 print(f"{n} excellent matches", file=sys.stderr)
