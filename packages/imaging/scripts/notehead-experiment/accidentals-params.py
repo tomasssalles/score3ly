@@ -37,21 +37,35 @@ def strokes(R, minlen):
 def stroke_desc(g, ny, x0=0):
     xs = [x for x, _ in g]
     return {"x": ((xs[0] + xs[-1]) / 2 - x0) / SP, "thick": len(xs) / SP, "top": (min(r[0] for _, r in g) - ny) / SP, "bottom": (max(r[1] for _, r in g) - ny) / SP}
-def bars(R, C, skip, ny):
-    # the runs of the columns outside the strokes, two per column: upper and lower bar
+def bars(R, C, skip, ny, between=None):
+    # the runs of the columns outside the strokes (with `between`, only those between them: a natural's bars), two
+    # per column: upper and lower bar
     up, lo = [], []
     for x, runs in enumerate(C):
-        if x in skip: continue
+        if x in skip or (between and not between[0] < x < between[1]): continue
         rs = [r for r in runs if r[1] - r[0] + 1 <= 0.6 * SP]
         if len(rs) >= 2:
             rs.sort(); up.append((x, rs[0])); lo.append((x, rs[-1]))
-    def fit(L):
-        if len(L) < 3: return None
+    def line(L):
         xs = [x for x, _ in L]; ys = [(r[0] + r[1]) / 2 for _, r in L]
         mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
         sxx = sum((x - mx) ** 2 for x in xs); m = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx if sxx else 0
+        return m, mx, my
+    def fit(L):
+        # robust (the project owner's rule): the column that changes the slope most when left out is dropped, if it
+        # changes it by more than 0.1 (rise per staff space), and the slope computed again; while at least half the
+        # columns, and at least 3, are left
+        if len(L) < 3: return None
+        keep = list(L)
+        while len(keep) - 1 >= max(3, len(L) / 2):
+            m0 = line(keep)[0]
+            eff = [abs(line(keep[:i] + keep[i + 1:])[0] - m0) for i in range(len(keep))]
+            i = max(range(len(keep)), key=lambda j: eff[j])
+            if eff[i] <= 0.1: break
+            keep = keep[:i] + keep[i + 1:]
+        m, mx, my = line(keep)
         cx = len(R[0]) / 2
-        return {"y": (my + m * (cx - mx) - ny) / SP, "thick": med([r[1] - r[0] + 1 for _, r in L]) / SP, "slope": -m}
+        return {"y": (my + m * (cx - mx) - ny) / SP, "thick": med([r[1] - r[0] + 1 for _, r in keep]) / SP, "slope": -m, "cols": len(keep), "dropped": len(L) - len(keep)}
     return fit(up), fit(lo)
 P = {}
 for font, kinds in G.items():
@@ -68,7 +82,7 @@ for font, kinds in G.items():
                 d["left"], d["right"] = stroke_desc(a, ny, x0), stroke_desc(b, ny, x0)
                 d["spacing"] = d["right"]["x"] - d["left"]["x"]
                 skip = {x for grp in gs for x, _ in grp}
-                u, l = bars(R, C, skip, ny)
+                u, l = bars(R, C, skip, ny, (a[-1][0], b[0][0]) if kind == "natural" else None)
                 d["bar1"], d["bar2"] = u, l
                 if u and l: d["barGap"] = l["y"] - u["y"]
         elif kind == "flat":
