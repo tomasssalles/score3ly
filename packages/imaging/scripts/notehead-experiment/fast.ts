@@ -435,6 +435,11 @@ if (STROKES) {
       if (Math.abs(ft.m - fb.m) > 0.05) return;
       if (Math.abs((ft.m + fb.m) / 2) > Math.tan((35 * Math.PI) / 180)) return;
       if (fb.at(x0) - ft.at(x0) + 1 < minL || fb.at(x1) - ft.at(x1) + 1 < minL) return;
+      if (process.env.B3DBG) { const [a0, a1, c0, c1] = process.env.B3DBG.split(",").map(Number); if (x1 >= a0 && x0 <= a1 && ft.at(x0) <= c1 && fb.at(x0) >= c0) {
+        const has = (ps: P[]) => { const s = new Set(ps.map((p) => p[0])); return (x: number) => s.has(x); }, ht = has(tp), hb = has(bp);
+        console.error(`beam x ${x0}..${x1} (${(span / S).toFixed(2)} sp) top ${ft.at(x0).toFixed(0)} bottom ${fb.at(x0).toFixed(0)} thick ${((fb.at(x0) - ft.at(x0)) / S).toFixed(2)} sp; good top ${(tp.length / span).toFixed(2)} bottom ${(bp.length / span).toFixed(2)}; rms ${(ft.rms / S).toFixed(3)} ${(fb.rms / S).toFixed(3)}; slopes ${ft.m.toFixed(3)} ${fb.m.toFixed(3)}`);
+        console.error('  top    ' + Array.from({ length: span }, (_, i) => ht(x0 + i) ? '#' : '.').join(''));
+        console.error('  bottom ' + Array.from({ length: span }, (_, i) => hb(x0 + i) ? '#' : '.').join('')); } }
       beams++;
       for (let x = x0; x <= x1; x++) for (let y = Math.round(ft.at(x)); y <= Math.round(fb.at(x)); y++) if (y >= 0 && y < H && raw[y * W + x] && !stroke[y * W + x]) stroke[y * W + x] = 1;
     };
