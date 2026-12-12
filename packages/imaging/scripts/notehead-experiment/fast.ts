@@ -395,16 +395,17 @@ if (STROKES) {
   // for each edge: its top and its bottom. Each point is good when within B3_TOL (0.15 staff spaces) of its edge's
   // prediction (a line fitted to the edge's good points of the last 2 staff spaces, or its last point while it has
   // fewer than 2). A stem, a head or a staff line merging with the beam moves one edge's point only, so the other
-  // edge keeps counting. Each edge counts the columns since its last good point; when either passes B3_GAP (1 staff
-  // space) the chain ends, at the last column where both edges were good (a beam needs both), and the run it held in
-  // that column is free to start a new chain. A chain starts from any run not taken, at most 1.5 staff spaces long.
-  // A chain is cut where a window of 1 staff space along it (B3_WIN) has fewer than half (B3_SHARE) of its columns good on
-  // either edge, and each piece left (between both edges' first and last good points) is a beam when: it spans at least
-  // 2 staff spaces; each edge's points lie on a line (within 0.1 staff spaces); the two
-  // lines are roughly parallel (slopes within 0.05) and no steeper than 35 degrees; their distance is at least minL and at
-  // most 5 staff spaces (5 thick beams in a poor scan) at both ends. What is marked: the ink between the two fitted lines.
+  // edge keeps counting; a run that matches neither edge isn't taken. Each edge counts the columns since its last good
+  // point; when either passes B3_GAP (1 staff space) the chain ends, and the run it held in that column is free to
+  // start a new chain. A chain starts from any run not taken, at most 5 staff spaces long. Before it is judged, a chain
+  // is followed backwards from its start (see backwards). Its extent runs from the first to the last column where
+  // either edge has a good point; it is cut where a window of 1 staff space (B3_WIN) has fewer than half (B3_SHARE) of
+  // its columns good on either edge, and each piece left is a beam when: it spans at least 2 staff spaces; each edge's
+  // points lie on a line (within 0.1 staff spaces); the two lines are roughly parallel (slopes within 0.05) and no
+  // steeper than 35 degrees; their distance is at least minL and at most 5 staff spaces (5 thick beams in a poor scan)
+  // at both ends. What is marked: the ink between the two fitted lines.
   if (BEAMS3) {
-    const tol = Number(process.env.B3_TOL ?? 0.15) * S, allow = Number(process.env.B3_GAP ?? 1) * S, startMax = 1.5 * S, win = 2 * S;
+    const tol = Number(process.env.B3_TOL ?? 0.15) * S, allow = Number(process.env.B3_GAP ?? 1) * S, startMax = 5 * S, win = 2 * S;
     type P = [number, number];
     type E = { pts: P[]; miss: number };
     type C3 = { top: E; bot: E; x0: number };
@@ -426,13 +427,22 @@ if (STROKES) {
     };
     // A chain is judged in pieces (fix 1, 2026-12-12): its windows of B3_WIN that fail are cut out, and each stretch
     // of columns that no failing window covers is judged on its own, between both edges' first and last good points.
-    // The ends (2026-12-12): where only one edge has good points at a piece's end (a stem joins on the other side), the
-    // piece is extended over them, the other edge taken from its fitted line, column by column while at least half
-    // the band between the two lines is ink, and by at most B3_SHARE of a window (half a staff space, the most a
-    // window allows an edge to miss). The checks above are made on the piece without its extensions.
+    const colRuns = (x: number) => {
+      const runs: Run[] = [];
+      let y = 0;
+      while (y < H) {
+        if (!raw[y * W + x]) { y++; continue; }
+        let y1 = y;
+        while (y1 + 1 < H && raw[(y1 + 1) * W + x]) y1++;
+        if (y1 - y + 1 >= minL) runs.push({ y0: y, y1, x });
+        y = y1 + 1;
+      }
+      return runs;
+    };
+    // A piece: columns lo..hi that no failing window covers; its edges fitted to its good points, the checks made on it
+    // whole (one edge may be missing at a few of its columns, as where a stem joins), and the ink between the lines marked.
     const judgePiece = (tp: P[], bp: P[], dbg: boolean, lo: number, hi: number) => {
-      const x0 = Math.max(tp[0][0], bp[0][0]), x1 = Math.min(tp[tp.length - 1][0], bp[bp.length - 1][0]);
-      tp = tp.filter((p) => p[0] >= x0 && p[0] <= x1); bp = bp.filter((p) => p[0] >= x0 && p[0] <= x1);
+      const x0 = Math.max(lo, Math.min(tp[0][0], bp[0][0])), x1 = Math.min(hi, Math.max(tp[tp.length - 1][0], bp[bp.length - 1][0]));
       const span = x1 - x0 + 1;
       const say = (why: string, extra = "") => {
         if (!dbg) return;
@@ -441,7 +451,7 @@ if (STROKES) {
         console.error("    top    " + Array.from({ length: Math.max(0, span) }, (_, i) => ht(x0 + i) ? "#" : ".").join(""));
         console.error("    bottom " + Array.from({ length: Math.max(0, span) }, (_, i) => hb(x0 + i) ? "#" : ".").join(""));
       };
-      if (span < 2 * S || !tp.length || !bp.length) return say("shorter than 2 staff spaces");
+      if (span < 2 * S || tp.length < 2 || bp.length < 2) return say("shorter than 2 staff spaces");
       const ft = fit(tp), fb = fit(bp);
       const info = ` (rms ${(ft.rms / S).toFixed(3)} ${(fb.rms / S).toFixed(3)}, slopes ${ft.m.toFixed(3)} ${fb.m.toFixed(3)}, thick ${((fb.at(x0) - ft.at(x0)) / S).toFixed(2)} sp)`;
       if (ft.rms > 0.1 * S || fb.rms > 0.1 * S) return say("an edge not straight", info);
@@ -449,20 +459,36 @@ if (STROKES) {
       if (Math.abs((ft.m + fb.m) / 2) > Math.tan((35 * Math.PI) / 180)) return say("too steep", info);
       if (fb.at(x0) - ft.at(x0) + 1 < minL || fb.at(x1) - ft.at(x1) + 1 < minL) return say("too thin", info);
       if (fb.at(x0) - ft.at(x0) + 1 > 5 * S || fb.at(x1) - ft.at(x1) + 1 > 5 * S) return say("too thick", info);  // 5 thick beams at most
-      const inkBand = (x: number) => { const a = Math.round(ft.at(x)), b = Math.round(fb.at(x)); let n = 0; for (let y = a; y <= b; y++) if (y >= 0 && y < H && raw[y * W + x]) n++; return n >= 0.5 * (b - a + 1); };
-      const most = Math.floor(Number(process.env.B3_SHARE ?? 0.5) * Math.round(Number(process.env.B3_WIN ?? 1) * S));
-      let e0 = x0, e1 = x1;
-      while (e0 - 1 >= Math.max(lo, x0 - most, 0) && inkBand(e0 - 1)) e0--;
-      while (e1 + 1 <= Math.min(hi, x1 + most, W - 1) && inkBand(e1 + 1)) e1++;
-      say("BEAM", info + (e0 < x0 || e1 > x1 ? `, extended to ${e0}..${e1}` : ""));
+      say("BEAM", info);
       beams++;
-      for (let x = e0; x <= e1; x++) for (let y = Math.round(ft.at(x)); y <= Math.round(fb.at(x)); y++) if (y >= 0 && y < H && raw[y * W + x] && !stroke[y * W + x]) stroke[y * W + x] = 1;
+      for (let x = x0; x <= x1; x++) for (let y = Math.round(ft.at(x)); y <= Math.round(fb.at(x)); y++) if (y >= 0 && y < H && raw[y * W + x] && !stroke[y * W + x]) stroke[y * W + x] = 1;
+    };
+    // Backwards (2026-12-12, the project owner): a chain's first columns set its expectations, so a beam whose start is
+    // disturbed (a stem through it, a neighbour merged with it) is found only from later on. So before it is judged,
+    // a chain is followed again from its first column leftwards, against lines fitted to all its good points: each
+    // column's run overlapping the band between them gives each edge a good point when within tolerance of its line,
+    // until an edge's misses pass the allowance.
+    const backwards = (ch: C3) => {
+      if (ch.top.pts.length < 2 || ch.bot.pts.length < 2) return;
+      const ft = fit(ch.top.pts), fb = fit(ch.bot.pts);
+      let mt = 0, mb = 0;
+      const addT: P[] = [], addB: P[] = [];
+      for (let x = Math.min(ch.top.pts[0][0], ch.bot.pts[0][0]) - 1; x >= 0; x--) {
+        const pt = ft.at(x), pb = fb.at(x);
+        let best: Run | null = null, bo = 0;
+        for (const r of colRuns(x)) { const o = Math.min(r.y1, pb) - Math.max(r.y0, pt); if (o > bo) { bo = o; best = r; } }
+        if (best && Math.abs(best.y0 - pt) <= tol) { addT.push([x, best.y0]); mt = 0; } else mt++;
+        if (best && Math.abs(best.y1 - pb) <= tol) { addB.push([x, best.y1]); mb = 0; } else mb++;
+        if (mt > allow || mb > allow) break;
+      }
+      ch.top.pts = addT.reverse().concat(ch.top.pts); ch.bot.pts = addB.reverse().concat(ch.bot.pts);
     };
     const judge = (ch: C3) => {
+      backwards(ch);
       const tp0 = ch.top.pts, bp0 = ch.bot.pts;
-      const x0 = Math.max(tp0[0][0], bp0[0][0]), x1 = Math.min(tp0[tp0.length - 1][0], bp0[bp0.length - 1][0]);
+      // the extent: from the first to the last column where either edge has a good point; the windows decide the rest
+      const x0 = Math.min(tp0[0][0], bp0[0][0]), x1 = Math.max(tp0[tp0.length - 1][0], bp0[bp0.length - 1][0]);
       const span = x1 - x0 + 1;
-      const ux0 = Math.min(tp0[0][0], bp0[0][0]), ux1 = Math.max(tp0[tp0.length - 1][0], bp0[bp0.length - 1][0]);
       // B3DBG="x0,x1,y0,y1": every chain over 0.5 staff spaces in that box, its pieces, their verdicts and edges
       const dbg = (() => { if (!process.env.B3DBG || span < 0.5 * S) return false; const [a0, a1, c0, c1] = process.env.B3DBG.split(",").map(Number); return x1 >= a0 && x0 <= a1 && tp0[0][1] <= c1 && bp0[0][1] >= c0; })();
       if (dbg) console.error(`chain x ${x0}..${x1} (${(span / S).toFixed(2)} sp) y ${tp0[0][1]}..${bp0[0][1]}`);
@@ -470,8 +496,8 @@ if (STROKES) {
       // every window of B3_WIN (1 staff space): at least B3_SHARE (half) of its columns good, on each edge
       const wn = Math.round(Number(process.env.B3_WIN ?? 1) * S), share = Number(process.env.B3_SHARE ?? 0.5);
       const gt = new Uint8Array(span), gb = new Uint8Array(span);
-      for (const p of tp0) if (p[0] >= x0 && p[0] <= x1) gt[p[0] - x0] = 1;
-      for (const p of bp0) if (p[0] >= x0 && p[0] <= x1) gb[p[0] - x0] = 1;
+      for (const p of tp0) gt[p[0] - x0] = 1;
+      for (const p of bp0) gb[p[0] - x0] = 1;
       // a column is kept only when every window containing it passes (a column covered by any failing window is cut)
       const keep = new Uint8Array(span).fill(1);
       let ct = 0, cb = 0;
@@ -480,12 +506,13 @@ if (STROKES) {
         if (i >= wn) { ct -= gt[i - wn]; cb -= gb[i - wn]; }
         if (i >= wn - 1 && (ct < share * wn || cb < share * wn)) keep.fill(0, i - wn + 1, i + 1);
       }
-      if (dbg) console.error("  windows " + Array.from(keep, (k) => k ? "+" : "-").join(""));
+      if (dbg) { console.error("  windows " + Array.from(keep, (k) => k ? "+" : "-").join(""));
+        console.error("  top     " + Array.from(gt, (k) => k ? "#" : ".").join("")); console.error("  bottom  " + Array.from(gb, (k) => k ? "#" : ".").join("")); }
       for (let i = 0; i < span; ) {
         if (!keep[i]) { i++; continue; }
         let j = i; while (j + 1 < span && keep[j + 1]) j++;
         const tp = tp0.filter((p) => p[0] >= x0 + i && p[0] <= x0 + j), bp = bp0.filter((p) => p[0] >= x0 + i && p[0] <= x0 + j);
-        if (tp.length && bp.length) judgePiece(tp, bp, dbg, i === 0 ? ux0 : x0 + i, j === span - 1 ? ux1 : x0 + j);
+        if (tp.length && bp.length) judgePiece(tp, bp, dbg, x0 + i, x0 + j);
         i = j + 1;
       }
     };
@@ -506,16 +533,14 @@ if (STROKES) {
       for (const ch of open3) {
         const pt = predict(ch.top, x), pb = predict(ch.bot, x);
         let bi = -1, bo = 0;
-        runs.forEach((r, i) => {
-          if (used.has(i)) return;
+        runs.forEach((r, i) => {  // (runs are shared: two chains may follow the same run, e.g. one edge each)
           const o = Math.min(r.y1, pb) - Math.max(r.y0, pt);
           if (o > bo) { bo = o; bi = i; }
         });
-        if (bi >= 0) {
-          const r = runs[bi];
-          if (Math.abs(r.y0 - pt) <= tol) { ch.top.pts.push([x, r.y0]); ch.top.miss = 0; } else ch.top.miss++;
-          if (Math.abs(r.y1 - pb) <= tol) { ch.bot.pts.push([x, r.y1]); ch.bot.miss = 0; } else ch.bot.miss++;
-        } else { ch.top.miss++; ch.bot.miss++; }
+        const okT = bi >= 0 && Math.abs(runs[bi].y0 - pt) <= tol, okB = bi >= 0 && Math.abs(runs[bi].y1 - pb) <= tol;
+        if (okT) { ch.top.pts.push([x, runs[bi].y0]); ch.top.miss = 0; } else ch.top.miss++;
+        if (okB) { ch.bot.pts.push([x, runs[bi].y1]); ch.bot.miss = 0; } else ch.bot.miss++;
+        if (!okT && !okB) bi = -1;  // a run that matches neither edge isn't taken: another chain may start from it
         if (x >= W || ch.top.miss > allow || ch.bot.miss > allow) { judge(ch); continue; }  // its run stays free
         if (bi >= 0) used.add(bi);
         next.push(ch);
