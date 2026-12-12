@@ -398,8 +398,9 @@ if (STROKES) {
   // edge keeps counting. Each edge counts the columns since its last good point; when either passes B3_GAP (1 staff
   // space) the chain ends, at the last column where both edges were good (a beam needs both), and the run it held in
   // that column is free to start a new chain. A chain starts from any run not taken, at most 1.5 staff spaces long.
-  // A chain is a beam when, over the columns where both edges are good: it spans at least 2 staff spaces; each edge
-  // has good points in at least half the columns of every window of 1 staff space along it (B3_WIN, B3_SHARE); each edge's points lie on a line (within 0.1 staff spaces); the two
+  // A chain is cut where a window of 1 staff space along it (B3_WIN) has fewer than half (B3_SHARE) of its columns good on
+  // either edge, and each piece left (between both edges' first and last good points) is a beam when: it spans at least
+  // 2 staff spaces; each edge's points lie on a line (within 0.1 staff spaces); the two
   // lines are roughly parallel (slopes within 0.05) and no steeper than 35 degrees; their distance is at least minL and at
   // most 5 staff spaces (5 thick beams in a poor scan) at both ends. What is marked: the ink between the two fitted lines.
   if (BEAMS3) {
@@ -423,30 +424,20 @@ if (STROKES) {
       const rms = Math.sqrt(ps.reduce((a, p) => a + (p[1] - (my + m * (p[0] - mx))) ** 2, 0) / n);
       return { m, at: (x: number) => my + m * (x - mx), rms };
     };
-    const judge = (ch: C3) => {
-      const lastT = ch.top.pts[ch.top.pts.length - 1][0], lastB = ch.bot.pts[ch.bot.pts.length - 1][0];
-      const x0 = Math.max(ch.top.pts[0][0], ch.bot.pts[0][0]), x1 = Math.min(lastT, lastB);
-      const tp = ch.top.pts.filter((p) => p[0] >= x0 && p[0] <= x1), bp = ch.bot.pts.filter((p) => p[0] >= x0 && p[0] <= x1);
+    // A chain is judged in pieces (fix 1, 2026-12-12): its windows of B3_WIN that fail are cut out, and each stretch
+    // of columns that no failing window covers is judged on its own, between both edges' first and last good points.
+    const judgePiece = (tp: P[], bp: P[], dbg: boolean) => {
+      const x0 = Math.max(tp[0][0], bp[0][0]), x1 = Math.min(tp[tp.length - 1][0], bp[bp.length - 1][0]);
+      tp = tp.filter((p) => p[0] >= x0 && p[0] <= x1); bp = bp.filter((p) => p[0] >= x0 && p[0] <= x1);
       const span = x1 - x0 + 1;
-      // B3DBG="x0,x1,y0,y1": every chain over 0.5 staff spaces in that box, its verdict and its edges' good columns
-      const dbg = (() => { if (!process.env.B3DBG || span < 0.5 * S) return false; const [a0, a1, c0, c1] = process.env.B3DBG.split(",").map(Number); return x1 >= a0 && x0 <= a1 && tp.length > 0 && bp.length > 0 && tp[0][1] <= c1 && bp[0][1] >= c0; })();
       const say = (why: string, extra = "") => {
         if (!dbg) return;
         const has = (ps: P[]) => { const s = new Set(ps.map((p) => p[0])); return (x: number) => s.has(x); }, ht = has(tp), hb = has(bp);
-        console.error(`chain x ${x0}..${x1} (${(span / S).toFixed(2)} sp) y ${tp[0][1]}..${bp[0][1]}: ${why}${extra}`);
-        console.error("  top    " + Array.from({ length: span }, (_, i) => ht(x0 + i) ? "#" : ".").join(""));
-        console.error("  bottom " + Array.from({ length: span }, (_, i) => hb(x0 + i) ? "#" : ".").join(""));
+        console.error(`  piece x ${x0}..${x1} (${(span / S).toFixed(2)} sp): ${why}${extra}`);
+        console.error("    top    " + Array.from({ length: Math.max(0, span) }, (_, i) => ht(x0 + i) ? "#" : ".").join(""));
+        console.error("    bottom " + Array.from({ length: Math.max(0, span) }, (_, i) => hb(x0 + i) ? "#" : ".").join(""));
       };
-      if (span < 2 * S) return say("shorter than 2 staff spaces");
-      // every window of B3_WIN (1 staff space) along it: at least B3_SHARE (half) of its columns good, on each edge
-      const wn = Math.round(Number(process.env.B3_WIN ?? 1) * S), share = Number(process.env.B3_SHARE ?? 0.5);
-      for (const [nm, ps] of [["top", tp], ["bottom", bp]] as [string, P[]][]) {
-        const g = new Uint8Array(span); for (const p of ps) g[p[0] - x0] = 1;
-        let c = 0, worst = Infinity, at = 0; for (let i = 0; i < wn; i++) c += g[i];
-        worst = c;
-        for (let i = wn; i < span; i++) { c += g[i] - g[i - wn]; if (c < worst) { worst = c; at = i - wn + 1; } }
-        if (worst < share * wn) return say(`${nm} window at x ${x0 + at}: ${(worst / wn).toFixed(2)} good`);
-      }
+      if (span < 2 * S || !tp.length || !bp.length) return say("shorter than 2 staff spaces");
       const ft = fit(tp), fb = fit(bp);
       const info = ` (rms ${(ft.rms / S).toFixed(3)} ${(fb.rms / S).toFixed(3)}, slopes ${ft.m.toFixed(3)} ${fb.m.toFixed(3)}, thick ${((fb.at(x0) - ft.at(x0)) / S).toFixed(2)} sp)`;
       if (ft.rms > 0.1 * S || fb.rms > 0.1 * S) return say("an edge not straight", info);
@@ -457,6 +448,36 @@ if (STROKES) {
       say("BEAM", info);
       beams++;
       for (let x = x0; x <= x1; x++) for (let y = Math.round(ft.at(x)); y <= Math.round(fb.at(x)); y++) if (y >= 0 && y < H && raw[y * W + x] && !stroke[y * W + x]) stroke[y * W + x] = 1;
+    };
+    const judge = (ch: C3) => {
+      const tp0 = ch.top.pts, bp0 = ch.bot.pts;
+      const x0 = Math.max(tp0[0][0], bp0[0][0]), x1 = Math.min(tp0[tp0.length - 1][0], bp0[bp0.length - 1][0]);
+      const span = x1 - x0 + 1;
+      // B3DBG="x0,x1,y0,y1": every chain over 0.5 staff spaces in that box, its pieces, their verdicts and edges
+      const dbg = (() => { if (!process.env.B3DBG || span < 0.5 * S) return false; const [a0, a1, c0, c1] = process.env.B3DBG.split(",").map(Number); return x1 >= a0 && x0 <= a1 && tp0[0][1] <= c1 && bp0[0][1] >= c0; })();
+      if (dbg) console.error(`chain x ${x0}..${x1} (${(span / S).toFixed(2)} sp) y ${tp0[0][1]}..${bp0[0][1]}`);
+      if (span < 2 * S) { if (dbg) console.error("  shorter than 2 staff spaces"); return; }
+      // every window of B3_WIN (1 staff space): at least B3_SHARE (half) of its columns good, on each edge
+      const wn = Math.round(Number(process.env.B3_WIN ?? 1) * S), share = Number(process.env.B3_SHARE ?? 0.5);
+      const gt = new Uint8Array(span), gb = new Uint8Array(span);
+      for (const p of tp0) if (p[0] >= x0 && p[0] <= x1) gt[p[0] - x0] = 1;
+      for (const p of bp0) if (p[0] >= x0 && p[0] <= x1) gb[p[0] - x0] = 1;
+      // a column is kept only when every window containing it passes (a column covered by any failing window is cut)
+      const keep = new Uint8Array(span).fill(1);
+      let ct = 0, cb = 0;
+      for (let i = 0; i < span; i++) {
+        ct += gt[i]; cb += gb[i];
+        if (i >= wn) { ct -= gt[i - wn]; cb -= gb[i - wn]; }
+        if (i >= wn - 1 && (ct < share * wn || cb < share * wn)) keep.fill(0, i - wn + 1, i + 1);
+      }
+      if (dbg) console.error("  windows " + Array.from(keep, (k) => k ? "+" : "-").join(""));
+      for (let i = 0; i < span; ) {
+        if (!keep[i]) { i++; continue; }
+        let j = i; while (j + 1 < span && keep[j + 1]) j++;
+        const tp = tp0.filter((p) => p[0] >= x0 + i && p[0] <= x0 + j), bp = bp0.filter((p) => p[0] >= x0 + i && p[0] <= x0 + j);
+        if (tp.length && bp.length) judgePiece(tp, bp, dbg);
+        i = j + 1;
+      }
     };
     let open3: C3[] = [];
     for (let x = 0; x <= W; x++) {
