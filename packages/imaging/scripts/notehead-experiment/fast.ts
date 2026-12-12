@@ -426,7 +426,11 @@ if (STROKES) {
     };
     // A chain is judged in pieces (fix 1, 2026-12-12): its windows of B3_WIN that fail are cut out, and each stretch
     // of columns that no failing window covers is judged on its own, between both edges' first and last good points.
-    const judgePiece = (tp: P[], bp: P[], dbg: boolean) => {
+    // The ends (2026-12-12): where only one edge has good points at a piece's end (a stem joins on the other side), the
+    // piece is extended over them, the other edge taken from its fitted line, column by column while at least half
+    // the band between the two lines is ink, and by at most B3_SHARE of a window (half a staff space, the most a
+    // window allows an edge to miss). The checks above are made on the piece without its extensions.
+    const judgePiece = (tp: P[], bp: P[], dbg: boolean, lo: number, hi: number) => {
       const x0 = Math.max(tp[0][0], bp[0][0]), x1 = Math.min(tp[tp.length - 1][0], bp[bp.length - 1][0]);
       tp = tp.filter((p) => p[0] >= x0 && p[0] <= x1); bp = bp.filter((p) => p[0] >= x0 && p[0] <= x1);
       const span = x1 - x0 + 1;
@@ -445,14 +449,20 @@ if (STROKES) {
       if (Math.abs((ft.m + fb.m) / 2) > Math.tan((35 * Math.PI) / 180)) return say("too steep", info);
       if (fb.at(x0) - ft.at(x0) + 1 < minL || fb.at(x1) - ft.at(x1) + 1 < minL) return say("too thin", info);
       if (fb.at(x0) - ft.at(x0) + 1 > 5 * S || fb.at(x1) - ft.at(x1) + 1 > 5 * S) return say("too thick", info);  // 5 thick beams at most
-      say("BEAM", info);
+      const inkBand = (x: number) => { const a = Math.round(ft.at(x)), b = Math.round(fb.at(x)); let n = 0; for (let y = a; y <= b; y++) if (y >= 0 && y < H && raw[y * W + x]) n++; return n >= 0.5 * (b - a + 1); };
+      const most = Math.floor(Number(process.env.B3_SHARE ?? 0.5) * Math.round(Number(process.env.B3_WIN ?? 1) * S));
+      let e0 = x0, e1 = x1;
+      while (e0 - 1 >= Math.max(lo, x0 - most, 0) && inkBand(e0 - 1)) e0--;
+      while (e1 + 1 <= Math.min(hi, x1 + most, W - 1) && inkBand(e1 + 1)) e1++;
+      say("BEAM", info + (e0 < x0 || e1 > x1 ? `, extended to ${e0}..${e1}` : ""));
       beams++;
-      for (let x = x0; x <= x1; x++) for (let y = Math.round(ft.at(x)); y <= Math.round(fb.at(x)); y++) if (y >= 0 && y < H && raw[y * W + x] && !stroke[y * W + x]) stroke[y * W + x] = 1;
+      for (let x = e0; x <= e1; x++) for (let y = Math.round(ft.at(x)); y <= Math.round(fb.at(x)); y++) if (y >= 0 && y < H && raw[y * W + x] && !stroke[y * W + x]) stroke[y * W + x] = 1;
     };
     const judge = (ch: C3) => {
       const tp0 = ch.top.pts, bp0 = ch.bot.pts;
       const x0 = Math.max(tp0[0][0], bp0[0][0]), x1 = Math.min(tp0[tp0.length - 1][0], bp0[bp0.length - 1][0]);
       const span = x1 - x0 + 1;
+      const ux0 = Math.min(tp0[0][0], bp0[0][0]), ux1 = Math.max(tp0[tp0.length - 1][0], bp0[bp0.length - 1][0]);
       // B3DBG="x0,x1,y0,y1": every chain over 0.5 staff spaces in that box, its pieces, their verdicts and edges
       const dbg = (() => { if (!process.env.B3DBG || span < 0.5 * S) return false; const [a0, a1, c0, c1] = process.env.B3DBG.split(",").map(Number); return x1 >= a0 && x0 <= a1 && tp0[0][1] <= c1 && bp0[0][1] >= c0; })();
       if (dbg) console.error(`chain x ${x0}..${x1} (${(span / S).toFixed(2)} sp) y ${tp0[0][1]}..${bp0[0][1]}`);
@@ -475,7 +485,7 @@ if (STROKES) {
         if (!keep[i]) { i++; continue; }
         let j = i; while (j + 1 < span && keep[j + 1]) j++;
         const tp = tp0.filter((p) => p[0] >= x0 + i && p[0] <= x0 + j), bp = bp0.filter((p) => p[0] >= x0 + i && p[0] <= x0 + j);
-        if (tp.length && bp.length) judgePiece(tp, bp, dbg);
+        if (tp.length && bp.length) judgePiece(tp, bp, dbg, i === 0 ? ux0 : x0 + i, j === span - 1 ? ux1 : x0 + j);
         i = j + 1;
       }
     };
