@@ -366,8 +366,10 @@ if (STROKES) {
     open.length = 0; open.push(...next);
   }
   let beams = 0;
+  const BEAMS3 = !!process.env.BEAMS3;
   if (process.env.BEAMDBG) { const [bx0, bx1, by0, by1] = process.env.BEAMDBG.split(",").map(Number); for (const ch of done) { if (ch.x0 > bx1 || ch.last < bx0 || ch.c < by0 || ch.c > by1 || ch.last - ch.x0 + 1 < 0.5 * S) continue; const ls = ch.runs.map((r) => r.y1 - r.y0 + 1).sort((a, b) => a - b); console.error(`chain x ${ch.x0}..${ch.last} (span ${((ch.last - ch.x0 + 1) / S).toFixed(2)} sp, ${ch.runs.length} runs), runs median ${(ls[Math.floor(ls.length / 2)] / S).toFixed(2)} sp, max ${(ls[ls.length - 1] / S).toFixed(2)} sp, middle y ${((ch.runs[0].y0 + ch.runs[0].y1) / 2).toFixed(0)}..${ch.c.toFixed(0)}`); } }
   for (const ch of done) {
+    if (BEAMS3) break;
     const n = ch.runs.length;
     if (ch.last - ch.x0 + 1 < 2 * S) continue;
     const inDbg = process.env.BEAMDBG && (() => { const [bx0, bx1, by0, by1] = process.env.BEAMDBG!.split(",").map(Number); return !(ch.x0 > bx1 || ch.last < bx0 || ch.c < by0 || ch.c > by1); })();
@@ -387,6 +389,89 @@ if (STROKES) {
     if (lens[Math.floor(0.9 * (n - 1))] - lens[Math.floor(0.1 * (n - 1))] > 0.25 * S) continue;
     beams++;
     ch.runs.forEach((r) => { for (let y = r.y0; y <= r.y1; y++) if (!stroke[y * W + r.x]) stroke[y * W + r.x] = 1; });
+  }
+  // BEAMS3=1 (2026-12-12, the project owner's idea 1): a beam's top and bottom edges followed independently. Each
+  // column's run of ink (at least minL long) that overlaps the band between a chain's two predicted edges gives a point
+  // for each edge: its top and its bottom. Each point is good when within B3_TOL (0.15 staff spaces) of its edge's
+  // prediction (a line fitted to the edge's good points of the last 2 staff spaces, or its last point while it has
+  // fewer than 2). A stem, a head or a staff line merging with the beam moves one edge's point only, so the other
+  // edge keeps counting. Each edge counts the columns since its last good point; when either passes B3_GAP (1 staff
+  // space) the chain ends, at the last column where both edges were good (a beam needs both), and the run it held in
+  // that column is free to start a new chain. A chain starts from any run not taken, at most 1.5 staff spaces long.
+  // A chain is a beam when, over the columns where both edges are good: it spans at least 2 staff spaces; each edge
+  // has good points in at least half of them; each edge's points lie on a line (within 0.1 staff spaces); the two
+  // lines are roughly parallel (slopes within 0.05) and no steeper than 35 degrees; their distance is at least minL at
+  // both ends. What is marked: the ink between the two fitted lines.
+  if (BEAMS3) {
+    const tol = Number(process.env.B3_TOL ?? 0.15) * S, allow = Number(process.env.B3_GAP ?? 1) * S, startMax = 1.5 * S, win = 2 * S;
+    type P = [number, number];
+    type E = { pts: P[]; miss: number };
+    type C3 = { top: E; bot: E; x0: number };
+    const predict = (e: E, x: number) => {
+      const ps = e.pts.filter((p) => p[0] >= x - win);
+      if (ps.length < 2) return e.pts[e.pts.length - 1][1];
+      const n = ps.length, mx = ps.reduce((a, p) => a + p[0], 0) / n, my = ps.reduce((a, p) => a + p[1], 0) / n;
+      let sxy = 0, sxx = 0;
+      for (const p of ps) { sxy += (p[0] - mx) * (p[1] - my); sxx += (p[0] - mx) ** 2; }
+      return sxx ? my + (sxy / sxx) * (x - mx) : my;
+    };
+    const fit = (ps: P[]) => {
+      const n = ps.length, mx = ps.reduce((a, p) => a + p[0], 0) / n, my = ps.reduce((a, p) => a + p[1], 0) / n;
+      let sxy = 0, sxx = 0;
+      for (const p of ps) { sxy += (p[0] - mx) * (p[1] - my); sxx += (p[0] - mx) ** 2; }
+      const m = sxx ? sxy / sxx : 0;
+      const rms = Math.sqrt(ps.reduce((a, p) => a + (p[1] - (my + m * (p[0] - mx))) ** 2, 0) / n);
+      return { m, at: (x: number) => my + m * (x - mx), rms };
+    };
+    const judge = (ch: C3) => {
+      const lastT = ch.top.pts[ch.top.pts.length - 1][0], lastB = ch.bot.pts[ch.bot.pts.length - 1][0];
+      const x0 = Math.max(ch.top.pts[0][0], ch.bot.pts[0][0]), x1 = Math.min(lastT, lastB);
+      if (x1 - x0 + 1 < 2 * S) return;
+      const tp = ch.top.pts.filter((p) => p[0] >= x0 && p[0] <= x1), bp = ch.bot.pts.filter((p) => p[0] >= x0 && p[0] <= x1);
+      const span = x1 - x0 + 1;
+      if (tp.length < 0.5 * span || bp.length < 0.5 * span) return;
+      const ft = fit(tp), fb = fit(bp);
+      if (ft.rms > 0.1 * S || fb.rms > 0.1 * S) return;
+      if (Math.abs(ft.m - fb.m) > 0.05) return;
+      if (Math.abs((ft.m + fb.m) / 2) > Math.tan((35 * Math.PI) / 180)) return;
+      if (fb.at(x0) - ft.at(x0) + 1 < minL || fb.at(x1) - ft.at(x1) + 1 < minL) return;
+      beams++;
+      for (let x = x0; x <= x1; x++) for (let y = Math.round(ft.at(x)); y <= Math.round(fb.at(x)); y++) if (y >= 0 && y < H && raw[y * W + x] && !stroke[y * W + x]) stroke[y * W + x] = 1;
+    };
+    let open3: C3[] = [];
+    for (let x = 0; x <= W; x++) {
+      const runs: Run[] = [];
+      if (x < W) {
+        let y = 0;
+        while (y < H) {
+          if (!raw[y * W + x]) { y++; continue; }
+          let y1 = y;
+          while (y1 + 1 < H && raw[(y1 + 1) * W + x]) y1++;
+          if (y1 - y + 1 >= minL) runs.push({ y0: y, y1, x });
+          y = y1 + 1;
+        }
+      }
+      const used = new Set<number>(), next: C3[] = [];
+      for (const ch of open3) {
+        const pt = predict(ch.top, x), pb = predict(ch.bot, x);
+        let bi = -1, bo = 0;
+        runs.forEach((r, i) => {
+          if (used.has(i)) return;
+          const o = Math.min(r.y1, pb) - Math.max(r.y0, pt);
+          if (o > bo) { bo = o; bi = i; }
+        });
+        if (bi >= 0) {
+          const r = runs[bi];
+          if (Math.abs(r.y0 - pt) <= tol) { ch.top.pts.push([x, r.y0]); ch.top.miss = 0; } else ch.top.miss++;
+          if (Math.abs(r.y1 - pb) <= tol) { ch.bot.pts.push([x, r.y1]); ch.bot.miss = 0; } else ch.bot.miss++;
+        } else { ch.top.miss++; ch.bot.miss++; }
+        if (x >= W || ch.top.miss > allow || ch.bot.miss > allow) { judge(ch); continue; }  // its run stays free
+        if (bi >= 0) used.add(bi);
+        next.push(ch);
+      }
+      runs.forEach((r, i) => { if (!used.has(i) && r.y1 - r.y0 + 1 <= startMax) next.push({ x0: x, top: { pts: [[x, r.y0]], miss: 0 }, bot: { pts: [[x, r.y1]], miss: 0 } }); });
+      open3 = next;
+    }
   }
   console.error(`strokes: ${beams} beams`);
   if (process.env.STROKES_PIC) {
