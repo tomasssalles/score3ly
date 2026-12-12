@@ -426,28 +426,35 @@ if (STROKES) {
     const judge = (ch: C3) => {
       const lastT = ch.top.pts[ch.top.pts.length - 1][0], lastB = ch.bot.pts[ch.bot.pts.length - 1][0];
       const x0 = Math.max(ch.top.pts[0][0], ch.bot.pts[0][0]), x1 = Math.min(lastT, lastB);
-      if (x1 - x0 + 1 < 2 * S) return;
       const tp = ch.top.pts.filter((p) => p[0] >= x0 && p[0] <= x1), bp = ch.bot.pts.filter((p) => p[0] >= x0 && p[0] <= x1);
       const span = x1 - x0 + 1;
+      // B3DBG="x0,x1,y0,y1": every chain over 0.5 staff spaces in that box, its verdict and its edges' good columns
+      const dbg = (() => { if (!process.env.B3DBG || span < 0.5 * S) return false; const [a0, a1, c0, c1] = process.env.B3DBG.split(",").map(Number); return x1 >= a0 && x0 <= a1 && tp.length > 0 && bp.length > 0 && tp[0][1] <= c1 && bp[0][1] >= c0; })();
+      const say = (why: string, extra = "") => {
+        if (!dbg) return;
+        const has = (ps: P[]) => { const s = new Set(ps.map((p) => p[0])); return (x: number) => s.has(x); }, ht = has(tp), hb = has(bp);
+        console.error(`chain x ${x0}..${x1} (${(span / S).toFixed(2)} sp) y ${tp[0][1]}..${bp[0][1]}: ${why}${extra}`);
+        console.error("  top    " + Array.from({ length: span }, (_, i) => ht(x0 + i) ? "#" : ".").join(""));
+        console.error("  bottom " + Array.from({ length: span }, (_, i) => hb(x0 + i) ? "#" : ".").join(""));
+      };
+      if (span < 2 * S) return say("shorter than 2 staff spaces");
       // every window of B3_WIN (1 staff space) along it: at least B3_SHARE (half) of its columns good, on each edge
       const wn = Math.round(Number(process.env.B3_WIN ?? 1) * S), share = Number(process.env.B3_SHARE ?? 0.5);
-      for (const ps of [tp, bp]) {
+      for (const [nm, ps] of [["top", tp], ["bottom", bp]] as [string, P[]][]) {
         const g = new Uint8Array(span); for (const p of ps) g[p[0] - x0] = 1;
-        let c = 0; for (let i = 0; i < wn; i++) c += g[i];
-        if (c < share * wn) return;
-        for (let i = wn; i < span; i++) { c += g[i] - g[i - wn]; if (c < share * wn) return; }
+        let c = 0, worst = Infinity, at = 0; for (let i = 0; i < wn; i++) c += g[i];
+        worst = c;
+        for (let i = wn; i < span; i++) { c += g[i] - g[i - wn]; if (c < worst) { worst = c; at = i - wn + 1; } }
+        if (worst < share * wn) return say(`${nm} window at x ${x0 + at}: ${(worst / wn).toFixed(2)} good`);
       }
       const ft = fit(tp), fb = fit(bp);
-      if (ft.rms > 0.1 * S || fb.rms > 0.1 * S) return;
-      if (Math.abs(ft.m - fb.m) > 0.05) return;
-      if (Math.abs((ft.m + fb.m) / 2) > Math.tan((35 * Math.PI) / 180)) return;
-      if (fb.at(x0) - ft.at(x0) + 1 < minL || fb.at(x1) - ft.at(x1) + 1 < minL) return;
-      if (fb.at(x0) - ft.at(x0) + 1 > 5 * S || fb.at(x1) - ft.at(x1) + 1 > 5 * S) return;  // 5 thick beams at most
-      if (process.env.B3DBG) { const [a0, a1, c0, c1] = process.env.B3DBG.split(",").map(Number); if (x1 >= a0 && x0 <= a1 && ft.at(x0) <= c1 && fb.at(x0) >= c0) {
-        const has = (ps: P[]) => { const s = new Set(ps.map((p) => p[0])); return (x: number) => s.has(x); }, ht = has(tp), hb = has(bp);
-        console.error(`beam x ${x0}..${x1} (${(span / S).toFixed(2)} sp) top ${ft.at(x0).toFixed(0)} bottom ${fb.at(x0).toFixed(0)} thick ${((fb.at(x0) - ft.at(x0)) / S).toFixed(2)} sp; good top ${(tp.length / span).toFixed(2)} bottom ${(bp.length / span).toFixed(2)}; rms ${(ft.rms / S).toFixed(3)} ${(fb.rms / S).toFixed(3)}; slopes ${ft.m.toFixed(3)} ${fb.m.toFixed(3)}`);
-        console.error('  top    ' + Array.from({ length: span }, (_, i) => ht(x0 + i) ? '#' : '.').join(''));
-        console.error('  bottom ' + Array.from({ length: span }, (_, i) => hb(x0 + i) ? '#' : '.').join('')); } }
+      const info = ` (rms ${(ft.rms / S).toFixed(3)} ${(fb.rms / S).toFixed(3)}, slopes ${ft.m.toFixed(3)} ${fb.m.toFixed(3)}, thick ${((fb.at(x0) - ft.at(x0)) / S).toFixed(2)} sp)`;
+      if (ft.rms > 0.1 * S || fb.rms > 0.1 * S) return say("an edge not straight", info);
+      if (Math.abs(ft.m - fb.m) > 0.05) return say("edges not parallel", info);
+      if (Math.abs((ft.m + fb.m) / 2) > Math.tan((35 * Math.PI) / 180)) return say("too steep", info);
+      if (fb.at(x0) - ft.at(x0) + 1 < minL || fb.at(x1) - ft.at(x1) + 1 < minL) return say("too thin", info);
+      if (fb.at(x0) - ft.at(x0) + 1 > 5 * S || fb.at(x1) - ft.at(x1) + 1 > 5 * S) return say("too thick", info);  // 5 thick beams at most
+      say("BEAM", info);
       beams++;
       for (let x = x0; x <= x1; x++) for (let y = Math.round(ft.at(x)); y <= Math.round(fb.at(x)); y++) if (y >= 0 && y < H && raw[y * W + x] && !stroke[y * W + x]) stroke[y * W + x] = 1;
     };
