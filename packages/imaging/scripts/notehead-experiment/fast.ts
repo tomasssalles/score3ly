@@ -425,19 +425,94 @@ if (STROKES) {
       const rms = Math.sqrt(ps.reduce((a, p) => a + (p[1] - (my + m * (p[0] - mx))) ** 2, 0) / n);
       return { m, at: (x: number) => my + m * (x - mx), rms };
     };
-    // A chain is judged in pieces (fix 1, 2026-12-12): its windows of B3_WIN that fail are cut out, and each stretch
-    // of columns that no failing window covers is judged on its own, between both edges' first and last good points.
+    // A chain is judged in pieces (fix 1, 2026-12-12): see keep below; each stretch of columns kept is judged on its own.
+    // B3_GROUPS=1 (2026-12-12, the project owner's idea 2): groups of parallel beams, whose gaps are often closed in
+    // places. Besides its runs of ink, a column offers groups: runs at least minL long separated by gaps of paper of at
+    // most B3_GAPMAX line thicknesses (2.5; narrower than a beam), joined into one run. A chain may follow a group as it
+    // follows a run, its edges the group's outer ones. See paperOk for the check of the paper inside a group.
+    const GROUPS = !!process.env.B3_GROUPS, gapMax = Number(process.env.B3_GAPMAX ?? 2.5) * (isFinite(LT) ? LT : 0.2 * S);
     const colRuns = (x: number) => {
-      const runs: Run[] = [];
+      const all: Run[] = [];
       let y = 0;
       while (y < H) {
         if (!raw[y * W + x]) { y++; continue; }
         let y1 = y;
         while (y1 + 1 < H && raw[(y1 + 1) * W + x]) y1++;
-        if (y1 - y + 1 >= minL) runs.push({ y0: y, y1, x });
+        all.push({ y0: y, y1, x });
         y = y1 + 1;
       }
+      const runs = all.filter((r) => r.y1 - r.y0 + 1 >= minL);
+      if (GROUPS) for (let i = 0; i < all.length; i++) {
+        if (all[i].y1 - all[i].y0 + 1 < minL) continue;
+        let j = i;
+        while (j + 1 < all.length && all[j + 1].y1 - all[j + 1].y0 + 1 >= minL && all[j + 1].y0 - all[j].y1 - 1 <= gapMax) j++;
+        if (j > i) runs.push({ y0: all[i].y0, y1: all[j].y1, x });
+        i = j;
+      }
       return runs;
+    };
+    // The run a chain takes in a column: among those overlapping the band between its predicted edges, the one that
+    // matches more of its edges (within tol), then the one that overlaps it most; -1 when none matches either edge.
+    const pick = (runs: Run[], pt: number, pb: number) => {
+      let bi = -1, bm = 0, bo = 0;
+      runs.forEach((r, i) => {
+        const o = Math.min(r.y1, pb) - Math.max(r.y0, pt);
+        if (o <= 0) return;
+        const m = (Math.abs(r.y0 - pt) <= tol ? 1 : 0) + (Math.abs(r.y1 - pb) <= tol ? 1 : 0);
+        if (m > bm || (m === bm && m > 0 && o > bo)) { bi = i; bm = m; bo = o; }
+      });
+      return bi;
+    };
+    // The paper inside a piece (between its fitted edges, more than a pixel inside them, and not connected to its top or
+    // bottom row) must lie on the gap lines of a
+    // group of parallel beams, or be almost none. With the piece's thickness T (at each column), n beams of thickness b
+    // and gaps g have T = n b + (n - 1) g, and gap k's middle at k (b + g) - g / 2 from the top edge. For n from 2 to 6
+    // and g from 1 px to half a staff space, the share of the paper within B3_PAPERTOL (2 px) of a gap's middle; the
+    // best is kept when at least B3_PAPERSHARE (0.9) and b at least minL. With paper under 2% of the band's pixels the
+    // piece passes as it is (a beam, or a group with every gap closed: a block of ink no head is made of).
+    const paperOk = (x0: number, x1: number, ft: { at: (x: number) => number }, fb: { at: (x: number) => number }) => {
+      // paper connected (within the band) to the band's top or bottom row, down to a quarter of the thickness, is a notch
+      // in an edge (where a stem or a head meets it), not a gap inside the block: left out
+      const top = (x: number) => Math.max(0, Math.ceil(ft.at(x) + 1)), bot = (x: number) => Math.min(H - 1, Math.floor(fb.at(x) - 1));
+      const seen = new Set<number>(), notch = new Set<number>();
+      for (let x = x0; x <= x1; x++) for (const y0 of [top(x), bot(x)]) {
+        const s = y0 * W + x;
+        if (raw[s] || seen.has(s)) continue;
+        const st = [s]; seen.add(s);
+        while (st.length) {
+          const q = st.pop()!, qx = q % W, qy = (q - qx) / W;
+          // only as deep as a quarter of the thickness: the wedges between two heads joined into a "beam" go deeper
+          if (Math.min(qy - ft.at(qx), fb.at(qx) - qy) > Math.max(2, 0.25 * (fb.at(qx) - ft.at(qx)))) continue;
+          notch.add(q);
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const nx = qx + dx, ny = qy + dy;
+            if (nx < x0 || nx > x1 || ny < top(nx) || ny > bot(nx)) continue;
+            const r = ny * W + nx;
+            if (!raw[r] && !seen.has(r)) { seen.add(r); st.push(r); }
+          }
+        }
+      }
+      const offs: [number, number][] = [];  // [offset from the top edge, thickness T] per paper pixel
+      let area = 0;
+      for (let x = x0; x <= x1; x++) {
+        const a = ft.at(x), b = fb.at(x), T = b - a;
+        for (let y = top(x); y <= bot(x); y++) { area++; if (!raw[y * W + x] && !notch.has(y * W + x)) offs.push([y - a, T]); }
+      }
+      if (offs.length <= 0.02 * area) return { ok: true, n: 1, why: `paper ${(offs.length / Math.max(1, area)).toFixed(3)}` };
+      const tolP = Number(process.env.B3_PAPERTOL ?? 2), need = Number(process.env.B3_PAPERSHARE ?? 0.9);
+      let best = { share: 0, n: 0, g: 0 };
+      for (let n = 2; n <= 6; n++) for (let g = 1; g <= 0.5 * S; g++) {
+        let hit = 0, okB = true;
+        for (const [d, T] of offs) {
+          const bb = (T - (n - 1) * g) / n;
+          if (bb < minL) { okB = false; break; }
+          const k = Math.round((d + g / 2) / (bb + g));
+          if (k >= 1 && k <= n - 1 && Math.abs(d - (k * (bb + g) - g / 2)) <= tolP) hit++;
+        }
+        if (okB && hit / offs.length > best.share) best = { share: hit / offs.length, n, g };
+      }
+      const why = `paper ${(offs.length / area).toFixed(3)}, best n ${best.n} g ${best.g}: ${best.share.toFixed(2)} on the gaps`;
+      return { ok: best.share >= need, n: best.n, why };
     };
     // A piece: columns lo..hi that no failing window covers; its edges fitted to its good points, the checks made on it
     // whole (one edge may be missing at a few of its columns, as where a stem joins), and the ink between the lines marked.
@@ -453,12 +528,17 @@ if (STROKES) {
       };
       if (span < 2 * S || tp.length < 2 || bp.length < 2) return say("shorter than 2 staff spaces");
       const ft = fit(tp), fb = fit(bp);
-      const info = ` (rms ${(ft.rms / S).toFixed(3)} ${(fb.rms / S).toFixed(3)}, slopes ${ft.m.toFixed(3)} ${fb.m.toFixed(3)}, thick ${((fb.at(x0) - ft.at(x0)) / S).toFixed(2)} sp)`;
+      const info = ` (good ${(tp.length / span).toFixed(2)} ${(bp.length / span).toFixed(2)}, rms ${(ft.rms / S).toFixed(3)} ${(fb.rms / S).toFixed(3)}, slopes ${ft.m.toFixed(3)} ${fb.m.toFixed(3)}, thick ${((fb.at(x0) - ft.at(x0)) / S).toFixed(2)} sp)`;
       if (ft.rms > 0.1 * S || fb.rms > 0.1 * S) return say("an edge not straight", info);
+      // a short piece (under 3 staff spaces) needs strong evidence: both edges at least 80% good, or one edge clean
+      // (rms at most 0.03 staff spaces). Two heads touching in a second pass everything else: their edges are curved
+      // on both sides, with misses on both (a beam's ragged edge comes from what touches it on that side only).
+      if (span < 3 * S && !(tp.length >= 0.8 * span && bp.length >= 0.8 * span) && Math.min(ft.rms, fb.rms) > 0.03 * S) return say("short, and neither edge clean", info);
       if (Math.abs(ft.m - fb.m) > 0.05) return say("edges not parallel", info);
       if (Math.abs((ft.m + fb.m) / 2) > Math.tan((35 * Math.PI) / 180)) return say("too steep", info);
       if (fb.at(x0) - ft.at(x0) + 1 < minL || fb.at(x1) - ft.at(x1) + 1 < minL) return say("too thin", info);
       if (fb.at(x0) - ft.at(x0) + 1 > 5 * S || fb.at(x1) - ft.at(x1) + 1 > 5 * S) return say("too thick", info);  // 5 thick beams at most
+      if (GROUPS) { const pc = paperOk(x0, x1, ft, fb); if (!pc.ok) return say("paper inside: " + pc.why, info); if (pc.n > 1) say(`a group of ${pc.n} (${pc.why})`); }
       say("BEAM", info);
       beams++;
       for (let x = x0; x <= x1; x++) for (let y = Math.round(ft.at(x)); y <= Math.round(fb.at(x)); y++) if (y >= 0 && y < H && raw[y * W + x] && !stroke[y * W + x]) stroke[y * W + x] = 1;
@@ -475,16 +555,39 @@ if (STROKES) {
       const addT: P[] = [], addB: P[] = [];
       for (let x = Math.min(ch.top.pts[0][0], ch.bot.pts[0][0]) - 1; x >= 0; x--) {
         const pt = ft.at(x), pb = fb.at(x);
-        let best: Run | null = null, bo = 0;
-        for (const r of colRuns(x)) { const o = Math.min(r.y1, pb) - Math.max(r.y0, pt); if (o > bo) { bo = o; best = r; } }
+        const rs = colRuns(x), bi = pick(rs, pt, pb), best = bi >= 0 ? rs[bi] : null;
         if (best && Math.abs(best.y0 - pt) <= tol) { addT.push([x, best.y0]); mt = 0; } else mt++;
         if (best && Math.abs(best.y1 - pb) <= tol) { addB.push([x, best.y1]); mb = 0; } else mb++;
         if (mt > allow || mb > allow) break;
       }
       ch.top.pts = addT.reverse().concat(ch.top.pts); ch.bot.pts = addB.reverse().concat(ch.bot.pts);
     };
+    // Consensus (2026-12-12): the forward pass judges each column against what came before it, so a wrong first point
+    // (a stem's cut-off corner) misleads the columns after it. So, after the passes, every column from the chain's
+    // first to its last is judged again against lines fitted to the good points within win (2 staff spaces) on either
+    // side of it: the run taken (pick) and each edge good or not, as in the forward pass.
+    const refine = (ch: C3) => {
+      const T = ch.top.pts, B = ch.bot.pts;
+      if (T.length < 2 || B.length < 2) return;
+      const xa = Math.min(T[0][0], B[0][0]), xb = Math.max(T[T.length - 1][0], B[B.length - 1][0]);
+      const localAt = (ps: P[], x: number) => {
+        let near = ps.filter((p) => Math.abs(p[0] - x) <= win);
+        if (near.length < 2) near = ps;
+        return fit(near).at(x);
+      };
+      const nT: P[] = [], nB: P[] = [];
+      for (let x = xa; x <= xb; x++) {
+        const pt = localAt(T, x), pb = localAt(B, x);
+        const rs = colRuns(x), bi = pick(rs, pt, pb);
+        if (bi < 0) continue;
+        if (Math.abs(rs[bi].y0 - pt) <= tol) nT.push([x, rs[bi].y0]);
+        if (Math.abs(rs[bi].y1 - pb) <= tol) nB.push([x, rs[bi].y1]);
+      }
+      if (nT.length && nB.length) { ch.top.pts = nT; ch.bot.pts = nB; }
+    };
     const judge = (ch: C3) => {
       backwards(ch);
+      refine(ch);
       const tp0 = ch.top.pts, bp0 = ch.bot.pts;
       // the extent: from the first to the last column where either edge has a good point; the windows decide the rest
       const x0 = Math.min(tp0[0][0], bp0[0][0]), x1 = Math.max(tp0[tp0.length - 1][0], bp0[bp0.length - 1][0]);
@@ -498,13 +601,21 @@ if (STROKES) {
       const gt = new Uint8Array(span), gb = new Uint8Array(span);
       for (const p of tp0) gt[p[0] - x0] = 1;
       for (const p of bp0) gb[p[0] - x0] = 1;
-      // a column is kept only when every window containing it passes (a column covered by any failing window is cut)
-      const keep = new Uint8Array(span).fill(1);
+      // a column is kept when some window containing it passes, and isn't in a run of misses on either edge longer than
+      // the misses a window allows (those runs are cut out, exactly: a gap splits the chain where it is)
+      const keep = new Uint8Array(span);
       let ct = 0, cb = 0;
       for (let i = 0; i < span; i++) {
         ct += gt[i]; cb += gb[i];
         if (i >= wn) { ct -= gt[i - wn]; cb -= gb[i - wn]; }
-        if (i >= wn - 1 && (ct < share * wn || cb < share * wn)) keep.fill(0, i - wn + 1, i + 1);
+        if (i >= wn - 1 && ct >= share * wn && cb >= share * wn) keep.fill(1, i - wn + 1, i + 1);
+      }
+      const maxMiss = Math.floor((1 - share) * wn);
+      for (const g of [gt, gb]) for (let i = 0; i < span; ) {
+        if (g[i]) { i++; continue; }
+        let j = i; while (j + 1 < span && !g[j + 1]) j++;
+        if (j - i + 1 > maxMiss) keep.fill(0, i, j + 1);
+        i = j + 1;
       }
       if (dbg) { console.error("  windows " + Array.from(keep, (k) => k ? "+" : "-").join(""));
         console.error("  top     " + Array.from(gt, (k) => k ? "#" : ".").join("")); console.error("  bottom  " + Array.from(gb, (k) => k ? "#" : ".").join("")); }
@@ -518,25 +629,11 @@ if (STROKES) {
     };
     let open3: C3[] = [];
     for (let x = 0; x <= W; x++) {
-      const runs: Run[] = [];
-      if (x < W) {
-        let y = 0;
-        while (y < H) {
-          if (!raw[y * W + x]) { y++; continue; }
-          let y1 = y;
-          while (y1 + 1 < H && raw[(y1 + 1) * W + x]) y1++;
-          if (y1 - y + 1 >= minL) runs.push({ y0: y, y1, x });
-          y = y1 + 1;
-        }
-      }
+      const runs: Run[] = x < W ? colRuns(x) : [];
       const used = new Set<number>(), next: C3[] = [];
       for (const ch of open3) {
         const pt = predict(ch.top, x), pb = predict(ch.bot, x);
-        let bi = -1, bo = 0;
-        runs.forEach((r, i) => {  // (runs are shared: two chains may follow the same run, e.g. one edge each)
-          const o = Math.min(r.y1, pb) - Math.max(r.y0, pt);
-          if (o > bo) { bo = o; bi = i; }
-        });
+        let bi = pick(runs, pt, pb);  // (runs are shared: two chains may follow the same run, e.g. one edge each)
         const okT = bi >= 0 && Math.abs(runs[bi].y0 - pt) <= tol, okB = bi >= 0 && Math.abs(runs[bi].y1 - pb) <= tol;
         if (okT) { ch.top.pts.push([x, runs[bi].y0]); ch.top.miss = 0; } else ch.top.miss++;
         if (okB) { ch.bot.pts.push([x, runs[bi].y1]); ch.bot.miss = 0; } else ch.bot.miss++;
