@@ -470,7 +470,7 @@ if (STROKES) {
     // and g from 1 px to half a staff space, the share of the paper within B3_PAPERTOL (2 px) of a gap's middle; the
     // best is kept when at least B3_PAPERSHARE (0.9) and b at least minL. With paper under 2% of the band's pixels the
     // piece passes as it is (a beam, or a group with every gap closed: a block of ink no head is made of).
-    const paperOk = (x0: number, x1: number, ft: { at: (x: number) => number }, fb: { at: (x: number) => number }) => {
+    const paperOk = (x0: number, x1: number, ft: { at: (x: number) => number }, fb: { at: (x: number) => number }, dbg = false) => {
       // paper connected (within the band) to the band's top or bottom row, down to a quarter of the thickness, is a notch
       // in an edge (where a stem or a head meets it), not a gap inside the block: left out
       const top = (x: number) => Math.max(0, Math.ceil(ft.at(x) + 1)), bot = (x: number) => Math.min(H - 1, Math.floor(fb.at(x) - 1));
@@ -498,6 +498,10 @@ if (STROKES) {
         const a = ft.at(x), b = fb.at(x), T = b - a;
         for (let y = top(x); y <= bot(x); y++) { area++; if (!raw[y * W + x] && !notch.has(y * W + x)) offs.push([y - a, T]); }
       }
+      if (dbg) { // the band, row by row from the top edge: # ink, n a notch left out, o paper counted
+        const rows: string[] = [];
+        for (let r = 0; r <= Math.ceil(fb.at(x0) - ft.at(x0)) + 1; r++) { let s = ""; for (let x = x0; x <= x1; x++) { const y = Math.round(ft.at(x)) + r; if (y > fb.at(x) || y < 0 || y >= H) { s += " "; continue; } const i = y * W + x; s += raw[i] ? "#" : notch.has(i) ? "n" : y < top(x) || y > bot(x) ? "-" : "o"; } rows.push(s); }
+        console.error(rows.map((s) => "    | " + s).join("\n")); }
       if (offs.length <= 0.02 * area) return { ok: true, n: 1, why: `paper ${(offs.length / Math.max(1, area)).toFixed(3)}` };
       const tolP = Number(process.env.B3_PAPERTOL ?? 2), need = Number(process.env.B3_PAPERSHARE ?? 0.9);
       let best = { share: 0, n: 0, g: 0 };
@@ -538,7 +542,7 @@ if (STROKES) {
       if (Math.abs((ft.m + fb.m) / 2) > Math.tan((35 * Math.PI) / 180)) return say("too steep", info);
       if (fb.at(x0) - ft.at(x0) + 1 < minL || fb.at(x1) - ft.at(x1) + 1 < minL) return say("too thin", info);
       if (fb.at(x0) - ft.at(x0) + 1 > 5 * S || fb.at(x1) - ft.at(x1) + 1 > 5 * S) return say("too thick", info);  // 5 thick beams at most
-      if (GROUPS) { const pc = paperOk(x0, x1, ft, fb); if (!pc.ok) return say("paper inside: " + pc.why, info); if (pc.n > 1) say(`a group of ${pc.n} (${pc.why})`); }
+      if (GROUPS) { const pc = paperOk(x0, x1, ft, fb, dbg); if (!pc.ok) return say("paper inside: " + pc.why, info); if (pc.n > 1) say(`a group of ${pc.n} (${pc.why})`); }
       say("BEAM", info);
       beams++;
       for (let x = x0; x <= x1; x++) for (let y = Math.round(ft.at(x)); y <= Math.round(fb.at(x)); y++) if (y >= 0 && y < H && raw[y * W + x] && !stroke[y * W + x]) stroke[y * W + x] = 1;
